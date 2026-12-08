@@ -2056,3 +2056,27 @@ div.level-card {
     animation: none;
   }
 }
+
+/* The privacy policy page (/privacy). */
+.privacy h2 {
+  font-size: 21px;
+  margin-bottom: 8px;
+}
+.privacy p,
+.privacy li {
+  line-height: 1.55;
+}
+.privacy ul {
+  margin: 8px 0;
+  padding-left: 22px;
+}
+.privacy li + li {
+  margin-top: 6px;
+}
+.privacy a.chip {
+  text-decoration: none;
+  color: inherit;
+}
+.lp-footer a {
+  color: inherit;
+}

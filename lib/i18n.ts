@@ -113,6 +113,7 @@ const S = {
     ru: "Голосовой режим включён. Наведите мышку на текст или нажмите на него — я прочитаю.",
     en: "Voice mode is on. Point the mouse at any text or tap it, and I will read it.",
   },
+  privacyLink: { uz: "Maxfiylik siyosati", ru: "Политика конфиденциальности", en: "Privacy policy" },
   voiceModeOff: { uz: "Ovozli rejim o‘chirildi.", ru: "Голосовой режим выключен.", en: "Voice mode is off." },
   noVoice: {
     uz: "Bu tilda ovoz hali yo‘q",

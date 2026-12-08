@@ -183,6 +183,9 @@ export default function App() {
               </div>
             </div>
             <CloudCard lang={loginLang ?? profile?.lang ?? "uz"} notice={notice} onSynced={() => undefined} onLoggedIn={() => afterLogin("ok")} />
+            <a className="muted" style={{ textAlign: "center", fontSize: 15 }} href={`/privacy?lang=${loginLang ?? profile?.lang ?? "uz"}`}>
+              {tr(loginLang ?? profile?.lang ?? "uz", "privacyLink")}
+            </a>
           </div>
         )}
 
