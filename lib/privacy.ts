@@ -84,9 +84,9 @@ export const PRIVACY: Block[] = [
         en: "Learning progress: chosen language, grade, avatar picture (an emoji); which topics were practised and how much help was needed; candies (rewards); days of study; the child's own “how I solved it / how it felt” choices; the “My tasks” list (the text of up to 60 recent tasks).",
       },
       {
-        uz: "Topshiriqlar: bola yozgan yoki suratga olgan topshiriq. Surat bizda saqlanmaydi. Topshiriq matni va unga tuzilgan dars hech kimning ismi yoki pochtasisiz saqlanadi, shunda boshqa bola xuddi shu topshiriqni yuborganda dars qayta ishlatiladi.",
-        ru: "Задания: задание, которое ребёнок написал или сфотографировал. Само фото у нас не сохраняется. Текст задания и составленный по нему урок сохраняются без имени и почты, чтобы следующий ребёнок с тем же заданием получил готовый урок.",
-        en: "Tasks: the task a child types or photographs. We do not keep the photo. The task text and the lesson built for it are saved without any name or email, so the next child who sends the same task gets the ready lesson.",
+        uz: "Topshiriqlar: bola yozgan yoki suratga olgan topshiriq. Surat bizda saqlanmaydi. Topshiriq matni va unga tuzilgan dars hech kimning ismi yoki pochtasisiz saqlanadi, shunda boshqa bola xuddi shu topshiriqni yuborganda dars qayta ishlatiladi. Dars ostidagi «Xabar berish» bosilsa, tekshirish uchun shu dars va shikoyat sababi saqlanadi (pochta va ismsiz).",
+        ru: "Задания: задание, которое ребёнок написал или сфотографировал. Само фото у нас не сохраняется. Текст задания и составленный по нему урок сохраняются без имени и почты, чтобы следующий ребёнок с тем же заданием получил готовый урок. Если нажать «Сообщить» под уроком, мы сохраняем этот урок и причину жалобы (без почты и имени), чтобы проверить его.",
+        en: "Tasks: the task a child types or photographs. We do not keep the photo. The task text and the lesson built for it are saved without any name or email, so the next child who sends the same task gets the ready lesson. If you press “Report” under a lesson, we keep that lesson and the reason (without any email or name) to check it.",
       },
       {
         uz: "Darsliklar: kattalar yuklagan PDF darsliklar saqlanadi va shu sinfning barcha foydalanuvchilariga ko‘rinadi.",

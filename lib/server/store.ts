@@ -86,6 +86,19 @@ export async function putLesson(key: string, lesson: Saved): Promise<void> {
   }
 }
 
+/**
+ * A parent reported a lesson the AI made: it stops being shared, so no other
+ * child gets it again; the next child with this task gets a fresh one.
+ */
+export async function forgetLesson(key: string): Promise<void> {
+  load();
+  if (lessons.delete(key)) persist();
+  const s = db();
+  if (!s) return;
+  await migrate(s);
+  await s`delete from lessons where key = ${key}`;
+}
+
 // ---- Request limit per visitor, so a public prototype can't run up the AI bill ----
 
 const hits = new Map<string, number[]>();

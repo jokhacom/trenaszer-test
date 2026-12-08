@@ -416,6 +416,16 @@ const S = {
   },
   delYes: { uz: "Ha, butunlay o‘chirish", ru: "Да, удалить навсегда", en: "Yes, delete for good" },
   delNo: { uz: "Bekor qilish", ru: "Отмена", en: "Cancel" },
+  reportLesson: { uz: "Darsda xato bormi? Xabar berish", ru: "Что-то не так с уроком? Сообщить", en: "Something wrong with this lesson? Report" },
+  reportAsk: { uz: "Nima noto‘g‘ri?", ru: "Что не так?", en: "What is wrong?" },
+  reportWrong: { uz: "Darsda xato bor", ru: "В уроке ошибка", en: "The lesson has a mistake" },
+  reportUnsuitable: { uz: "Bolaga mos emas", ru: "Не подходит для ребёнка", en: "Not suitable for a child" },
+  reportOther: { uz: "Boshqa narsa", ru: "Другое", en: "Something else" },
+  reportThanks: {
+    uz: "Rahmat! Biz tekshiramiz. Bu dars boshqa bolalarga endi ko‘rsatilmaydi.",
+    ru: "Спасибо! Мы проверим. Другим детям этот урок больше не покажется.",
+    en: "Thank you! We will check it. Other children will not get this lesson again.",
+  },
   cloudBadLink: { uz: "Havola eskirgan. Yangisini oling.", ru: "Ссылка устарела. Получите новую.", en: "The link has expired. Get a new one." },
   cloudWelcome: {
     uz: "Tayyor! Siz kirdingiz, natijalar saqlandi.",

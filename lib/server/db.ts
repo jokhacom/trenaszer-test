@@ -68,6 +68,18 @@ export function migrate(s: Sql): Promise<void> {
         updated_at timestamptz not null default now()
       )`;
     await s`alter table family_data enable row level security`;
+    // Reports about AI lessons ("something is wrong"), from the button under
+    // each lesson (Google Play asks for it). No email or account is kept.
+    await s`
+      create table if not exists lesson_reports (
+        id bigserial primary key,
+        key text not null,
+        reason text not null,
+        lang text not null,
+        lesson jsonb,
+        created_at timestamptz not null default now()
+      )`;
+    await s`alter table lesson_reports enable row level security`;
   })().catch((e) => {
     ready = null; // try again on the next request
     throw e;
