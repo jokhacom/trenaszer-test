@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff7ea">
+  <title>Mirodil — internet yo‘q</title>
+  <style>
+    html, body { margin: 0; height: 100%; }
+    body {
+      display: flex; align-items: center; justify-content: center;
+      background: #fff7ea; color: #2b2340; text-align: center;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main { padding: 24px; max-width: 420px; }
+    img { width: 140px; height: 140px; }
+    h1 { font-size: 26px; margin: 16px 0 8px; }
+    p { margin: 4px 0; color: #6e6585; font-size: 17px; }
+    button {
+      margin-top: 24px; padding: 14px 32px; border: 0; border-radius: 999px;
+      background: #d81b6a; color: #fff; font: inherit; font-size: 18px; font-weight: 800;
+      box-shadow: 0 4px 0 #9c0f4a; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/icons/icon.svg" alt="Mirodil">
+    <h1>Internet yo‘q</h1>
+    <p>Internetni yoqing va qayta urinib ko‘ring.</p>
+    <p lang="ru">Нет интернета. Включите его и попробуйте снова.</p>
+    <p lang="en">No internet. Turn it on and try again.</p>
+    <button type="button" onclick="location.reload()">Qayta urinish · Ещё раз · Retry</button>
+  </main>
+  <script>addEventListener("online", function () { location.reload(); });</script>
+</body>
+</html>
