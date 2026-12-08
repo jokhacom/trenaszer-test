@@ -1,0 +1,10 @@
+# Never commit the signing key: this repository is public.
+*.keystore
+*.jks
+*.aab
+*.apk
+.gradle/
+build/
+app/build/
+local.properties
+out/

@@ -256,9 +256,14 @@ export const PRIVACY: Block[] = [
     h: { uz: "Ma’lumotlarni o‘chirish", ru: "Удаление данных", en: "Deleting your data" },
     p: [
       {
-        uz: `Hisob va unga bog‘liq barcha ma’lumotlarni (pochta, parol, o‘quv natijalari, «Mening topshiriqlarim») o‘chirish uchun hisob ochilgan pochtadan ${PRIVACY_EMAIL} manziliga «Hisobni o‘chirish» mavzusida xat yozing. Biz 30 kun ichida hammasini o‘chiramiz va javob yozamiz.`,
-        ru: `Чтобы удалить аккаунт и все связанные с ним данные (почту, пароль, прогресс, «Мои задания»), напишите с почты аккаунта на ${PRIVACY_EMAIL} письмо с темой «Удалить аккаунт». Мы удалим всё в течение 30 дней и ответим вам.`,
-        en: `To delete the account and all data linked to it (email, password, progress, “My tasks”), write from the account's email address to ${PRIVACY_EMAIL} with the subject “Delete my account”. We delete everything within 30 days and reply to you.`,
+        uz: "Hisob va unga bog‘liq barcha ma’lumotlarni (pochta, parol, o‘quv natijalari, «Mening topshiriqlarim») ilovaning o‘zida o‘chirish mumkin: «Natijalarni saqlash» bo‘limida «Hisobni o‘chirish» tugmasini bosing va tasdiqlang. Hammasi darhol o‘chiriladi, telefondagi ma’lumotlar ham tozalanadi.",
+        ru: "Аккаунт и все связанные с ним данные (почту, пароль, прогресс, «Мои задания») можно удалить в самом приложении: в разделе «Сохранять прогресс» нажмите «Удалить аккаунт» и подтвердите. Всё удаляется сразу, данные на телефоне тоже очищаются.",
+        en: "You can delete the account and all data linked to it (email, password, progress, “My tasks”) in the app itself: in the “Save progress” section press “Delete account” and confirm. Everything is deleted at once, and the data on the phone is cleared too.",
+      },
+      {
+        uz: `Ilovaga kira olmasangiz, hisob ochilgan pochtadan ${PRIVACY_EMAIL} manziliga «Hisobni o‘chirish» mavzusida xat yozing. Biz 30 kun ichida hammasini o‘chiramiz va javob yozamiz.`,
+        ru: `Если войти в приложение не получается, напишите с почты аккаунта на ${PRIVACY_EMAIL} письмо с темой «Удалить аккаунт». Мы удалим всё в течение 30 дней и ответим вам.`,
+        en: `If you cannot log in to the app, write from the account's email address to ${PRIVACY_EMAIL} with the subject “Delete my account”. We delete everything within 30 days and reply to you.`,
       },
       {
         uz: "Xuddi shu manzilga ma’lumotlaringiz nusxasini so‘rash yoki ularni tuzatish uchun ham yozishingiz mumkin. Qurilmadagi ma’lumotlarni brauzer sozlamalarida sayt ma’lumotlarini tozalab yoki ilovani o‘chirib o‘chirasiz.",

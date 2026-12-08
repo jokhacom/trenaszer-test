@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "site.mirodil.app",
+      "sha256_cert_fingerprints": [
+        "AC:9C:6D:57:1D:7C:8E:E9:9E:D1:1C:34:17:85:3F:7A:DE:74:E8:1F:67:E5:A4:77:86:A3:2D:A3:A2:C4:76:B8"
+      ]
+    }
+  }
+]

@@ -408,6 +408,14 @@ const S = {
   },
   cloudOn: { uz: "Natijalar bulutda saqlanmoqda", ru: "Прогресс сохраняется в облаке", en: "Progress is saved in the cloud" },
   cloudLogout: { uz: "Chiqish", ru: "Выйти", en: "Log out" },
+  delAccount: { uz: "Hisobni o‘chirish", ru: "Удалить аккаунт", en: "Delete account" },
+  delAsk: {
+    uz: "Hisob va bulutdagi barcha natijalar butunlay o‘chiriladi: pochta, parol, o‘quv natijalari, «Mening topshiriqlarim». Bu telefondagi ma’lumotlar ham tozalanadi. Qaytarib bo‘lmaydi.",
+    ru: "Аккаунт и всё, что сохранено в облаке, удалятся навсегда: почта, пароль, прогресс, «Мои задания». Данные на этом телефоне тоже очистятся. Отменить это нельзя.",
+    en: "The account and everything saved in the cloud will be deleted for good: email, password, progress, “My tasks”. Data on this phone will be cleared too. This cannot be undone.",
+  },
+  delYes: { uz: "Ha, butunlay o‘chirish", ru: "Да, удалить навсегда", en: "Yes, delete for good" },
+  delNo: { uz: "Bekor qilish", ru: "Отмена", en: "Cancel" },
   cloudBadLink: { uz: "Havola eskirgan. Yangisini oling.", ru: "Ссылка устарела. Получите новую.", en: "The link has expired. Get a new one." },
   cloudWelcome: {
     uz: "Tayyor! Siz kirdingiz, natijalar saqlandi.",

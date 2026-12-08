@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { tr, type Key } from "@/lib/i18n";
-import { loadSession, logoutToLanding, passwordAuth, syncNow } from "@/lib/cloud";
+import { deleteAccount, loadSession, logoutToLanding, passwordAuth, syncNow } from "@/lib/cloud";
 import type { Lang } from "@/lib/types";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -57,6 +57,7 @@ export default function CloudCard({
   const [account, setAccount] = useState<string | null | undefined>(undefined);
   const [message, setMessage] = useState<string | null>(notice ?? null);
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   // A notice comes right after the login link: read the login again then.
   useEffect(() => {
@@ -141,6 +142,16 @@ export default function CloudCard({
     setMessage(t("pwSaved"));
   }
 
+  async function removeAccount() {
+    setBusy(true);
+    setMessage(null);
+    const r = await deleteAccount();
+    setBusy(false);
+    if (!r.ok) return setMessage(failure(r.error, r.status));
+    // Everything is gone: start again from the main page.
+    window.location.assign("/");
+  }
+
   async function sync() {
     setBusy(true);
     const r = await syncNow();
@@ -202,6 +213,23 @@ export default function CloudCard({
           ) : (
             <button className="link-btn" style={{ margin: 0 }} onClick={() => setSettingPassword(true)}>
               {t("pwSet")}
+            </button>
+          )}
+          {deleting ? (
+            <div className="stack del-confirm" role="alertdialog" aria-label={t("delAccount")}>
+              <p style={{ margin: 0 }}>{t("delAsk")}</p>
+              <div className="row">
+                <button className="btn btn-light" style={{ flex: 1 }} onClick={() => setDeleting(false)} disabled={busy}>
+                  {t("delNo")}
+                </button>
+                <button className="btn btn-danger" style={{ flex: 1 }} onClick={removeAccount} disabled={busy}>
+                  {t("delYes")}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button className="link-btn link-danger" style={{ margin: 0 }} onClick={() => setDeleting(true)}>
+              {t("delAccount")}
             </button>
           )}
         </>
