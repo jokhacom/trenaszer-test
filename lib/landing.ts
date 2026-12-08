@@ -202,6 +202,7 @@ export const L = {
     ru: "Войдите, сфотографируйте одну задачу и посмотрите, как учит Миродил.",
     en: "Log in, take a photo of one task and see how Mirodil teaches.",
   },
+  privacy: { uz: "Maxfiylik siyosati", ru: "Политика конфиденциальности", en: "Privacy policy" },
   footer: { uz: "Mirodil — o‘zing yech!", ru: "Миродил — реши сам!", en: "Mirodil — solve it yourself!" },
 } satisfies Record<string, T>;
 

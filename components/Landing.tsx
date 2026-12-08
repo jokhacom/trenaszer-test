@@ -261,7 +261,7 @@ export default function Landing() {
 
       <footer className="lp-footer">
         <span>
-          <b>{t("footer")}</b> · mirodil.site
+          <b>{t("footer")}</b> · mirodil.site · <a href={`/privacy?lang=${lang}`}>{t("privacy")}</a>
         </span>
       </footer>
       <div className="atlas-band" />
