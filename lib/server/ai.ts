@@ -1,26 +1,22 @@
-// AI calls (Claude or Gemini). Server-only: the API key never reaches the browser.
+// AI calls (Anthropic Claude). Server-only: the API key never reaches the browser.
 //
 // Cost rules (README → "Экономия на AI"):
 // 1. Each new task is sent to the AI once; its ladder is cached and reused.
 // 2. The long system prompts are identical on every request and cached.
 // 3. The model is set per job, so cheaper models can take simple jobs later.
 
-import Anthropic from "@anthropic-ai/sdk";
-import { ApiError, GoogleGenAI, ThinkingLevel } from "@google/genai";
+import Anthropic, { toFile } from "@anthropic-ai/sdk";
 import { evaluate } from "../expression";
 import { containsNumber } from "../problems";
 import { containsText, normalizeText } from "../answers";
 import { gapCount, shuffleFor } from "../drill";
 import type { AnswerKind, BarSpec, Drill, DrillItem, Frame, Grade, Lang, Lesson, Step, Subject, Visual } from "../types";
 
-/** Claude is the backup for a busy Gemini: the cheapest model is enough. */
+/** The cheapest model is enough for primary-school tasks. */
 export const CLAUDE_MODEL = process.env.CLAUDE_MODEL || "claude-haiku-5-5";
 
 /** Models that can hand a declined request to another model on the server; Haiku cannot. */
 const SERVER_FALLBACK = new Set(["claude-fable-5-1", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5"]);
-export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
-/** Reading a photo is mostly transcription: a faster, lighter model is enough. */
-export const GEMINI_READ_MODEL = process.env.GEMINI_READ_MODEL || "gemini-flash-lite-latest";
 
 /** One AI job: reading a photo is quick and light, building a lesson needs more thought. */
 interface Job {
@@ -35,29 +31,11 @@ const READ_JOB: Job = { kind: "read", budgetMs: 50_000 };
 const READ_AGAIN_JOB: Job = { kind: "read", budgetMs: 60_000, strong: true };
 const LESSON_JOB: Job = { kind: "lesson", budgetMs: 100_000 };
 
-type Provider = "claude" | "gemini";
-
 const hasClaude = () => Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
-const hasGemini = () => Boolean(process.env.GEMINI_API_KEY);
 
-/**
- * Which AI the site uses: AI_PROVIDER if set. Otherwise Gemini (free) when its
- * key exists, else Claude. Without any key the site works with built-in tasks only.
- */
-export function provider(): Provider | null {
-  const wanted = process.env.AI_PROVIDER?.toLowerCase();
-  if (wanted === "gemini" && hasGemini()) return "gemini";
-  if (wanted === "claude" && hasClaude()) return "claude";
-  return hasGemini() ? "gemini" : hasClaude() ? "claude" : null;
-}
-
-/**
- * When Gemini is the main AI, Claude answers if Gemini is busy or its free
- * quota is used up. Not when AI_PROVIDER=gemini forces Gemini only.
- */
-function backup(): Provider | null {
-  const forced = process.env.AI_PROVIDER?.toLowerCase() === "gemini";
-  return provider() === "gemini" && hasClaude() && !forced ? "claude" : null;
+/** The site's AI: Claude when its key is set; without it the site works with built-in tasks only. */
+export function provider(): "claude" | null {
+  return hasClaude() ? "claude" : null;
 }
 
 export function aiEnabled(): boolean {
@@ -65,7 +43,6 @@ export function aiEnabled(): boolean {
 }
 
 let claudeClient: Anthropic | null = null;
-let geminiClient: GoogleGenAI | null = null;
 
 const LANG_NAME: Record<Lang, string> = { uz: "Uzbek (Latin script)", ru: "Russian", en: "English" };
 
@@ -223,39 +200,26 @@ const LESSON_SCHEMA = {
 
 export interface Input {
   image?: { data: string; mediaType: "image/jpeg" | "image/png" | "image/webp" };
-  /** A file already in Gemini's file store (a textbook PDF). Gemini only. */
-  file?: { uri: string; mimeType: string };
+  /** A textbook PDF already in Claude's file store (Files API). */
+  fileId?: string;
   text: string;
 }
 
-/** Gemini is busy (overloaded) or its free quota is used up: a quick error worth a backup. */
-const geminiBusy = (e: unknown) => e instanceof ApiError && [429, 500, 503, 504].includes(e.status);
-
-async function ask(system: string, input: Input, schema: Record<string, unknown>, job: Job, use = provider()): Promise<unknown> {
+async function ask(system: string, input: Input, schema: Record<string, unknown>, job: Job): Promise<unknown> {
   try {
-    return use === "gemini" ? await askGemini(system, input, schema, job) : await askClaude(system, input, schema, job);
+    return await askClaude(system, input, schema, job);
   } catch (e) {
-    // A slow timeout is not retried: the hosting limit would already be over.
-    if (use === "gemini" && geminiBusy(e) && backup() === "claude") {
-      console.warn(`Gemini busy (${(e as ApiError).status}), answering with Claude`);
-      try {
-        return await askClaude(system, input, schema, job);
-      } catch (e2) {
-        throw toAiError(e2, "claude");
-      }
-    }
-    throw toAiError(e, use);
+    throw toAiError(e);
   }
 }
 
-function toAiError(e: unknown, use: Provider | null): AiError {
+function toAiError(e: unknown): AiError {
   if (e instanceof AiError) return e;
   if (e instanceof Anthropic.APIConnectionTimeoutError || (e instanceof Error && e.name === "AbortError")) {
-    return new AiError("ai_error", `${use}-timeout`, e);
+    return new AiError("ai_error", "claude-timeout", e);
   }
-  if (e instanceof Anthropic.RateLimitError || (e instanceof ApiError && e.status === 429)) return new AiError("limit");
+  if (e instanceof Anthropic.RateLimitError) return new AiError("limit");
   // A short code the child's parent can send us; the details stay in the server log.
-  if (e instanceof ApiError) return new AiError("ai_error", `gemini-${e.status}`, e);
   if (e instanceof Anthropic.APIError) return new AiError("ai_error", `claude-${e.status ?? "net"}`, e);
   if (e instanceof SyntaxError) return new AiError("ai_error", "bad-json", e);
   return new AiError("ai_error", "unknown", e);
@@ -265,6 +229,8 @@ async function askClaude(system: string, input: Input, schema: Record<string, un
   claudeClient ??= new Anthropic();
   const content: Anthropic.Beta.BetaContentBlockParam[] = [];
   if (input.image) content.push({ type: "image", source: { type: "base64", media_type: input.image.mediaType, data: input.image.data } });
+  // A whole textbook is long and the same for every exercise in it: cached.
+  if (input.fileId) content.push({ type: "document", source: { type: "file", file_id: input.fileId }, cache_control: { type: "ephemeral" } });
   content.push({ type: "text", text: input.text });
   const response = await claudeClient.beta.messages.create({
     model: CLAUDE_MODEL,
@@ -282,66 +248,10 @@ async function askClaude(system: string, input: Input, schema: Record<string, un
   return JSON.parse(text.text);
 }
 
-async function askGemini(system: string, input: Input, schema: Record<string, unknown>, job: Job): Promise<unknown> {
-  geminiClient ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-  // When Google's model is overloaded (503) or out of free quota (429), the
-  // other model usually still answers: the lighter one is faster, the main one smarter.
-  const quick = job.kind === "read" && !job.strong;
-  const models = quick ? [GEMINI_READ_MODEL, GEMINI_MODEL] : [GEMINI_MODEL, GEMINI_READ_MODEL];
-  let m = 0;
-  const parts: ({ inlineData: { mimeType: string; data: string } } | { fileData: { fileUri: string; mimeType: string } } | { text: string })[] = [];
-  if (input.image) parts.push({ inlineData: { mimeType: input.image.mediaType, data: input.image.data } });
-  if (input.file) parts.push({ fileData: { fileUri: input.file.uri, mimeType: input.file.mimeType } });
-  parts.push({ text: input.text });
-  const fields = JSON.stringify(schema);
-  // Settings differ between Gemini versions. Try the fastest setup first and
-  // fall back to simpler ones if the model rejects an option (HTTP 400).
-  const thinkingLevel = quick ? ThinkingLevel.MINIMAL : ThinkingLevel.LOW;
-  const configs = [
-    { systemInstruction: system, responseMimeType: "application/json", responseJsonSchema: schema, thinkingConfig: { thinkingLevel } },
-    { systemInstruction: system, responseMimeType: "application/json", responseJsonSchema: schema },
-    { systemInstruction: `${system}\n\nAnswer with JSON only, matching this JSON schema:\n${fields}`, responseMimeType: "application/json" },
-  ];
-  // The whole job, including retries, must finish before the hosting cuts it off.
-  const deadline = Date.now() + job.budgetMs;
-  for (let i = 0; ; ) {
-    const model = models[m];
-    const left = deadline - Date.now();
-    if (left < 5_000) throw new AiError("ai_error", "gemini-timeout");
-    const started = Date.now();
-    try {
-      const response = await geminiClient.models.generateContent({
-        model,
-        contents: [{ role: "user", parts }],
-        config: { ...configs[i], abortSignal: AbortSignal.timeout(left) },
-      });
-      console.info(`Gemini ${model} ${job.kind} answered in ${Date.now() - started} ms (config ${i})`);
-      const text = response.text;
-      if (!text) throw new AiError(response.promptFeedback?.blockReason ? "refused" : "empty", "gemini-empty");
-      return JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 400 && i < configs.length - 1) {
-        console.warn(`Gemini ${model} rejected config ${i}, trying a simpler one:`, e.message);
-        i++;
-        continue;
-      }
-      if (e instanceof ApiError && [429, 500, 503, 504].includes(e.status) && m < models.length - 1 && models[m + 1] !== model) {
-        console.warn(`Gemini ${model} is busy (${e.status}), trying ${models[m + 1]}`);
-        m++;
-        continue;
-      }
-      if (e instanceof Error && (e.name === "AbortError" || e.name === "TimeoutError")) {
-        throw new AiError("ai_error", "gemini-timeout", e);
-      }
-      throw e;
-    }
-  }
-}
-
 export class AiError extends Error {
   constructor(
     message: string,
-    /** Short code shown to the user, e.g. "gemini-403". */
+    /** Short code shown to the user, e.g. "claude-529". */
     readonly code?: string,
     cause?: unknown,
   ) {
@@ -762,36 +672,17 @@ export function checkDrill(raw: RawDrill, lang: Lang): DrillResult {
   };
 }
 
-// ---- Textbooks: the PDF is kept in Gemini's file store and searched by page and number ----
+// ---- Textbooks: the PDF is kept in Claude's file store and searched by page and number ----
 
-/** Textbooks need Gemini: it reads a whole PDF from its file store. */
-export const booksAiEnabled = () => Boolean(process.env.GEMINI_API_KEY);
+/** Textbooks need Claude: it reads the whole PDF from its file store. */
+export const booksAiEnabled = hasClaude;
 
-function gemini(): GoogleGenAI {
-  geminiClient ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-  return geminiClient;
-}
-
-export interface AiFile {
-  name: string;
-  uri: string;
-  /** Gemini keeps uploaded files for 48 hours; after that the PDF is sent again. */
-  expires: Date;
-  ready: boolean;
-}
-
-function toAiFile(f: { name?: string; uri?: string; expirationTime?: string; state?: string }): AiFile {
-  if (f.state === "FAILED") throw new AiError("ai_error", "book-file-failed");
-  if (!f.name || !f.uri) throw new AiError("ai_error", "book-file-missing");
-  return { name: f.name, uri: f.uri, expires: new Date(f.expirationTime ?? Date.now() + 47 * 3600_000), ready: f.state === "ACTIVE" };
-}
-
-export async function uploadBookFile(pdf: Blob, title: string): Promise<AiFile> {
-  return toAiFile(await gemini().files.upload({ file: pdf, config: { mimeType: "application/pdf", displayName: title.slice(0, 100) } }));
-}
-
-export async function bookFileState(name: string): Promise<AiFile> {
-  return toAiFile(await gemini().files.get({ name }));
+/** Sends a textbook PDF to Claude's file store once; the file stays there until deleted. Returns its id. */
+export async function uploadBookFile(pdf: Blob, title: string): Promise<string> {
+  claudeClient ??= new Anthropic();
+  const name = `${title.replace(/[^\p{L}\p{N} _-]/gu, "").slice(0, 80) || "book"}.pdf`;
+  const file = await claudeClient.files.upload({ file: await toFile(pdf, name, { type: "application/pdf" }) });
+  return file.id;
 }
 
 const FIND_SYSTEM = READ_SYSTEM.replace(
@@ -801,17 +692,16 @@ Pages are named by the number PRINTED on the page, which often differs from the 
 Find the exercise the user asks for and transcribe only it. If it does not exist on that page, set readable to false.`,
 );
 
-/** Finds "page 21, exercise 5" in a textbook already in Gemini's file store. */
-export async function findInBook(fileUri: string, page: string, number: string, lang: Lang): Promise<{ readable: boolean; tasks: ReadTask[] }> {
+/** Finds "page 21, exercise 5" in a textbook already in Claude's file store. */
+export async function findInBook(fileId: string, page: string, number: string, lang: Lang): Promise<{ readable: boolean; tasks: ReadTask[] }> {
   const out = (await ask(
     FIND_SYSTEM,
     {
-      file: { uri: fileUri, mimeType: "application/pdf" },
+      fileId,
       text: `Find the exercise number ${number} on the page with the printed number ${page}. Transcribe it. Language for titles: ${LANG_NAME[lang]}.`,
     },
     READ_SCHEMA,
     LESSON_JOB,
-    "gemini",
   )) as { readable: boolean; tasks: (ReadTask | string)[] };
   return cleanTasks(out);
 }

@@ -164,3 +164,29 @@ export async function passwordAuth(mode: PasswordMode, email: string, password =
   if (data.session) set(SESSION_KEY, data.session);
   return { ok: true, confirm: data.confirm, status: res.status };
 }
+
+/** Removes everything Mirodil keeps on this phone (progress, login, settings). */
+export function clearDevice() {
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith("mirodil:")) localStorage.removeItem(k);
+  } catch {
+    // Storage is off: nothing is kept anyway.
+  }
+}
+
+/**
+ * The parent pressed "Delete account" and confirmed: the account and the cloud
+ * copy go for good, then this phone is cleared and the main page opens.
+ */
+export async function deleteAccount(): Promise<{ ok: boolean; error?: string; status: number }> {
+  const t = await token();
+  if (!t) return { ok: false, error: "logged_out", status: 401 };
+  const res = await fetch("/api/account", { method: "DELETE", headers: { Authorization: `Bearer ${t}` } }).catch(() => null);
+  if (!res) return { ok: false, error: "network", status: 0 };
+  if (!res.ok) {
+    const data = (await res.json().catch(() => ({}))) as { error?: string };
+    return { ok: false, error: data.error ?? `http-${res.status}`, status: res.status };
+  }
+  clearDevice();
+  return { ok: true, status: res.status };
+}

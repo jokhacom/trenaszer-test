@@ -11,6 +11,7 @@ import type { Drill as DrillData, Grade, Lang, Lesson, Topic } from "@/lib/types
 import Books from "./Books";
 import Drill from "./Drill";
 import Ladder, { type Game } from "./Ladder";
+import ReportLesson from "./ReportLesson";
 import Mirodil from "./Mirodil";
 
 type Stage =
@@ -18,8 +19,8 @@ type Stage =
   | { s: "busy"; what: "reading" | "thinking" }
   | { s: "pick" }
   | { s: "confirm"; text: string; gaps?: boolean }
-  | { s: "lesson"; lesson: Lesson }
-  | { s: "drill"; drill: DrillData };
+  | { s: "lesson"; lesson: Lesson; key?: string }
+  | { s: "drill"; drill: DrillData; key?: string };
 
 /** Many gaps of one kind (from the photo reader, or seen in the text) → one rule + a mini-game. */
 const isDrill = (text: string, gaps?: boolean) => Boolean(gaps) || gapCount(text) >= 2;
@@ -181,8 +182,9 @@ export default function PhotoFlow({
       // A step-by-step lesson may come instead of a mini-game: "My tasks" reopens what came.
       const came = r.data.drill ? mode : undefined;
       historyId.current = addToHistory({ title, text: text.slice(0, 2000), lang, grade, mode: came, key: r.data.key as string | undefined });
-      if (r.data.drill) return setStage({ s: "drill", drill: r.data.drill as DrillData });
-      return setStage({ s: "lesson", lesson: r.data.lesson as Lesson });
+      const key = r.data.key as string | undefined;
+      if (r.data.drill) return setStage({ s: "drill", drill: r.data.drill as DrillData, key });
+      return setStage({ s: "lesson", lesson: r.data.lesson as Lesson, key });
     }
     showError(r);
     // If the photo had several questions, let the child pick another one.
@@ -199,8 +201,9 @@ export default function PhotoFlow({
     const r = await post("/api/lesson", { text: e.text, lang: e.lang, grade: e.grade, mode: e.mode, key: e.key });
     if (r.ok) {
       historyId.current = addToHistory({ title: e.title, text: e.text, lang: e.lang, grade: e.grade, mode: e.mode, key: (r.data.key as string | undefined) ?? e.key });
-      if (r.data.drill) return setStage({ s: "drill", drill: r.data.drill as DrillData });
-      return setStage({ s: "lesson", lesson: r.data.lesson as Lesson });
+      const key = (r.data.key as string | undefined) ?? e.key;
+      if (r.data.drill) return setStage({ s: "drill", drill: r.data.drill as DrillData, key });
+      return setStage({ s: "lesson", lesson: r.data.lesson as Lesson, key });
     }
     showError(r);
     setStage({ s: "start" });
@@ -214,37 +217,46 @@ export default function PhotoFlow({
     setStage({ s: "start" });
   }
 
+  // Lessons made by the AI (they have a key) can be reported; built-in ones cannot.
+  const report = (stage.s === "drill" || stage.s === "lesson") && stage.key ? <ReportLesson key={stage.key} lang={lang} lessonKey={stage.key} /> : null;
+
   if (stage.s === "drill") {
     return (
-      <Drill
-        drill={stage.drill}
-        grade={grade}
-        onDone={(r) => {
-          recordPhotoTask(r.solved, r.maxLevel);
-          if (r.solved && current !== null) setDone((d) => [...d, current]);
-          if (r.solved && historyId.current) markSolved(historyId.current);
-        }}
-        onNext={afterTask}
-        nextLabel={tasks.length > 1 ? t("nextQuestion") : undefined}
-      />
+      <div className="stack">
+        <Drill
+          drill={stage.drill}
+          grade={grade}
+          onDone={(r) => {
+            recordPhotoTask(r.solved, r.maxLevel);
+            if (r.solved && current !== null) setDone((d) => [...d, current]);
+            if (r.solved && historyId.current) markSolved(historyId.current);
+          }}
+          onNext={afterTask}
+          nextLabel={tasks.length > 1 ? t("nextQuestion") : undefined}
+        />
+        {report}
+      </div>
     );
   }
 
   if (stage.s === "lesson") {
     return (
-      <Ladder
-        lesson={stage.lesson}
-        grade={grade}
-        onGame={onGame}
-        onDone={(r) => {
-          if (stage.lesson.topic !== "other") recordResult(stage.lesson.topic as Topic, r.solved, r.maxLevel);
-          else recordPhotoTask(r.solved, r.maxLevel);
-          if (r.solved && current !== null) setDone((d) => [...d, current]);
-          if (r.solved && historyId.current) markSolved(historyId.current);
-        }}
-        onNext={afterTask}
-        nextLabel={tasks.length > 1 ? t("nextQuestion") : undefined}
-      />
+      <div className="stack">
+        <Ladder
+          lesson={stage.lesson}
+          grade={grade}
+          onGame={onGame}
+          onDone={(r) => {
+            if (stage.lesson.topic !== "other") recordResult(stage.lesson.topic as Topic, r.solved, r.maxLevel);
+            else recordPhotoTask(r.solved, r.maxLevel);
+            if (r.solved && current !== null) setDone((d) => [...d, current]);
+            if (r.solved && historyId.current) markSolved(historyId.current);
+          }}
+          onNext={afterTask}
+          nextLabel={tasks.length > 1 ? t("nextQuestion") : undefined}
+        />
+        {report}
+      </div>
     );
   }
 

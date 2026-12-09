@@ -5,7 +5,7 @@ import { db } from "./db";
 import { storageEnabled } from "./storage";
 import { LANGS, type Grade, type Lang, type Subject } from "../types";
 
-/** Textbooks need the cloud database, file storage and Gemini. */
+/** Textbooks need the cloud database, file storage and Claude. */
 export const booksEnabled = () => Boolean(db()) && storageEnabled() && booksAiEnabled();
 
 export const SUBJECTS: Subject[] = ["math", "language", "reading", "english", "world"];
