@@ -182,9 +182,9 @@ export const PRIVACY: Block[] = [
         en: "Vercel — website hosting.",
       },
       {
-        uz: "Google Gemini va/yoki Anthropic Claude — sun’iy intellekt: suratdagi matnni o‘qiydi va dars tuzadi. Ularga faqat topshiriq matni yoki surati boriladi, pochta yoki hisob ma’lumotlari emas.",
-        ru: "Google Gemini и/или Anthropic Claude — искусственный интеллект: читает текст на фото и составляет урок. Им уходит только текст или фото задания, без почты и данных аккаунта.",
-        en: "Google Gemini and/or Anthropic Claude — artificial intelligence: reads the text in a photo and builds the lesson. They receive only the task text or photo, never the email or account data.",
+        uz: "Anthropic Claude — sun’iy intellekt: suratdagi matnni o‘qiydi va dars tuzadi. Unga faqat topshiriq matni yoki surati boriladi, pochta yoki hisob ma’lumotlari emas.",
+        ru: "Anthropic Claude — искусственный интеллект: читает текст на фото и составляет урок. Ему уходит только текст или фото задания, без почты и данных аккаунта.",
+        en: "Anthropic Claude — artificial intelligence: reads the text in a photo and builds the lesson. It receives only the task text or photo, never the email or account data.",
       },
       {
         uz: "Microsoft Azure — matnni ovoz bilan o‘qish.",
