@@ -324,9 +324,9 @@ const S = {
   },
   bookChange: { uz: "Boshqa darslik", ru: "Другой учебник", en: "Another textbook" },
   bookOff: {
-    uz: "Darsliklar sayt bulutga (Supabase) va Gemini’ga ulanganda ishlaydi.",
-    ru: "Учебники заработают, когда к сайту подключат облако (Supabase) и Gemini.",
-    en: "Textbooks work once the site is connected to the cloud (Supabase) and Gemini.",
+    uz: "Darsliklar sayt bulutga (Supabase) va AI (Claude) ulanganda ishlaydi.",
+    ru: "Учебники заработают, когда к сайту подключат облако (Supabase) и ИИ (Claude).",
+    en: "Textbooks work once the site is connected to the cloud (Supabase) and the AI (Claude).",
   },
   bookName: { uz: "Nomi", ru: "Название", en: "Title" },
   bookSubject: { uz: "Fan", ru: "Предмет", en: "Subject" },

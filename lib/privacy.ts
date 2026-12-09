@@ -229,9 +229,9 @@ export const PRIVACY: Block[] = [
         en: "Task texts and lessons not linked to anyone — indefinitely, for other children.",
       },
       {
-        uz: "Darslik PDF nusxasi AI xizmatida — 48 soat.",
-        ru: "Копия PDF-учебника в сервисе ИИ — 48 часов.",
-        en: "The copy of a PDF textbook at the AI service — 48 hours.",
+        uz: "Darslik PDF nusxasi AI xizmatida — darslik saytda turguncha.",
+        ru: "Копия PDF-учебника в сервисе ИИ — пока учебник есть на сайте.",
+        en: "The copy of a PDF textbook at the AI service — as long as the textbook is on the site.",
       },
       {
         uz: "Qurilmadagi ma’lumotlar — siz ularni tozalaguningizcha yoki ilovani o‘chirguningizcha.",

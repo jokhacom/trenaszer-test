@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default function Check() {
   const sb = supabaseParts();
   const rows: [string, boolean, string][] = [
-    ["AI (Gemini или Claude)", aiEnabled(), "GEMINI_API_KEY или ANTHROPIC_API_KEY"],
+    ["AI (Claude)", aiEnabled(), "ANTHROPIC_API_KEY"],
     ["База данных Supabase", Boolean(db()), "POSTGRES_URL"],
     ["Адрес Supabase", sb.url, "SUPABASE_URL или NEXT_PUBLIC_SUPABASE_URL"],
     [
@@ -22,7 +22,7 @@ export default function Check() {
       "SUPABASE_ANON_KEY, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_PUBLISHABLE_KEY или NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
     ],
     ["Серверный ключ Supabase (учебники)", sb.serverKey, "SUPABASE_SERVICE_ROLE_KEY или SUPABASE_SECRET_KEY"],
-    ["Gemini для учебников", booksAiEnabled(), "GEMINI_API_KEY"],
+    ["Claude для учебников", booksAiEnabled(), "ANTHROPIC_API_KEY"],
     ["Голос (озвучка, в том числе узбекская)", ttsEnabled(), "AZURE_SPEECH_KEY и AZURE_SPEECH_REGION"],
   ];
   const login = Boolean(db()) && sb.url && sb.publicKey;
