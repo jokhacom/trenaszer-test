@@ -31,8 +31,6 @@ export function SubjectCards({ profile, onOpen, small }: { profile: Profile; onO
     { id: "topics", note: fill(tr(lang, "topicsDone"), p.math.done, p.math.total), share: p.math.share },
     { id: "read", note: fill(tr(lang, "storiesDone"), p.reading.done, p.reading.total), share: p.reading.share },
     { id: "photo", note: small ? fill(tr(lang, "photoDone"), loadPhotoStat().selfSolved) : tr(lang, "photoDesc") },
-    // On the home screen of a computer there is room for a game too.
-    ...(small ? [{ id: "bonds" as const, note: tr(lang, "games") }] : []),
   ];
   return (
     <div className={small ? "subjects small" : "subjects"}>
