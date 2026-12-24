@@ -654,15 +654,23 @@ textarea.answer-input {
   letter-spacing: 6px;
 }
 
-.mirodil-bob {
-  animation: bob 2.4s ease-in-out infinite;
-}
-
 .mirodil {
   position: relative;
   display: inline-flex;
   flex: none;
   line-height: 0;
+}
+
+/* The whole Mirodil: raised arms and jumps go over the edges of his place. */
+.mirodil-stage {
+  position: relative;
+  display: block;
+}
+
+.mirodil-stage > * {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
 }
 
 /* Beside a bubble Mirodil reads it aloud when tapped: a small speaker shows it. */
@@ -692,17 +700,11 @@ textarea.answer-input {
   outline-offset: 2px;
 }
 
-@keyframes bob {
-  50% {
-    transform: translateY(-4px);
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .confetti {
     display: none;
   }
-  .mirodil-bob,
   .spinner {
     animation: none;
   }
@@ -2014,6 +2016,16 @@ div.level-card {
   }
 }
 
+@media (max-width: 380px) {
+  .topbar,
+  .brand {
+    gap: 6px;
+  }
+  .topbar .chip {
+    padding: 8px 11px;
+  }
+}
+
 @media (max-width: 360px) {
   .lp-brand span {
     display: none;
@@ -2346,14 +2358,8 @@ button.level-card:active,
   }
 }
 
-/* Beside a task Mirodil stands still. */
-.topbar .mirodil-bob,
-.chat .mirodil-bob {
-  animation: none;
-}
-
 /* A weak phone (lib/motion.ts): nothing moves by itself. */
-[data-motion="lite"] :is(.mirodil-bob, .sky-cloud, .sky-kite, .screen, .home .tile) {
+[data-motion="lite"] :is(.sky-cloud, .sky-kite, .screen, .home .tile) {
   animation: none;
 }
 

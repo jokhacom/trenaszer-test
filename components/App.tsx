@@ -314,7 +314,7 @@ export default function App() {
               ))}
             </div>
             <div className="mirodil-row">
-              <Mirodil size={80} mood="happy" />
+              <Mirodil size={80} mood="wave" />
               <div className="bubble">
                 <b>{tr(loginLang ?? profile?.lang ?? "uz", "loginFirstTitle")}</b>
               </div>
@@ -384,7 +384,7 @@ function Welcome({
   return (
     <div className="stack">
       <div className="mirodil-row" style={{ alignItems: "center" }}>
-        <Mirodil size={120} mood="cheer" />
+        <Mirodil size={120} mood="wave" />
         <div className="bubble">
           <h1 style={{ marginBottom: 6 }}>{tr(lang, "hello")}</h1>
           {tr(lang, "helloMore")}
@@ -452,7 +452,7 @@ function Home({
   return (
     <div className="stack home">
       <div className="mirodil-row">
-        <Mirodil size={120} />
+        <Mirodil size={120} mood="wave" />
         <div className="bubble">
           <b>
             {avatar} {tr(lang, "homeHello")}

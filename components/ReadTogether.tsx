@@ -179,7 +179,7 @@ function StoryView({ story, lang, grade, onBack }: { story: Story; lang: Lang; g
 
       {stage === "done" && (
         <div className="card stack" style={{ textAlign: "center", justifyItems: "center" }}>
-          <Mirodil size={96} mood="cheer" />
+          <Mirodil size={96} mood={firstTry === text.questions.length ? "cheer" : "praise"} />
           <h2>{tr(lang, "readDone")}</h2>
           <div className="stars" aria-hidden>
             {"⭐".repeat(Math.max(firstTry, 1))}
