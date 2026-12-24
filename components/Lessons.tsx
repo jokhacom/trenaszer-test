@@ -8,13 +8,14 @@ import type { Lesson } from "@/lib/types";
 import { Bar, Tile, Trophy, type Tone } from "./Art";
 import Icon, { type IconName } from "./Icon";
 
-export type Activity = "topics" | "session" | "bar" | "bonds" | "times" | "read" | "photo";
+export type Activity = "topics" | "session" | "bar" | "bonds" | "times" | "read" | "english" | "photo";
 
 /** Every activity with its picture and colour. */
 export const ACTIVITIES: Record<Activity, { icon: IconName; tone: Tone; title: Key; text: Key }> = {
   topics: { icon: "math", tone: "violet", title: "subjMath", text: "sessionDesc" },
   session: { icon: "timer", tone: "violet", title: "sessionTitle", text: "sessionDesc" },
   read: { icon: "book", tone: "blue", title: "subjReading", text: "readDesc" },
+  english: { icon: "letters", tone: "amber", title: "subjEnglish", text: "englishDesc" },
   photo: { icon: "photo", tone: "green", title: "photoShort", text: "photoDesc" },
   bar: { icon: "bar", tone: "pink", title: "barTitle", text: "barDesc" },
   bonds: { icon: "bonds", tone: "amber", title: "bondsTitle", text: "bondsDesc" },
@@ -30,6 +31,8 @@ export function SubjectCards({ profile, onOpen, small }: { profile: Profile; onO
   const cards: { id: Activity; note: string; share?: number }[] = [
     { id: "topics", note: fill(tr(lang, "topicsDone"), p.math.done, p.math.total), share: p.math.share },
     { id: "read", note: fill(tr(lang, "storiesDone"), p.reading.done, p.reading.total), share: p.reading.share },
+    // The home screen keeps its three cards; English is in the lessons section, for grades that have books.
+    ...(!small && p.english.total ? [{ id: "english" as const, note: fill(tr(lang, "englishDone"), p.english.done, p.english.total), share: p.english.share }] : []),
     { id: "photo", note: small ? fill(tr(lang, "photoDone"), loadPhotoStat().selfSolved) : tr(lang, "photoDesc") },
   ];
   return (
