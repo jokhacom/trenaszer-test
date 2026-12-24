@@ -31,7 +31,30 @@ export type Topic =
   | "divBig"
   | "wordTimes"
   | "wordShare"
-  | "wordTwo";
+  | "wordTwo"
+  | "bonds"
+  | "add3"
+  | "addEasy"
+  | "subEasy"
+  | "place"
+  | "pattern"
+  | "evenOdd"
+  | "groups"
+  | "shareOut"
+  | "divRem"
+  | "mult22"
+  | "round"
+  | "factor"
+  | "multiple"
+  | "wordDiff"
+  | "wordUnits"
+  | "fracPart"
+  | "fracCompare"
+  | "fracEq"
+  | "fracSimple"
+  | "fracAdd"
+  | "mixed"
+  | "fracSet";
 
 /** One interactive step: the child answers with a number or picks an option. */
 export interface Step {
@@ -73,6 +96,16 @@ export type Visual =
   | { kind: "groups"; groups: number; each: number; emoji: string }
   /** Loose objects; with `crossed`, that many from the end are crossed out. */
   | { kind: "objects"; emoji: string; counts: number[]; crossed?: number }
+  /** Number bond: a whole and its parts, null = "?". */
+  | { kind: "bond"; whole: number | null; parts: (number | null)[] }
+  /** Place-value discs of `n`; the digits stand under them only when `digits` is set. */
+  | { kind: "places"; n: number; digits?: boolean }
+  /** Numbers in a row, null = "?"; `gap` is written between neighbours ("+2"). */
+  | { kind: "seq"; items: (number | null)[]; gap?: string }
+  /** Strips cut into equal parts, `shaded` of them coloured. `total` is written over the first strip. */
+  | { kind: "fraction"; rows: { parts: number; shaded: number; label?: string }[]; total?: string }
+  /** A piece of the number line with a mark on it; without `ends` the numbers at the ends are "?". */
+  | { kind: "line"; from: number; to: number; mark: number; ends?: boolean }
   | { kind: "bar"; spec: BarSpec };
 
 /** One slide of a solved example: a short sentence and a picture. */
@@ -88,10 +121,12 @@ export interface Frame {
  * more / less: b more / fewer than a;
  * times: a taken b times ("increase a b times");
  * share: a split into b equal parts ("decrease a b times");
- * part: whole a, one part b known, the other part unknown (number bonds).
+ * part: whole a, one part b known, the other part unknown (number bonds);
+ * diff: a and b known, how many more a is;
+ * units: a altogether, nameA has b equal pieces and nameB one, one piece unknown.
  */
 export interface BarSpec {
-  kind: "total" | "remain" | "more" | "less" | "times" | "share" | "part";
+  kind: "total" | "remain" | "more" | "less" | "times" | "share" | "part" | "diff" | "units";
   a: number;
   b: number;
   nameA: string;
@@ -120,6 +155,8 @@ export interface Lesson {
   example: string[];
   /** The same example as slides with pictures (built-in tasks). */
   exampleFrames?: Frame[];
+  /** A picture that belongs to the task ("what part is coloured?"), always shown. */
+  figure?: Visual;
   /** The child's own task as a picture, without the answer. */
   own?: Visual;
   together: Step[];

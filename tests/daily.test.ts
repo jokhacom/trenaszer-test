@@ -3,6 +3,7 @@ import { countToday, dayKey, goalsToday, lastDays, loadDaily, trimDaily } from "
 import { earned, medals } from "@/lib/medals";
 import { recordPhotoTask, recordReading, recordResult, storiesRead, subjectProgress, tasksSolved, topicShare } from "@/lib/progress";
 import { award, stepOf } from "@/lib/rewards";
+import { TOPICS_BY_GRADE } from "@/lib/problems";
 import { storiesFor } from "@/lib/stories";
 import { merge } from "@/lib/sync";
 
@@ -64,7 +65,8 @@ describe("progress of the subjects", () => {
     recordResult("sub10", true, 3);
     expect(topicShare("add10")).toBe(1);
     expect(topicShare("sub10")).toBe(0);
-    expect(subjectProgress(1).math).toEqual({ done: 1, total: 4, share: 0.25 });
+    const total = TOPICS_BY_GRADE[1].length;
+    expect(subjectProgress(1).math).toEqual({ done: 1, total, share: 1 / total });
   });
 
   it("counts a story once, however often it is read", () => {

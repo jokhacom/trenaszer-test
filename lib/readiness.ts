@@ -7,9 +7,8 @@ import { TOPICS_BY_GRADE } from "./problems";
 import type { Grade, Topic } from "./types";
 import type { TopicStat } from "./progress";
 
-/** What each topic builds on. */
-export const BUILDS_ON: Partial<Record<Topic, Topic>> = {
-  sub10: "add10",
+/** What each topic builds on. Of several, the one taught in the child's grade counts. */
+export const BUILDS_ON: Partial<Record<Topic, Topic | Topic[]>> = {
   wordTotal: "add10",
   wordRemain: "sub10",
   subBorrow: "addCarry",
@@ -22,6 +21,18 @@ export const BUILDS_ON: Partial<Record<Topic, Topic>> = {
   wordTimes: "mult",
   wordShare: "div",
   wordTwo: "multBig",
+  sub10: "add10",
+  add3: "add10",
+  shareOut: "groups",
+  subEasy: "addEasy",
+  wordDiff: "wordRemain",
+  divRem: "div",
+  multBig: "mult2d",
+  mult22: "multBig",
+  multiple: "factor",
+  wordUnits: "wordShare",
+  fracAdd: ["fracPart", "fracEq"],
+  fracSimple: "fracEq",
 };
 
 /**
@@ -30,8 +41,8 @@ export const BUILDS_ON: Partial<Record<Topic, Topic>> = {
  */
 export function warmUpFor(topics: Topic[], progress: Partial<Record<Topic, TopicStat>>, grade: Grade): Topic | null {
   for (const t of topics) {
-    const before = BUILDS_ON[t];
-    if (!before || !TOPICS_BY_GRADE[grade].includes(before) || (progress[t]?.tries ?? 0) > 0) continue;
+    const before = [BUILDS_ON[t] ?? []].flat().find((b) => TOPICS_BY_GRADE[grade].includes(b));
+    if (!before || (progress[t]?.tries ?? 0) > 0) continue;
     // Shown when solved alone at least once.
     if ((progress[before]?.selfSolved ?? 0) === 0) return before;
   }

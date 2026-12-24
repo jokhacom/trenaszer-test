@@ -3,79 +3,16 @@
 // Every ladder follows the same rule as the AI: hint, question and the
 // similar example never contain the answer to the child's task. The similar
 // example is always a different task solved in full.
+//
+// The topics and their order follow the Singapore primary syllabus (P1–P4);
+// the tasks are our own. Newer topics live in lib/math.
 
 import { parseSimpleExample } from "./expression";
+import { FRACTION_SPECS } from "./math/fractions";
+import { ADD, answerWord, assembleStep, int, opOptions, pick, similar, similarTask, SUB, t, two, type Rng, type Spec } from "./math/spec";
+import { WHOLE_SPECS } from "./math/whole";
 import type { BarSpec, Frame, Grade, Lang, Lesson, Step, Topic, Visual } from "./types";
 import { byMuch, COLLECTIONS, count, countAcc, enPlural, fmt, GOODS, howMany, ITEMS, MONEY, PEOPLE, ruPlural, type Item, type Person, type Tr } from "./words";
-
-export type Rng = () => number;
-
-function int(r: Rng, lo: number, hi: number): number {
-  return lo + Math.floor(r() * (hi - lo + 1));
-}
-
-function pick<T>(r: Rng, xs: T[]): T {
-  return xs[Math.floor(r() * xs.length)];
-}
-
-function two<T>(r: Rng, xs: T[]): [T, T] {
-  const i = Math.floor(r() * xs.length);
-  const j = (i + 1 + Math.floor(r() * (xs.length - 1))) % xs.length;
-  return [xs[i], xs[j]];
-}
-
-const t = (lang: Lang, s: Tr) => s[lang];
-
-/** Operation choice for word problems: 1 = add, 2 = subtract. */
-const ADD = 1;
-const SUB = 2;
-function opOptions(lang: Lang): Step["options"] {
-  return [
-    { label: t(lang, { uz: "+ qo‘shish", ru: "+ сложить", en: "+ add" }), value: ADD },
-    { label: t(lang, { uz: "− ayirish", ru: "− вычесть", en: "− subtract" }), value: SUB },
-  ];
-}
-
-function tensOnes(lang: Lang, tens: number, ones: number): string {
-  if (lang === "uz") return `${tens} ta o‘nlik va ${ones} ta birlik`;
-  if (lang === "ru")
-    return `${tens} ${ruPlural(tens, ["десяток", "десятка", "десятков"])} и ${ones} ${ruPlural(ones, ["единица", "единицы", "единиц"])}`;
-  return `${tens} ${enPlural(tens, ["ten", "tens"])} and ${ones} ${enPlural(ones, ["one", "ones"])}`;
-}
-
-function assembleStep(lang: Lang, tens: number, ones: number, answer: number): Step {
-  return {
-    prompt: t(lang, {
-      uz: `Javobni yig‘: ${tensOnes(lang, tens, ones)}. Bu qaysi son?`,
-      ru: `Собери ответ: ${tensOnes(lang, tens, ones)}. Какое это число?`,
-      en: `Put it together: ${tensOnes(lang, tens, ones)}. What number is it?`,
-    }),
-    expect: answer,
-  };
-}
-
-const similar = (lang: Lang) => t(lang, { uz: "O‘xshash misol", ru: "Похожий пример", en: "A similar example" });
-const similarTask = (lang: Lang) => t(lang, { uz: "O‘xshash masala", ru: "Похожая задача", en: "A similar problem" });
-const answerWord = (lang: Lang) => t(lang, { uz: "Javob", ru: "Ответ", en: "Answer" });
-
-interface Spec<P> {
-  topic: Topic;
-  gen(r: Rng, g: Grade): P;
-  answer(p: P): number;
-  task(p: P, l: Lang): string;
-  hint(p: P, l: Lang): string;
-  question(p: P, l: Lang): Step;
-  together(p: P, l: Lang): Step[];
-  /** Full solution of a task with these params, shown as a similar example. */
-  solved(p: P, l: Lang): string[];
-  bar?(p: P, l: Lang): BarSpec;
-  /** The solved example as slides with pictures (concrete → pictorial → abstract). */
-  frames?(p: P, l: Lang): Frame[];
-  /** The child's own task as a picture, without the answer. */
-  own?(p: P, l: Lang): Visual;
-  /** Extra constraints so ladder texts can never reveal the answer. */
-  valid?(p: P): boolean;
-}
 
 // ---------- 8 + 5: making ten ----------
 
@@ -422,11 +359,14 @@ const wordLess: Spec<Word> = {
 
 // ---------- Multiplication and division ----------
 
+/** The tables of grade 2; 6 to 9 come in grade 3 (Singapore syllabus). */
+const EASY_TABLES = [2, 3, 4, 5, 10];
+
 const sumOf = (x: number, times: number) => Array.from({ length: times }, () => x).join(" + ");
 
 const mult: Spec<AB> = {
   topic: "mult",
-  gen: (r, g) => (g <= 2 ? { a: int(r, 2, 5), b: int(r, 2, 5) } : { a: int(r, 6, 9), b: int(r, 3, 9) }),
+  gen: (r, g) => (g <= 2 ? { a: pick(r, EASY_TABLES), b: int(r, 2, 9) } : { a: int(r, 6, 9), b: int(r, 3, 9) }),
   valid: (p) => p.a >= 2 && p.b >= 2 && p.a <= 10 && p.b <= 10,
   answer: (p) => p.a * p.b,
   task: (p) => `${p.a} × ${p.b} = ?`,
@@ -464,7 +404,7 @@ const mult: Spec<AB> = {
 /** a = divisor, b = quotient; the task is (a·b) : a. */
 const div: Spec<AB> = {
   topic: "div",
-  gen: (r) => ({ a: int(r, 2, 9), b: int(r, 3, 9) }),
+  gen: (r, g) => ({ a: g <= 2 ? pick(r, EASY_TABLES) : int(r, 6, 9), b: int(r, 3, 9) }),
   // The hint and question show a and 2a, so the answer must differ from both.
   valid: (p) => p.b >= 3 && p.b <= 9 && p.a >= 2 && p.b !== p.a && p.b !== 2 * p.a,
   answer: (p) => p.b,
@@ -684,7 +624,8 @@ function columnSpec(topic: "addBig" | "subBig", op: "+" | "−"): Spec<AB> {
   return {
     topic,
     gen(r, g) {
-      const n = g >= 4 ? 5 : 3;
+      // 3 digits in grade 2, 4 in grade 3, 5 in grade 4, as in the Singapore syllabus.
+      const n = g + 1;
       const xs: number[] = [];
       const ys: number[] = [];
       for (let i = 0; i < n; i++) {
@@ -762,38 +703,38 @@ const sumText = (xs: number[]) => xs.map(fmt).join(" + ");
 
 const multBig: Spec<AB> = {
   topic: "multBig",
-  gen: (r) => ({ a: int(r, 1, 9) * 100 + int(r, 1, 9) * 10 + int(r, 1, 9), b: int(r, 3, 9) }),
+  gen: (r, g) => ({ a: (g >= 4 ? int(r, 1, 9) * 1000 : 0) + int(r, 1, 9) * 100 + int(r, 1, 9) * 10 + int(r, 1, 9), b: int(r, 3, 9) }),
   answer: (p) => p.a * p.b,
-  task: (p) => `${p.a} × ${p.b} = ?`,
+  task: (p) => `${fmt(p.a)} × ${p.b} = ?`,
   hint: (p, l) =>
     t(l, {
-      uz: `${p.a} sonini xonalarga ajrat: ${sumText(placeParts(p.a))}. Har bir qismni ${p.b} ga ko‘paytir va natijalarni qo‘sh.`,
-      ru: `Разложи ${p.a} по разрядам: ${sumText(placeParts(p.a))}. Умножь каждую часть на ${p.b} и сложи.`,
-      en: `Split ${p.a} by place: ${sumText(placeParts(p.a))}. Multiply each part by ${p.b} and add.`,
+      uz: `${fmt(p.a)} sonini xonalarga ajrat: ${sumText(placeParts(p.a))}. Har bir qismni ${p.b} ga ko‘paytir va natijalarni qo‘sh.`,
+      ru: `Разложи ${fmt(p.a)} по разрядам: ${sumText(placeParts(p.a))}. Умножь каждую часть на ${p.b} и сложи.`,
+      en: `Split ${fmt(p.a)} by place: ${sumText(placeParts(p.a))}. Multiply each part by ${p.b} and add.`,
     }),
   question: (p, l) => {
     const first = placeParts(p.a)[0];
-    return { prompt: t(l, { uz: `Yuzliklardan boshla. ${first} × ${p.b} = ?`, ru: `Начни с сотен. ${first} × ${p.b} = ?`, en: `Start with the hundreds. ${first} × ${p.b} = ?` }), expect: first * p.b };
+    return { prompt: t(l, { uz: `Eng katta qismdan boshla. ${fmt(first)} × ${p.b} = ?`, ru: `Начни с самой большой части. ${fmt(first)} × ${p.b} = ?`, en: `Start with the biggest part. ${fmt(first)} × ${p.b} = ?` }), expect: first * p.b };
   },
   together: (p, l) => [
-    ...placeParts(p.a).map((x) => ({ prompt: `${x} × ${p.b} = ?`, expect: x * p.b })),
+    ...placeParts(p.a).map((x) => ({ prompt: `${fmt(x)} × ${p.b} = ?`, expect: x * p.b })),
     {
       prompt: `${t(l, { uz: "Qo‘shamiz.", ru: "Складываем.", en: "Add them up." })} ${sumText(placeParts(p.a).map((x) => x * p.b))} = ?`,
       expect: p.a * p.b,
     },
   ],
   solved: (p, l) => [
-    `${similar(l)}. ${p.a} × ${p.b}`,
-    ...placeParts(p.a).map((x) => `${x} × ${p.b} = ${fmt(x * p.b)}`),
+    `${similar(l)}. ${fmt(p.a)} × ${p.b}`,
+    ...placeParts(p.a).map((x) => `${fmt(x)} × ${p.b} = ${fmt(x * p.b)}`),
     `${sumText(placeParts(p.a).map((x) => x * p.b))} = ${fmt(p.a * p.b)}`,
   ],
-  own: (p) => ({ kind: "column", a: p.a, b: p.b, op: "×", result: "????" }),
+  own: (p) => ({ kind: "column", a: p.a, b: p.b, op: "×", result: "?".repeat(String(p.a).length + 1) }),
   frames: (p, l) => [
     {
-      text: t(l, { uz: `${p.a} × ${p.b}. Xonalarga ajratamiz: ${sumText(placeParts(p.a))}.`, ru: `${p.a} × ${p.b}. Разложим по разрядам: ${sumText(placeParts(p.a))}.`, en: `${p.a} × ${p.b}. Split by place: ${sumText(placeParts(p.a))}.` }),
-      visual: { kind: "column", a: p.a, b: p.b, op: "×", result: "????" },
+      text: t(l, { uz: `${fmt(p.a)} × ${p.b}. Xonalarga ajratamiz: ${sumText(placeParts(p.a))}.`, ru: `${fmt(p.a)} × ${p.b}. Разложим по разрядам: ${sumText(placeParts(p.a))}.`, en: `${fmt(p.a)} × ${p.b}. Split by place: ${sumText(placeParts(p.a))}.` }),
+      visual: { kind: "column", a: p.a, b: p.b, op: "×", result: "?".repeat(String(p.a).length + 1) },
     },
-    { text: placeParts(p.a).map((x) => `${x} × ${p.b} = ${fmt(x * p.b)}`).join(",  ") },
+    { text: placeParts(p.a).map((x) => `${fmt(x)} × ${p.b} = ${fmt(x * p.b)}`).join(",  ") },
     { text: `${sumText(placeParts(p.a).map((x) => x * p.b))} = ${fmt(p.a * p.b)}` },
     { text: t(l, { uz: "Ustun shaklida bunday yoziladi:", ru: "Столбиком это записывают так:", en: "In a column it looks like this:" }), visual: { kind: "column", a: p.a, b: p.b, op: "×", result: `${p.a * p.b}` } },
   ],
@@ -804,11 +745,11 @@ const divBig: Spec<AB> = {
   topic: "divBig",
   gen(r, g) {
     if (g >= 4) return { a: int(r, 3, 9), b: int(r, 1, 3) * 100 + int(r, 1, 9) * 10 + int(r, 1, 9) };
-    const a = int(r, 2, 6);
-    return { a, b: int(r, 1, 4) * 10 + int(r, 1, 9) };
+    const a = int(r, 2, 9);
+    return { a, b: int(r, 1, 9) * 10 + int(r, 1, 9) };
   },
   // The hint shows the parts of the dividend, so none of them may be the answer.
-  valid: (p) => (p.b >= 100 || p.a * p.b < 100) && !placeParts(p.b).some((x) => x * p.a === p.b),
+  valid: (p) => (p.b >= 100 ? p.a * p.b >= 1000 : true) && !placeParts(p.b).some((x) => x * p.a === p.b),
   answer: (p) => p.b,
   task: (p, l) => `${fmt(p.a * p.b)} ${l === "en" ? "÷" : ":"} ${p.a} = ?`,
   hint: (p, l) => {
@@ -1223,6 +1164,10 @@ wordLess.frames = wordFrames(wordLess, "less", "−", { uz: "«Kam» — shuncha
 
 // ---------- Registry ----------
 
+const NEW_SPECS = { ...WHOLE_SPECS, ...FRACTION_SPECS };
+type NewTopic = keyof typeof NEW_SPECS;
+const fromSpecs = (key: "name" | "other") => Object.fromEntries(Object.entries(NEW_SPECS).map(([k, s]) => [k, s[key]])) as Record<NewTopic, Tr>;
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const SPECS: Record<Topic, Spec<any>> = {
   add10,
@@ -1243,27 +1188,60 @@ const SPECS: Record<Topic, Spec<any>> = {
   wordTimes,
   wordShare,
   wordTwo,
+  ...NEW_SPECS,
 };
+
+/** Topics of one kind, taught one after another. */
+export interface Unit {
+  title: Tr;
+  topics: Topic[];
+}
+
+const FRACTIONS: Tr = { uz: "Kasrlar", ru: "Дроби", en: "Fractions" };
+const TIMES_AND_DIVIDE: Tr = { uz: "Ko‘paytirish va bo‘lish", ru: "Умножение и деление", en: "Multiplying and dividing" };
+const ADD_AND_TAKE: Tr = { uz: "Qo‘shish va ayirish", ru: "Сложение и вычитание", en: "Adding and subtracting" };
 
 /**
- * What each grade practises. The numbers grow with the grade: within 20,
- * within 100, within 1000, then many-digit numbers. A topic listed for two
- * grades gets its own numbers in each (see `gen` of the topic).
+ * What each grade practises, in the order of the Singapore programme. The
+ * numbers grow with the grade: to 100, to 1000, to 10 000, to 100 000. A topic
+ * listed for two grades gets its own numbers in each (see `gen` of the topic).
  */
-export const TOPICS_BY_GRADE: Record<Grade, Topic[]> = {
-  1: ["add10", "sub10", "wordTotal", "wordRemain"],
-  2: ["addCarry", "subBorrow", "mult", "wordTotal", "wordRemain", "wordMore", "wordLess"],
-  3: ["addBig", "subBig", "mult", "div", "mult2d", "divBig", "wordMore", "wordLess", "wordTimes", "wordShare"],
-  4: ["addBig", "subBig", "multBig", "divBig", "wordTimes", "wordShare", "wordTwo"],
+export const UNITS_BY_GRADE: Record<Grade, Unit[]> = {
+  1: [
+    { title: { uz: "10 gacha sonlar", ru: "Числа до 10", en: "Numbers to 10" }, topics: ["bonds"] },
+    { title: { uz: "20 gacha qo‘shish va ayirish", ru: "Сложение и вычитание до 20", en: "Adding and subtracting to 20" }, topics: ["add10", "sub10", "add3", "wordTotal", "wordRemain", "wordDiff"] },
+    { title: { uz: "Teng guruhlar", ru: "Равные группы", en: "Equal groups" }, topics: ["groups", "shareOut"] },
+    { title: { uz: "100 gacha sonlar", ru: "Числа до 100", en: "Numbers to 100" }, topics: ["place", "pattern", "addEasy", "subEasy"] },
+  ],
+  2: [
+    { title: { uz: "1000 gacha sonlar", ru: "Числа до 1000", en: "Numbers to 1000" }, topics: ["place", "pattern", "evenOdd"] },
+    { title: ADD_AND_TAKE, topics: ["addCarry", "subBorrow", "wordTotal", "wordRemain", "wordMore", "wordLess", "wordDiff", "addBig", "subBig"] },
+    { title: TIMES_AND_DIVIDE, topics: ["mult", "div"] },
+    { title: FRACTIONS, topics: ["fracPart", "fracCompare", "fracAdd"] },
+  ],
+  3: [
+    { title: { uz: "10 000 gacha sonlar", ru: "Числа до 10 000", en: "Numbers to 10,000" }, topics: ["place", "pattern"] },
+    { title: ADD_AND_TAKE, topics: ["addBig", "subBig", "wordMore", "wordLess", "wordDiff"] },
+    { title: TIMES_AND_DIVIDE, topics: ["mult", "div", "divRem", "mult2d", "multBig", "divBig", "wordTimes", "wordShare"] },
+    { title: FRACTIONS, topics: ["fracEq", "fracSimple", "fracAdd"] },
+  ],
+  4: [
+    { title: { uz: "100 000 gacha sonlar", ru: "Числа до 100 000", en: "Numbers to 100,000" }, topics: ["place", "pattern", "round", "factor", "multiple"] },
+    { title: { uz: "To‘rt amal", ru: "Четыре действия", en: "The four operations" }, topics: ["addBig", "subBig", "multBig", "mult22", "divBig", "wordTimes", "wordShare", "wordTwo", "wordUnits"] },
+    { title: FRACTIONS, topics: ["mixed", "fracAdd", "fracSet"] },
+  ],
 };
 
-export const WORD_TOPICS: Topic[] = ["wordTotal", "wordRemain", "wordMore", "wordLess", "wordTimes", "wordShare", "wordTwo"];
+const topicsOf = (g: Grade) => UNITS_BY_GRADE[g].flatMap((u) => u.topics);
+export const TOPICS_BY_GRADE: Record<Grade, Topic[]> = { 1: topicsOf(1), 2: topicsOf(2), 3: topicsOf(3), 4: topicsOf(4) };
+
+export const WORD_TOPICS: Topic[] = ["wordTotal", "wordRemain", "wordMore", "wordLess", "wordDiff", "wordTimes", "wordShare", "wordTwo", "wordUnits"];
 
 /** Word problems of the bar-model game (each has one bar to choose). */
 export const BAR_TOPICS: Record<Grade, Topic[]> = {
-  1: ["wordTotal", "wordRemain"],
-  2: ["wordTotal", "wordRemain", "wordMore", "wordLess"],
-  3: ["wordMore", "wordLess", "wordTimes", "wordShare"],
+  1: ["wordTotal", "wordRemain", "wordDiff"],
+  2: ["wordTotal", "wordRemain", "wordMore", "wordLess", "wordDiff"],
+  3: ["wordMore", "wordLess", "wordDiff", "wordTimes", "wordShare"],
   4: ["wordMore", "wordLess", "wordTimes", "wordShare"],
 };
 
@@ -1281,11 +1259,12 @@ export const TOPIC_NAMES: Record<Topic, Tr> = {
   sub10: { uz: "10 orqali ayirish", ru: "Вычитание через десяток", en: "Subtracting through ten" },
   addBig: { uz: "Ustun shaklida qo‘shish", ru: "Сложение столбиком", en: "Column addition" },
   subBig: { uz: "Ustun shaklida ayirish", ru: "Вычитание столбиком", en: "Column subtraction" },
-  multBig: { uz: "Uch xonali sonni ko‘paytirish", ru: "Умножение трёхзначного числа", en: "Multiplying a three-digit number" },
+  multBig: { uz: "Katta sonni ko‘paytirish", ru: "Умножение больших чисел", en: "Multiplying big numbers" },
   divBig: { uz: "Qismlarga ajratib bo‘lish", ru: "Деление по частям", en: "Dividing in parts" },
   wordTimes: { uz: "«…marta ko‘p» masalalari", ru: "Задачи «в … раз больше»", en: "“… times as many” problems" },
   wordShare: { uz: "Teng bo‘lish masalalari", ru: "Задачи «раздали поровну»", en: "Equal sharing problems" },
   wordTwo: { uz: "Ikki amalli masalalar", ru: "Задачи в два действия", en: "Two-step problems" },
+  ...fromSpecs("name"),
 };
 
 /** Another way to solve, shown after the child solved it (Singapore: more than one strategy). */
@@ -1380,14 +1359,44 @@ export const OTHER_WAY: Record<Topic, Tr> = {
     ru: "Другой способ: записать одним выражением. 20 000 − 3 000 × 4: сначала умножение, потом вычитание.",
     en: "Another way: write one expression. 20 000 − 3 000 × 4: multiply first, then subtract.",
   },
+  ...fromSpecs("other"),
 };
+
+const solvedLines = <P>(spec: Spec<P>, p: P, l: Lang) => spec.solved?.(p, l) ?? (spec.frames?.(p, l) ?? []).map((f) => f.text);
+
+/** Numbers written in a picture, to check that they do not show the answer. */
+export function pictureNumbers(v: Visual | undefined): string[] {
+  const text = (n: number | null) => `${n ?? "?"}`;
+  switch (v?.kind) {
+    case "blocks":
+      return v.rows.map((r) => r.label ?? "");
+    case "column":
+      return [v.result ?? ""];
+    case "bond":
+      return [v.whole, ...v.parts].map(text);
+    case "seq":
+      return v.items.map(text);
+    case "places":
+      return v.digits ? [text(v.n)] : [];
+    case "line":
+      return v.ends ? [v.from, v.to].map(text) : [];
+    default:
+      return [];
+  }
+}
+
+/** True when the hint or the question would show the answer of this task. */
+function tells<P>(spec: Spec<P>, p: P, l: Lang): boolean {
+  const q = spec.question(p, l);
+  return [spec.hint(p, l), q.prompt, ...(q.options ?? []).map((o) => o.label)].some((s) => containsNumber(s, spec.answer(p)));
+}
 
 function build<P>(spec: Spec<P>, p: P, lang: Lang, r: Rng, grade: Grade): Lesson {
   const answer = spec.answer(p);
   // A similar example: same kind of task, different numbers, answer not shown anywhere.
   let ex = spec.gen(r, grade);
-  for (let i = 0; i < 50; i++) {
-    const exLines = [...spec.solved(ex, lang), ...(spec.frames?.(ex, lang) ?? []).map((f) => f.text)];
+  for (let i = 0; i < 300; i++) {
+    const exLines = [...solvedLines(spec, ex, lang), ...(spec.frames?.(ex, lang) ?? []).flatMap((f) => [f.text, ...pictureNumbers(f.visual)])];
     const ok = (!spec.valid || spec.valid(ex)) && spec.answer(ex) !== answer && !exLines.some((s) => containsNumber(s, answer));
     if (ok) break;
     ex = spec.gen(r, grade);
@@ -1400,8 +1409,9 @@ function build<P>(spec: Spec<P>, p: P, lang: Lang, r: Rng, grade: Grade): Lesson
     answer,
     hint: spec.hint(p, lang),
     question: spec.question(p, lang),
-    example: spec.solved(ex, lang),
+    example: solvedLines(spec, ex, lang),
     exampleFrames: spec.frames?.(ex, lang),
+    figure: spec.figure?.(p, lang),
     own: spec.own?.(p, lang),
     together: spec.together(p, lang),
     otherWay: OTHER_WAY[spec.topic][lang],
@@ -1420,7 +1430,7 @@ export function containsNumber(text: string, n: number): boolean {
 export function makeLesson(topic: Topic, lang: Lang, grade: Grade, r: Rng = Math.random): Lesson {
   const spec = SPECS[topic];
   let p = spec.gen(r, grade);
-  for (let i = 0; i < 100 && spec.valid && !spec.valid(p); i++) p = spec.gen(r, grade);
+  for (let i = 0; i < 300 && ((spec.valid && !spec.valid(p)) || tells(spec, p, lang)); i++) p = spec.gen(r, grade);
   return build(spec, p, lang, r, grade);
 }
 

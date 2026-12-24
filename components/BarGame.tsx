@@ -19,12 +19,13 @@ const CHOICES: Partial<Record<Kind, Kind[]>> = {
   remain: ["total", "more", "less"],
   more: ["total", "remain", "less"],
   less: ["total", "remain", "more"],
+  diff: ["total", "more", "less"],
   times: ["share", "more", "less"],
   share: ["times", "more", "remain"],
 };
 const OPS = [
   { sign: "+", kinds: ["total", "more"], name: { uz: "qo‘shish", ru: "сложить", en: "add" } },
-  { sign: "−", kinds: ["remain", "less"], name: { uz: "ayirish", ru: "вычесть", en: "subtract" } },
+  { sign: "−", kinds: ["remain", "less", "diff"], name: { uz: "ayirish", ru: "вычесть", en: "subtract" } },
   { sign: "×", kinds: ["times"], name: { uz: "ko‘paytirish", ru: "умножить", en: "multiply" } },
   { sign: ":", kinds: ["share"], name: { uz: "bo‘lish", ru: "разделить", en: "divide" } },
 ];

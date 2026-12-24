@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { gradeLabel, tr, type Key } from "@/lib/i18n";
-import { makeLesson, TOPIC_NAMES, TOPICS_BY_GRADE } from "@/lib/problems";
+import { makeLesson, TOPIC_NAMES, TOPICS_BY_GRADE, UNITS_BY_GRADE } from "@/lib/problems";
 import { loadPhotoStat, subjectProgress, TOPIC_GOAL, topicShare, weakTopics, type Profile } from "@/lib/progress";
 import type { Lesson } from "@/lib/types";
 import { Bar, Tile, Trophy, type Tone } from "./Art";
@@ -119,19 +119,24 @@ export function Topics({ profile, onOpen, onPractice }: { profile: Profile; onOp
       <div className="stack">
         <ActivityCard id="session" profile={profile} onOpen={onOpen} />
         <h2>{gradeLabel(lang, grade)}</h2>
-        {TOPICS_BY_GRADE[grade].map((t, i) => {
-          const share = topicShare(t);
-          return (
-            <button key={t} className="subject topic" onClick={() => onPractice(makeLesson(t, lang, grade))}>
-              <span className={`topic-n${share >= 1 ? " done" : ""}`}>{share >= 1 ? <Icon name="check" size={26} /> : i + 1}</span>
-              <span className="list-words">
-                <b>{TOPIC_NAMES[t][lang]}</b>
-                <Bar share={share} label />
-              </span>
-              <Icon name="next" />
-            </button>
-          );
-        })}
+        {UNITS_BY_GRADE[grade].map((u) => (
+          <section key={u.title.en} className="stack unit">
+            <h3>{u.title[lang]}</h3>
+            {u.topics.map((t) => {
+              const share = topicShare(t);
+              return (
+                <button key={t} className="subject topic" onClick={() => onPractice(makeLesson(t, lang, grade))}>
+                  <span className={`topic-n${share >= 1 ? " done" : ""}`}>{share >= 1 ? <Icon name="check" size={26} /> : TOPICS_BY_GRADE[grade].indexOf(t) + 1}</span>
+                  <span className="list-words">
+                    <b>{TOPIC_NAMES[t][lang]}</b>
+                    <Bar share={share} label />
+                  </span>
+                  <Icon name="next" />
+                </button>
+              );
+            })}
+          </section>
+        ))}
         <p className="muted small-note">{tr(lang, "topicGoal").replace("{n}", String(TOPIC_GOAL))}</p>
       </div>
       <aside className="prize">
