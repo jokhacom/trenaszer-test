@@ -80,9 +80,9 @@ export const PRIVACY: Block[] = [
         en: "Parent account: email address and password (if you choose to use one). We do not store the password ourselves: Supabase stores it in hashed form.",
       },
       {
-        uz: "O‘quv natijalari: tanlangan til, sinf, avatar-rasm (emoji); qaysi mavzular yechilgani va qancha yordam kerak bo‘lgani; konfetlar (mukofotlar); o‘qilgan kunlar va har kuni nechta topshiriq bajarilgani; qaysi hikoyalar o‘qilgani; bola o‘zi tanlagan «qanday yechdim / qanday bo‘ldi» belgilari; «Mening topshiriqlarim» ro‘yxati (oxirgi 60 tagacha topshiriq matni).",
-        ru: "Учебный прогресс: выбранный язык, класс, картинка-аватар (эмодзи); какие темы решались и сколько понадобилось помощи; конфеты (награды); дни занятий и сколько заданий сделано за день; какие истории прочитаны; отметки ребёнка «как я решил / как было»; список «Мои задания» (тексты до 60 последних заданий).",
-        en: "Learning progress: chosen language, grade, avatar picture (an emoji); which topics were practised and how much help was needed; candies (rewards); days of study and how many tasks were done each day; which stories were read; the child's own “how I solved it / how it felt” choices; the “My tasks” list (the text of up to 60 recent tasks).",
+        uz: "O‘quv natijalari: tanlangan til, sinf, avatar-rasm (emoji); qaysi mavzular yechilgani va qancha yordam kerak bo‘lgani; konfetlar (mukofotlar); o‘qilgan kunlar va har kuni nechta topshiriq bajarilgani; qaysi hikoyalar va inglizcha kitoblar o‘qilgani; bola o‘zi tanlagan «qanday yechdim / qanday bo‘ldi» belgilari; «Mening topshiriqlarim» ro‘yxati (oxirgi 60 tagacha topshiriq matni).",
+        ru: "Учебный прогресс: выбранный язык, класс, картинка-аватар (эмодзи); какие темы решались и сколько понадобилось помощи; конфеты (награды); дни занятий и сколько заданий сделано за день; какие истории и английские книжки прочитаны; отметки ребёнка «как я решил / как было»; список «Мои задания» (тексты до 60 последних заданий).",
+        en: "Learning progress: chosen language, grade, avatar picture (an emoji); which topics were practised and how much help was needed; candies (rewards); days of study and how many tasks were done each day; which stories and English books were read; the child's own “how I solved it / how it felt” choices; the “My tasks” list (the text of up to 60 recent tasks).",
       },
       {
         uz: "Topshiriqlar: bola yozgan yoki suratga olgan topshiriq. Surat bizda saqlanmaydi. Topshiriq matni va unga tuzilgan dars hech kimning ismi yoki pochtasisiz saqlanadi, shunda boshqa bola xuddi shu topshiriqni yuborganda dars qayta ishlatiladi. Dars ostidagi «Xabar berish» bosilsa, tekshirish uchun shu dars va shikoyat sababi saqlanadi (pochta va ismsiz).",
@@ -122,9 +122,9 @@ export const PRIVACY: Block[] = [
     h: { uz: "Nimani yig‘maymiz", ru: "Что мы не собираем", en: "What we do not collect" },
     p: [
       {
-        uz: "Joylashuv, kontaktlar, mikrofon yozuvlari, qurilma identifikatorlari, reklama identifikatori. Kamera faqat siz «Surat» tugmasini bosganingizda, telefonning o‘z oynasi orqali ochiladi.",
-        ru: "Местоположение, контакты, записи с микрофона, идентификаторы устройства и рекламный идентификатор. Камера открывается только когда вы нажимаете «Фото», через стандартное окно телефона.",
-        en: "Location, contacts, microphone recordings, device identifiers or the advertising ID. The camera opens only when you tap “Photo”, through the phone's own window.",
+        uz: "Joylashuv, kontaktlar, mikrofon yozuvlari, qurilma identifikatorlari, reklama identifikatori. Kamera faqat «Suratga olish» tugmasi bosilganda ochiladi. Video yozib olinmaydi va hech qayerga yuborilmaydi: faqat ramka ichidagi bitta surat yuboriladi.",
+        ru: "Местоположение, контакты, записи с микрофона, идентификаторы устройства и рекламный идентификатор. Камера открывается только по кнопке «Сфотографировать». Видео не записывается и никуда не отправляется: уходит только один снимок того, что внутри рамки.",
+        en: "Location, contacts, microphone recordings, device identifiers or the advertising ID. The camera opens only when you tap “Take a photo”. No video is recorded or sent: only one picture of what is inside the frame.",
       },
     ],
   },

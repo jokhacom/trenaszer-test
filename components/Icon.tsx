@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 const PATHS = {
   home: <path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" />,
   book: <path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14" />,
+  letters: <path d="M2.500 18.500L8 5.500l5.500 13M4.600 14h6.800M21 11v7.500M21 14.700a3 3.600 0 11-6 0 3 3.600 0 016 0" />,
   star: <path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z" />,
   people: (
     <>
@@ -45,6 +46,14 @@ const PATHS = {
       <circle cx="12" cy="13" r="3.4" />
     </>
   ),
+  image: (
+    <>
+      <rect x="3.500" y="4.500" width="17" height="15" rx="3" />
+      <circle cx="9" cy="9.500" r="1.500" />
+      <path d="M4 17l4.500-4 3.500 3 3.500-4 5 5" />
+    </>
+  ),
+  flash: <path d="M13 3L5.500 13.500H11L10 21l8-11h-5.500z" />,
   math: <path d="M3.5 7h6M6.5 4v6M14.5 7h6M4.4 15l4.2 4.200M8.6 15l-4.2 4.200M14.5 17h6M17.5 14v.01M17.5 20v.01" />,
   timer: (
     <>

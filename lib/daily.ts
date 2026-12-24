@@ -10,6 +10,7 @@ export interface Day {
   math?: number;
   read?: number;
   photo?: number;
+  english?: number;
   stickers?: number;
   candies?: number;
 }
@@ -47,7 +48,7 @@ export function trimDaily(all: Daily): Daily {
   );
 }
 
-export const tasksOf = (d: Day | undefined) => (d?.math ?? 0) + (d?.read ?? 0) + (d?.photo ?? 0);
+export const tasksOf = (d: Day | undefined) => (d?.math ?? 0) + (d?.read ?? 0) + (d?.photo ?? 0) + (d?.english ?? 0);
 
 /** Tasks done on each of the last `n` days, the oldest first. */
 export function lastDays(n = 7, now = Date.now()): { day: string; tasks: number }[] {
