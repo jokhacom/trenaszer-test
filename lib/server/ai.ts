@@ -855,5 +855,8 @@ export const booksAiEnabled = hasClaude;
 /** Removes a whole textbook that an earlier version of the site kept in Claude's file store. */
 export async function forgetBookFile(fileId: string): Promise<void> {
   claudeClient ??= new Anthropic();
-  await claudeClient.files.delete(fileId);
+  await claudeClient.files.delete(fileId).catch((e) => {
+    // Already gone: that is what we want.
+    if (!(e instanceof Anthropic.NotFoundError)) throw e;
+  });
 }

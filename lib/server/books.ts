@@ -78,6 +78,29 @@ async function remove(books: Removed[]): Promise<void> {
   }
 }
 
+/** The two books that everyone could see. The site's owner asked to delete them on 24 December 2026. */
+const COMMON_TO_DELETE = ["Математика 4 класс (1) уроки 21 30", "Математика"];
+
+/**
+ * One-time job: deletes those two books with their PDFs and AI copies. A book
+ * leaves the table last, so after a failure the next request tries again.
+ * Can be removed from the code once they are gone.
+ */
+export async function deleteOldCommonBooks(): Promise<void> {
+  // Previews share the database with the live site, but not the key for the AI copies.
+  if (process.env.VERCEL_ENV !== "production") return;
+  const s = await sql();
+  const old = await s<(Removed & { id: string })[]>`
+    select id, path, ai_file from books
+    where owner is null and grade = 4 and subject = 'math' and title in ${s(COMMON_TO_DELETE)}`;
+  for (const b of old) {
+    await deleteFiles(b.path ? [b.path] : []);
+    if (b.ai_file?.startsWith("file_")) await forgetBookFile(b.ai_file);
+    await s`delete from books where id = ${b.id} and owner is null`;
+    console.log("books: old common book deleted", b.id);
+  }
+}
+
 /** Deletes a book of this family with its PDF and found exercises. False when the family has no such book. */
 export async function deleteBook(id: string, owner: Owner): Promise<boolean> {
   const s = await sql();
