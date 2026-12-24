@@ -7,6 +7,7 @@ import { vary } from "@/lib/ladder";
 import { recordReading } from "@/lib/progress";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { storiesFor, type Story } from "@/lib/stories";
+import { playAgain, playRight } from "@/lib/sound";
 import type { Grade, Lang } from "@/lib/types";
 import Listen from "./Listen";
 import Steps from "./Steps";
@@ -83,6 +84,7 @@ function StoryView({ story, lang, grade, onBack }: { story: Story; lang: Lang; g
 
   function answer(option: number) {
     if (option === q.correct) {
+      playRight();
       if (wrongHere.length === 0) setFirstTry((n) => n + 1);
       setHighlight(null);
       setWrongHere([]);
@@ -96,6 +98,7 @@ function StoryView({ story, lang, grade, onBack }: { story: Story; lang: Lang; g
       return;
     }
     // Wrong: back to the text, to the sentence that holds the answer.
+    playAgain();
     setMistakes((m) => m + 1);
     setWrongHere((w) => [...w, option]);
     setHighlight(q.evidence);

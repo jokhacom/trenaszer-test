@@ -5,6 +5,7 @@ import { useBackSteps } from "@/lib/back";
 import { GENTLE_WRONG, PRAISE, tr, type Key } from "@/lib/i18n";
 import { vary } from "@/lib/ladder";
 import { speak, stopSpeaking } from "@/lib/speech";
+import { playAgain, playRight } from "@/lib/sound";
 import type { Drill as DrillData, Grade, Lang } from "@/lib/types";
 import Listen from "./Listen";
 import type { Mood } from "@/lib/mirodil";
@@ -94,6 +95,7 @@ export default function Drill({
   function choose(option: number) {
     if (solved.includes(current)) return;
     if (option === item.answer) {
+      playRight();
       const nowSolved = [...solved, current];
       setSolved(nowSolved);
       setMood("cheer");
@@ -101,6 +103,7 @@ export default function Drill({
       setTimeout(() => next(queue, nowSolved), 800);
       return;
     }
+    playAgain();
     const count = (wrong[current] ?? 0) + 1;
     setWrong({ ...wrong, [current]: count });
     setMood("think");

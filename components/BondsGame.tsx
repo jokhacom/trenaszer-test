@@ -6,6 +6,7 @@ import { GENTLE_WRONG, PRAISE, tr, type Key } from "@/lib/i18n";
 import { vary } from "@/lib/ladder";
 import { markToday } from "@/lib/progress";
 import { award } from "@/lib/rewards";
+import { playAgain, playRight } from "@/lib/sound";
 import type { Grade, Lang } from "@/lib/types";
 import { fmt } from "@/lib/words";
 import Listen from "./Listen";
@@ -73,12 +74,14 @@ export default function BondsGame({ lang, grade, onHome }: { lang: Lang; grade: 
   function choose(n: number) {
     if (done) return;
     if (n === ans) {
+      playRight();
       setDone(true);
       setMood("cheer");
       if (wrong === 0) setFirstTry((x) => x + 1);
       setNote({ text: vary(PRAISE[lang], seed.current++), good: true });
       return;
     }
+    playAgain();
     setWrong(wrong + 1);
     setMood("think");
     setNote({ text: `${vary(GENTLE_WRONG[lang], seed.current++)}\n${nudge()}` });

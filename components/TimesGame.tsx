@@ -6,6 +6,7 @@ import { GENTLE_WRONG, PRAISE, tr, type Key } from "@/lib/i18n";
 import { vary } from "@/lib/ladder";
 import { markToday } from "@/lib/progress";
 import { award } from "@/lib/rewards";
+import { playAgain, playRight } from "@/lib/sound";
 import { answerOf, choicesFor, factKey, makeFact, missedFacts, saveMissed, scaleOf, suitsGrade, tablesFor, type Fact } from "@/lib/times";
 import type { Grade, Lang } from "@/lib/types";
 import { fmt } from "@/lib/words";
@@ -83,6 +84,7 @@ export default function TimesGame({ lang, grade, onHome }: { lang: Lang; grade: 
   function choose(n: number) {
     if (done || !fact) return;
     if (n === answerOf(fact)) {
+      playRight();
       setDone(true);
       setMood("cheer");
       if (wrong === 0) setFirstTry((x) => x + 1);
@@ -90,6 +92,7 @@ export default function TimesGame({ lang, grade, onHome }: { lang: Lang; grade: 
       return;
     }
     if (wrong === 0) setMissed((m) => [...m, fact]);
+    playAgain();
     setWrong(wrong + 1);
     setMood("think");
     setNote({ text: `${vary(GENTLE_WRONG[lang], seed.current++)}\n${nudge(fact)}` });

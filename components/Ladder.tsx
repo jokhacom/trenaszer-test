@@ -9,6 +9,7 @@ import { WORD_TOPICS } from "@/lib/problems";
 import { recordFeel, recordWay, type Feel, type Way } from "@/lib/reflect";
 import { award, onAward, type Award } from "@/lib/rewards";
 import { speak, stopSpeaking } from "@/lib/speech";
+import { playAgain, playRight } from "@/lib/sound";
 import type { Frame, Grade, Lang, Lesson, Step, Visual as V } from "@/lib/types";
 import Slides from "./Slides";
 import Visual from "./Visual";
@@ -194,6 +195,7 @@ export default function Ladder({
   }
 
   function win() {
+    playRight();
     setSolved(true);
     setPending(null);
     setMood("cheer");
@@ -209,13 +211,16 @@ export default function Ladder({
     say({ from: "kid", text: shown });
     if (pending?.kind === "question") {
       if (sameNumber(value, lesson.question.expect)) {
+        playRight();
         setWrong(0);
         setPending(null);
         setMood("happy");
         say({ from: "mirodil", good: true, text: `${t("stepRight")} ${t("nowFinal")}` });
       } else if (wrong + 1 >= WRONG_BEFORE_STEP_UP) {
+        playAgain();
         stepUp({ from: "mirodil", text: t("stepTryAgain") });
       } else {
+        playAgain();
         setWrong(wrong + 1);
         say({ from: "mirodil", text: t("stepTryAgain") });
       }
@@ -228,11 +233,13 @@ export default function Ladder({
         if (pending.i === lesson.together.length - 1) {
           win();
         } else {
+          playRight();
           setPending({ kind: "together", i: pending.i + 1 });
           setMood("happy");
           say({ from: "mirodil", good: true, text: t("stepRight") }, stepPrompt(lesson.together[pending.i + 1]));
         }
       } else {
+        playAgain();
         setWrong(wrong + 1);
         say({ from: "mirodil", text: wrong + 1 >= 3 ? `${t("stepTryAgain")}\n${t("pause")}` : t("stepTryAgain") });
         if (wrong + 1 >= 3) setPaused(true);
@@ -245,6 +252,7 @@ export default function Ladder({
   }
 
   function wrongFinal() {
+    playAgain();
     if (wrong + 1 >= WRONG_BEFORE_STEP_UP) {
       stepUp({ from: "mirodil", text: vary(GENTLE_WRONG[lang], seed.current++) });
     } else {
