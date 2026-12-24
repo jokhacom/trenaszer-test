@@ -16,7 +16,7 @@ export const ACTIVITIES: Record<Activity, { icon: IconName; tone: Tone; title: K
   session: { icon: "timer", tone: "violet", title: "sessionTitle", text: "sessionDesc" },
   read: { icon: "book", tone: "blue", title: "subjReading", text: "readDesc" },
   english: { icon: "letters", tone: "amber", title: "subjEnglish", text: "englishDesc" },
-  world: { icon: "globe", tone: "pink", title: "subjWorld", text: "worldDesc" },
+  world: { icon: "leaf", tone: "green", title: "subjWorld", text: "worldDesc" },
   photo: { icon: "photo", tone: "green", title: "photoShort", text: "photoDesc" },
   bar: { icon: "bar", tone: "pink", title: "barTitle", text: "barDesc" },
   bonds: { icon: "bonds", tone: "amber", title: "bondsTitle", text: "bondsDesc" },

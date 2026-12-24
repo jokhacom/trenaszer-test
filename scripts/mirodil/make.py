@@ -4,7 +4,7 @@
 2. enlarges the frames four times (Real-ESRGAN anime) and lines them up on the boots;
 3. draws two frames between each pair (RIFE), so that he moves smoothly;
 4. packs the movements into public/mirodil/*.avif and lib/mirodil-clips.ts, and
-   renders the stills, the web icons, the Android icons and splash.
+   renders the stills. The logo and the icons are made by scripts/brand/make.mjs.
 
 Run: python3 scripts/mirodil/make.py WORKDIR
 Needs Pillow, numpy, scipy, opencv-python-headless, onnxruntime, and in WORKDIR:
@@ -136,34 +136,16 @@ def shadow(im):
     return out
 
 
-def bust(clip, i, line):
+def bust(clip, i):
     """Head and shoulders at full size, closed with a line like the rest of the outline."""
     s, x, y = FIT[clip]
     im = cut(np.pad(big(clip, i), ((8, 0), (0, 0), (0, 0)), constant_values=255), rim=7)
     # The same piece of the figure in every animation, in pixels of the calm one.
     box = [(x + (a - 181) / s) * 4 for a in (78, 250)], [(y + (b - 344.5) / s) * 4 + 8 for b in (2, 186)]
     im = im.crop([round(v) for v in (box[0][0], box[1][0], box[0][1], box[1][1])])
-    if line:
-        a = np.asarray(im).copy()
-        a[-20:, :, :3] = 8
-        im = Image.fromarray(a, "RGBA")
-    return im
-
-
-def icon(size, square, head):
-    big_icon = Image.new("RGBA", (1024, 1024))
-    d = ImageDraw.Draw(big_icon)
-    d.rounded_rectangle([0, 0, 1023, 1023], 0 if square else 224, fill="#f6b71a")
-    r = 350 if square else 400
-    d.ellipse([512 - r, 512 - r, 512 + r, 512 + r], fill="#fff7ea")
-    h = 730 if square else 830
-    m = head.resize((round(head.width * h / head.height), h), Image.LANCZOS)
-    big_icon.alpha_composite(m, (512 - m.width // 2, 1024 - h))
-    if not square:
-        mask = Image.new("L", (1024, 1024))
-        ImageDraw.Draw(mask).rounded_rectangle([0, 0, 1023, 1023], 224, fill=255)
-        big_icon.putalpha(mask)
-    return big_icon.resize((size, size), Image.LANCZOS)
+    a = np.asarray(im).copy()
+    a[-20:, :, :3] = 8
+    return Image.fromarray(a, "RGBA")
 
 
 def main():
@@ -195,18 +177,8 @@ def main():
     for n, f in stills.items():
         shadow(f).save(out / f"full-{n}.webp", quality=86, method=6)
     for n, k in {"happy": CALM, "think": ("think", 10), "cheer": ("joy", 3)}.items():
-        b = bust(*k, line=True)
+        b = bust(*k)
         b.resize((360, round(360 * 184 / 172)), Image.LANCZOS).save(out / f"face-{n}.webp", quality=86, method=6)
-
-    head = bust(*CALM, line=False)
-    for name, size, square in [("icon-192", 192, 0), ("icon-512", 512, 0), ("favicon-32", 32, 0), ("maskable-192", 192, 1), ("maskable-512", 512, 1), ("apple-touch-icon", 180, 1)]:
-        icon(size, square, head).save(ROOT / "public" / "icons" / f"{name}.png", optimize=True)
-    res = ROOT / "android" / "app" / "src" / "main" / "res"
-    for dpi, launcher, maskable, splash in [("mdpi", 48, 82, 300), ("hdpi", 72, 123, 450), ("xhdpi", 96, 164, 600), ("xxhdpi", 144, 246, 900), ("xxxhdpi", 192, 328, 1200)]:
-        icon(launcher, 0, head).save(res / f"mipmap-{dpi}" / "ic_launcher.png")
-        icon(maskable, 1, head).save(res / f"mipmap-{dpi}" / "ic_maskable.png")
-        icon(splash, 0, head).save(res / f"drawable-{dpi}" / "splash.png")
-    icon(512, 0, head).save(ROOT / "android" / "store_icon.png")
 
 
 main()

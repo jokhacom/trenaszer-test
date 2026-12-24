@@ -21,12 +21,13 @@ import EnglishLesson from "./EnglishLesson";
 import Listen from "./Listen";
 import PhotoFlow, { type Begin } from "./PhotoFlow";
 import ParentReport from "./ParentReport";
+import ProfilePage from "./ProfilePage";
 import ReadTogether from "./ReadTogether";
 import Session from "./Session";
 import Mirodil from "./Mirodil";
 import CloudCard from "./CloudCard";
 import Icon, { type IconName } from "./Icon";
-import { Bar, Candy, Flower, PhoneArt, StarArt, Tile, type Tone } from "./Art";
+import { Bar, Candy, PhoneArt, StarArt, Tile, type Tone } from "./Art";
 import Lessons, { ACTIVITIES, SubjectCards, Topics, type Activity } from "./Lessons";
 import Loom from "./Loom";
 import Parents, { ParentGate } from "./Parents";
@@ -35,27 +36,35 @@ import WorldLesson from "./WorldLesson";
 import RewardPop from "./RewardPop";
 import RewardsAlbum, { type AlbumTab } from "./RewardsAlbum";
 
-type Screen = "welcome" | "home" | "lessons" | "practice" | "parents" | "report" | "history" | "results" | "rewards" | Activity;
+type Screen = "welcome" | "home" | "lessons" | "practice" | "profile" | "parents" | "report" | "history" | "results" | "rewards" | Activity;
 
 /** Screens that keep the child's place while another one (a game, the rewards, the settings) is open over them. */
 const KEEP: Screen[] = ["photo", "session", "practice", "read", "english", "world", "bar", "bonds", "times"];
 
-/** The sections of the bar at the bottom. */
-const TABS: { screen: Screen; icon: IconName; label: Key }[] = [
-  { screen: "home", icon: "home", label: "navHome" },
-  { screen: "lessons", icon: "book", label: "navLessons" },
-  { screen: "rewards", icon: "trophy", label: "navRewards" },
-  { screen: "parents", icon: "people", label: "navParents" },
-];
+interface Section {
+  screen: Screen;
+  icon: IconName;
+  label: Key;
+}
+const HOME: Section = { screen: "home", icon: "home", label: "navHome" };
+const LESSONS: Section = { screen: "lessons", icon: "book", label: "navLessons" };
+const REWARDS: Section = { screen: "rewards", icon: "trophy", label: "navRewards" };
 
-/** The side menu of a wide screen has room for one more. */
-const SIDE: typeof TABS = [...TABS.slice(0, 3), { screen: "results", icon: "chart", label: "resultsTitle" }, TABS[3]];
+/** The bar at the bottom of a phone: the photo task stands in the middle. */
+const TABS: Section[] = [HOME, LESSONS, { screen: "photo", icon: "photo", label: "navPhoto" }, REWARDS, { screen: "profile", icon: "user", label: "navProfile" }];
+
+/** The side menu of a wide screen shows what the phone keeps in the profile. */
+const SIDE: Section[] = [HOME, LESSONS, REWARDS, { screen: "results", icon: "chart", label: "resultsTitle" }, { screen: "parents", icon: "people", label: "navParents" }];
+
+/** The first screens of the app: with the menu, not inside a task. */
+const SECTIONS: Screen[] = [...SIDE.map((x) => x.screen), "profile"];
 
 const TITLES: Partial<Record<Screen, Key>> = {
   welcome: "settings",
   lessons: "navLessons",
   rewards: "navRewards",
   results: "resultsTitle",
+  profile: "navProfile",
   parents: "parentTitle",
   report: "reportTitle",
   history: "historyTitle",
@@ -253,6 +262,8 @@ export default function App() {
         return <Topics profile={p} onOpen={show} onPractice={showPractice} />;
       case "results":
         return <Results profile={p} />;
+      case "profile":
+        return <ProfilePage profile={p} candies={rewards.candies} onChange={change} onOpen={show} />;
       case "report":
         return <ParentReport lang={lang} grade={grade} onPractice={showPractice} />;
       case "history":
@@ -293,13 +304,14 @@ export default function App() {
   }
 
   const inside = !!profile && !mustLogin;
-  const tabs = inside && SIDE.some((x) => x.screen === screen);
+  const tabs = inside && SECTIONS.includes(screen);
   const activity = screen === "practice" || screen === "session" ? ACTIVITIES.topics : screen in ACTIVITIES ? ACTIVITIES[screen as Activity] : null;
   const title = TITLES[screen] ?? activity?.title;
   const photoPage = inside && screen === "photo" && photoStart;
   const note = photoPage ? "photoLead" : NOTES[screen];
   // Which section of the menu the open screen belongs to.
   const section = screen === "welcome" ? null : open.find((s) => SIDE.some((x) => x.screen === s)) ?? (open.length ? "lessons" : "home");
+  const tab = screen === "results" || screen === "parents" ? "profile" : screen;
   const change = (part: Partial<Profile>) => {
     if (!profile) return;
     stopSpeaking();
@@ -327,7 +339,7 @@ export default function App() {
       {inside && (
         <nav className="side">
           <span className="brand">
-            <Flower size={44} /> Mirodil
+            <img src="/brand/logo-light.svg" alt="Mirodil" width={116} height={104} />
           </span>
           {SIDE.map((x) => (
             <button key={x.screen} className={x.screen === section ? "on" : undefined} aria-current={x.screen === screen ? "page" : undefined} onClick={() => openTab(x.screen)}>
@@ -345,15 +357,10 @@ export default function App() {
         {!inside || screen === "home" ? (
           <header className="topbar">
             <span className="brand">
-              <Flower /> Mirodil
+              <img src="/brand/logo-row.svg" alt="Mirodil" width={152} height={42} />
             </span>
             {inside && (
-              <>
-                <TopChips profile={profile} candies={rewards.candies} onChange={change} />
-                <button className="round-btn home-gear" onClick={() => show("welcome")} aria-label={tr(profile.lang, "settings")}>
-                  <Icon name="gear" />
-                </button>
-              </>
+              <TopChips profile={profile} candies={rewards.candies} onChange={change} />
             )}
           </header>
         ) : (
@@ -368,7 +375,7 @@ export default function App() {
                 {note && <p>{tr(profile.lang, note)}</p>}
               </div>
             </div>
-            {(tabs || photoPage) && (
+            {((tabs && screen !== "profile") || photoPage) && (
               <TopChips profile={profile} candies={rewards.candies} onChange={change}>
                 {photoPage && (
                   <button className="round-btn profile-btn" onClick={() => show("welcome")} aria-label={tr(profile.lang, "settings")}>
@@ -445,8 +452,14 @@ export default function App() {
       {tabs && profile && (
         <nav className="tabs">
           {TABS.map((x) => (
-            <button key={x.screen} className={x.screen === screen ? "on" : undefined} aria-current={x.screen === screen ? "page" : undefined} onClick={() => openTab(x.screen)}>
-              <Icon name={x.icon} size={26} />
+            <button key={x.screen} className={x.screen === "photo" ? "tab-photo" : x.screen === tab ? "on" : undefined} aria-current={x.screen === screen ? "page" : undefined} onClick={() => openTab(x.screen)}>
+              {x.screen === "photo" ? (
+                <i>
+                  <Icon name={x.icon} size={30} />
+                </i>
+              ) : (
+                <Icon name={x.icon} size={26} />
+              )}
               {tr(profile.lang, x.label)}
             </button>
           ))}

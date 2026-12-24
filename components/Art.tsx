@@ -26,22 +26,6 @@ function Calculator({ size }: { size: number }) {
   );
 }
 
-/** The flower of the logo. */
-export function Flower({ size = 34 }: { size?: number }) {
-  return (
-    <svg className="flower" viewBox="0 0 40 40" width={size} height={size} aria-hidden>
-      <g fill="#fff" stroke="#ee4d63" strokeWidth="3">
-        <circle cx="20" cy="10.500" r="7.500" />
-        <circle cx="20" cy="29.500" r="7.500" />
-        <circle cx="10.500" cy="20" r="7.500" />
-        <circle cx="29.500" cy="20" r="7.500" />
-      </g>
-      <circle cx="20" cy="20" r="9" fill="#fff" />
-      <circle cx="20" cy="20" r="5" fill="#f7b733" />
-    </svg>
-  );
-}
-
 export function Candy({ size = 26 }: { size?: number }) {
   return (
     <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden>
@@ -169,9 +153,9 @@ export function CameraArt() {
           <rect x="48" y="38" width="144" height="128" rx="12" />
         </clipPath>
       </defs>
-      <ellipse cx="184" cy="246" rx="118" ry="13" fill="#7048ae" opacity=".13" />
+      <ellipse cx="184" cy="246" rx="118" ry="13" fill="#5b2db6" opacity=".13" />
       <g transform="rotate(-9 120 110)">
-        <rect x="36" y="30" width="168" height="176" rx="22" fill="#7048ae" opacity=".12" />
+        <rect x="36" y="30" width="168" height="176" rx="22" fill="#5b2db6" opacity=".12" />
         <rect x="36" y="24" width="168" height="176" rx="22" fill="#fff" stroke="#e2d6f8" strokeWidth="2" />
         <g clipPath="url(#cam-photo)">
           <rect x="48" y="38" width="144" height="128" fill="url(#cam-sky)" />
