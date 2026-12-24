@@ -5,7 +5,7 @@
 // 2. The long system prompts are identical on every request and cached.
 // 3. The model is set per job, so cheaper models can take simple jobs later.
 
-import Anthropic, { toFile } from "@anthropic-ai/sdk";
+import Anthropic from "@anthropic-ai/sdk";
 import { evaluate } from "../expression";
 import { containsNumber } from "../problems";
 import { containsText, normalizeText } from "../answers";
@@ -59,11 +59,17 @@ const READ_SYSTEM = `You read photos of homework for primary-school children (gr
 Transcribe every school task you can see in the photo exactly as written, keeping its original language and numbers. Printed or handwritten text may be in Uzbek, Russian or English.
 The photo may be turned sideways or upside down, slightly blurred, or have shadows: read it anyway. Only set readable to false when you really cannot read the text.
 Transcribe the printed task only. Ignore pencil or pen marks a child has already made (circled or underlined choices, written answers): keep every printed choice, e.g. "су(б, бб)оту", never the choice the child marked.
-- One array item per task. "text" is the full task. Keep the task number if there is one ("№5. ...").
-- "title" is a very short name of the question for a button, 2–5 words, in the language given by the user (e.g. "Расстояние до Нукуса", "Nukusgacha masofa", "Distance to Nukus").
-- If one task asks several questions (for example, distances to several cities), make one item per question. Each item must be complete on its own: repeat the shared condition and write the numbers the child needs, including numbers that are shown only in a picture, diagram, number line or table (describe them in words, e.g. "Posts stand every 10 km; the post before Samarkand shows 150").
-- An exercise with many gaps or choices of one kind (insert a letter, choose the right spelling, put words in the right form): ONE item for the whole exercise with gaps = true. Text: the instruction, then the whole text with every gap exactly as printed ("Выбери правильный вариант. В су(б, бб)оту наша гру(п, пп)а..."). Title: the topic ("Двойные согласные"). For every other task except matching, gaps = false.
-- A matching exercise (join two columns, find the pair for every word: "Соотнесите нарицательные имена с собственными"): also ONE item for the whole exercise with gaps = true, however many pairs it has. Text: the instruction, then both groups in full, each on its own line ("Слева: кот, дядя, река... Справа: Нукус, Пушок, Амударья..."). Copy every word. Do not join the pairs yourself. If the book itself prints one joined pair as a sample, add it at the end ("Образец: ..."); leave out lines a child has drawn.
+The child looks for the exercise in the book, so everything must be recognisable: copy the book's own words in the book's own language. Never rename, shorten, retell or translate.
+- One array item per printed exercise, in the order of the page. An instruction with several steps ("Прочитайте. Спишите. Подчеркните имена собственные.") is ONE exercise, never several.
+- "number": the exercise number with its word exactly as printed ("Упражнение 3", "5-mashq", "№ 5"), or "" if none is printed.
+- "instruction": the full instruction printed after the number, word for word ("Прочитайте. Правильно соотнесите нарицательные имена существительные с собственными."). For a word problem without an instruction: its question, word for word.
+- "text": the full exercise, starting with the number and the instruction, then everything else as printed.
+- "whole": true when the exercise is in the photo from its first to its last word. false when a part of it is cut off by the edge of the photo, covered or unreadable, or when it is a piece of the neighbouring page. Look at the edges of the photo: an exercise whose text runs off the edge is not whole. Still list it, with the words you can see.
+- Only a maths word problem whose questions each need their own calculation (for example, distances to several cities) becomes one item per question: "instruction" is that question word for word, "text" is complete on its own: repeat the shared condition.
+- Numbers the child needs that are shown only in a picture, diagram, number line or table: add them to the end of "text" in words (e.g. "Posts stand every 10 km; the post before Samarkand shows 150").
+- An exercise with many gaps or choices of one kind (insert a letter, choose the right spelling, put words in the right form): gaps = true. Text: the instruction, then the whole text with every gap exactly as printed ("Выбери правильный вариант. В су(б, бб)оту наша гру(п, пп)а..."). For every other task except matching, gaps = false.
+- A matching exercise (join two columns, find the pair for every word: "Соотнесите нарицательные имена с собственными"): also gaps = true, however many pairs it has. Text: the instruction, then each group in full on its own line, words separated by commas, in the order of the page ("кот, дядя, река...", next line "Нукус, Пушок, Амударья..."). Copy every word and add no headings. Do not join the pairs yourself. If the book itself prints one joined pair as a sample, keep both words in their groups and add the pair on a last line of its own ("площадь – Регистан"); leave out lines a child has drawn.
+"top": where the tops of the printed letters point in the photo as you see it: "up" (upright), "right", "down" (upside down) or "left".
 - Do not solve anything and do not add hints.
 - If the photo is not a school task, or it is unreadable, set readable to false and return an empty list.
 ${STYLE}`;
@@ -125,7 +131,7 @@ own_picture shows the child's own task and must never show its answer. Each exam
 other_way: shown only AFTER the child has solved the task. Another way to solve the same task in 1–3 short sentences (count on vs make a ten; a bar model vs an equation; check with the opposite operation). Singapore teaches more than one strategy. Empty when there is no other sensible way.
 
 Also return:
-- task: the task text, cleaned up, in the output language.
+- task: the task word for word as it is given to you, in its own language: do not retell, shorten or translate it. When you teach only the first part of a long exercise: its instruction and that part.
 - topic: a short topic name in the output language.
 - subject: math, language, reading, english or world.
 - solution_expression (only for "number"): one arithmetic expression with only digits, + - * / ( ) that evaluates to the answer, e.g. "(15 - 6) * 2". The app uses it to check your answer.
@@ -136,24 +142,31 @@ Set supported to false (and fill the other fields with empty values) when:
 - the task text is unclear.
 In "reason" explain briefly in the output language.
 
-Write every text in the output language given by the user, even if the task is in another language — except in English tasks, where the English words the child must learn stay in English.
+Write every text except "task" in the output language given by the user, even if the task is in another language — except in English tasks, where the English words the child must learn stay in English.
 ${STYLE}`;
 
 const READ_SCHEMA = {
   type: "object",
   properties: {
     readable: { type: "boolean" },
+    top: { type: "string", enum: ["up", "right", "down", "left"] },
     tasks: {
       type: "array",
       items: {
         type: "object",
-        properties: { title: { type: "string" }, text: { type: "string" }, gaps: { type: "boolean" } },
-        required: ["title", "text", "gaps"],
+        properties: {
+          number: { type: "string" },
+          instruction: { type: "string" },
+          text: { type: "string" },
+          whole: { type: "boolean" },
+          gaps: { type: "boolean" },
+        },
+        required: ["number", "instruction", "text", "whole", "gaps"],
         additionalProperties: false,
       },
     },
   },
-  required: ["readable", "tasks"],
+  required: ["readable", "top", "tasks"],
   additionalProperties: false,
 };
 
@@ -242,8 +255,6 @@ const LESSON_SCHEMA = {
 
 export interface Input {
   image?: { data: string; mediaType: "image/jpeg" | "image/png" | "image/webp" };
-  /** A textbook PDF already in Claude's file store (Files API). */
-  fileId?: string;
   text: string;
 }
 
@@ -271,8 +282,6 @@ async function askClaude(system: string, input: Input, schema: Record<string, un
   claudeClient ??= new Anthropic();
   const content: Anthropic.Beta.BetaContentBlockParam[] = [];
   if (input.image) content.push({ type: "image", source: { type: "base64", media_type: input.image.mediaType, data: input.image.data } });
-  // A whole textbook is long and the same for every exercise in it: cached.
-  if (input.fileId) content.push({ type: "document", source: { type: "file", file_id: input.fileId }, cache_control: { type: "ephemeral" } });
   content.push({ type: "text", text: input.text });
   const response = await claudeClient.beta.messages.create({
     model: CLAUDE_MODEL,
@@ -302,7 +311,7 @@ export class AiError extends Error {
 }
 
 export interface ReadTask {
-  /** Short name for a button: "Расстояние до Нукуса". */
+  /** The number and the instruction as printed: "Упражнение 3. Прочитайте. Соотнесите…". */
   title: string;
   /** Full task text sent to the help ladder. */
   text: string;
@@ -310,27 +319,50 @@ export interface ReadTask {
   gaps?: boolean;
 }
 
+/** What the model sends for one exercise. */
+interface RawTask {
+  number?: string;
+  instruction?: string;
+  text?: string;
+  whole?: boolean;
+  gaps?: boolean;
+}
+
+interface RawRead {
+  readable: boolean;
+  top?: string;
+  tasks: (RawTask | string)[];
+}
+
+export interface ReadResult {
+  readable: boolean;
+  tasks: ReadTask[];
+  /** Degrees clockwise that make a sideways photo upright. */
+  turn?: 90 | 180 | 270;
+  /** Printed numbers of exercises that are only partly in the photo: "Упражнение 4". */
+  cut?: string[];
+}
+
 export async function readTask(
   imageBase64: string,
   mediaType: "image/jpeg" | "image/png" | "image/webp",
-  lang: Lang = "ru",
-): Promise<{ readable: boolean; tasks: ReadTask[] }> {
+): Promise<ReadResult> {
   const out = (await ask(
     READ_SYSTEM,
-    { image: { data: imageBase64, mediaType }, text: `Transcribe the tasks in this photo. Language for titles: ${LANG_NAME[lang]}.` },
+    { image: { data: imageBase64, mediaType }, text: "Transcribe the tasks in this photo." },
     READ_SCHEMA,
     READ_JOB,
-  )) as { readable: boolean; tasks: (ReadTask | string)[] };
+  )) as RawRead;
   const first = cleanTasks(out);
   if (first.readable && first.tasks.length > 0) return first;
   // The quick read found nothing (a sideways photo, small print): one more careful try.
   return cleanTasks(
     (await ask(
       READ_SYSTEM,
-      { image: { data: imageBase64, mediaType }, text: `Look carefully, the photo may be rotated. Transcribe the tasks in this photo. Language for titles: ${LANG_NAME[lang]}.` },
+      { image: { data: imageBase64, mediaType }, text: "Look carefully, the photo may be rotated. Transcribe the tasks in this photo." },
       READ_SCHEMA,
       READ_AGAIN_JOB,
-    )) as { readable: boolean; tasks: (ReadTask | string)[] },
+    )) as RawRead,
   );
 }
 
@@ -341,18 +373,40 @@ export async function hearTask(parts: string[][], lang: Lang): Promise<HeardTask
   return cleanHeard((await ask(HEAR_SYSTEM, { text }, HEAR_SCHEMA, READ_JOB)) as Partial<HeardTask>);
 }
 
-function cleanTasks(out: { readable: boolean; tasks: (ReadTask | string)[] }): { readable: boolean; tasks: ReadTask[] } {
-  const tasks = (out.tasks ?? [])
+const TURN: Record<string, ReadResult["turn"]> = { left: 90, down: 180, right: 270 };
+
+/** The number and the instruction for a button, only in words that stand in the exercise itself. */
+function printedTitle(number: string, instruction: string, text: string): string {
+  const num = number.replace(/[.:\s]+$/, "");
+  const named = [num, instruction].filter(Boolean).join(". ");
+  if (instruction && normalizeText(text).includes(normalizeText(instruction))) return named;
+  // The model retold the instruction: the beginning of the exercise is what the book says.
+  const first = text.split("\n")[0].trim();
+  return first.length > 160 ? `${first.slice(0, 160).replace(/\s+\S*$/, "")}…` : first;
+}
+
+function cleanTasks(out: RawRead): ReadResult {
+  const all = (out.tasks ?? [])
     // Some models return plain strings despite the schema; accept both.
-    .map((x) => (typeof x === "string" ? { title: "", text: x } : x))
-    .map((x): ReadTask => {
+    .map((x): RawTask => (typeof x === "string" ? { text: x } : x))
+    .map((x) => {
       const text = (x.text ?? "").trim();
+      const number = (x.number ?? "").trim();
       const gaps = Boolean(x.gaps) || gapCount(text) >= 2;
-      return { title: (x.title ?? "").trim(), text, ...(gaps ? { gaps } : {}) };
+      const task: ReadTask = { title: printedTitle(number, (x.instruction ?? "").trim(), text), text, ...(gaps ? { gaps } : {}) };
+      return { task, number, whole: x.whole !== false };
     })
-    .filter((x) => x.text)
-    .slice(0, 20);
-  return { readable: Boolean(out.readable), tasks };
+    .filter((x) => x.task.text);
+  // Exercises cut off by the edge are not offered, unless there is nothing else in the photo.
+  const whole = all.filter((x) => x.whole);
+  const cut = whole.length > 0 ? all.filter((x) => !x.whole && x.number).map((x) => x.number) : [];
+  const turn = TURN[out.top ?? ""];
+  return {
+    readable: Boolean(out.readable),
+    tasks: (whole.length > 0 ? whole : all).map((x) => x.task).slice(0, 20),
+    ...(turn ? { turn } : {}),
+    ...(cut.length > 0 ? { cut } : {}),
+  };
 }
 
 interface RawStep {
@@ -580,6 +634,8 @@ For a matching exercise (kind "match") the same fields mean:
   - options: 4 words of the second group exactly as printed (fewer only if the group is smaller): the right pair and others that clearly do NOT fit this word. If two words could fit ("кот" — "Пушок" or "Дружок"), choose the pairs so that every word of both groups is used once, and never offer the other fitting word as a wrong option;
   - rule: what the two groups are and how to find a pair, shown on a pair that is NOT in the exercise;
   - hint: what to think about ("Это имя человека, животного или место на карте?"), without the right pair.
+- sample (matching only): the pair the book itself prints joined as an example, usually the last line of the exercise ("площадь – Регистан"): left and right exactly as printed. It is already done: no item for it, and its words are never options. Both fields empty when the book gives no sample. Never make a sample yourself.
+Take every word from the exercise text as it is spelled there. The photo only helps to see the page.
 Never give an answer away in rule, example_frames or hints:
   - spelling gaps ("су(б, бб)оту"): never write a right word of the exercise;
   - matching: never put a word of the exercise next to its pair;
@@ -598,6 +654,12 @@ const DRILL_SCHEMA = {
     subject: { type: "string", enum: ["math", "language", "reading", "english", "world"] },
     task: { type: "string" },
     rule: { type: "string" },
+    sample: {
+      type: "object",
+      properties: { left: { type: "string" }, right: { type: "string" } },
+      required: ["left", "right"],
+      additionalProperties: false,
+    },
     example_frames: {
       type: "array",
       items: { type: "object", properties: { text: { type: "string" } }, required: ["text"], additionalProperties: false },
@@ -618,7 +680,7 @@ const DRILL_SCHEMA = {
       },
     },
   },
-  required: ["supported", "reason", "kind", "subject", "task", "rule", "example_frames", "items"],
+  required: ["supported", "reason", "kind", "subject", "task", "rule", "sample", "example_frames", "items"],
   additionalProperties: false,
 };
 
@@ -629,6 +691,8 @@ export interface RawDrill {
   subject: Subject;
   task: string;
   rule: string;
+  /** The pair the book prints as an example; empty words when there is none. */
+  sample?: { left: string; right: string };
   example_frames: { text: string }[];
   items: { prompt: string; context: string; options: string[]; correct: number; hint: string }[];
 }
@@ -642,7 +706,7 @@ export async function buildDrill(task: string, lang: Lang, grade: Grade, image?:
     DRILL_SCHEMA,
     LESSON_JOB,
   )) as RawDrill;
-  return checkDrill(raw, lang);
+  return checkDrill(raw, lang, task);
 }
 
 /** Letters to change to turn one word into another (small words only). */
@@ -694,17 +758,41 @@ function namesPair(text: string, prompt: string, right: string): boolean {
   return text.split(/[.!?\n]+/).some((s) => hasWords(s, right) && hasWords(s, prompt));
 }
 
+/** The book's own sample pair, only when the exercise really prints the two words joined on one line. */
+function printedSample(raw: RawDrill["sample"], printed?: string): Drill["sample"] {
+  const left = raw?.left?.trim();
+  const right = raw?.right?.trim();
+  if (!left || !right || !printed) return undefined;
+  const joined = normalizeText(`${left} ${right}`);
+  const line = printed.split("\n").map((l) => l.trim()).find((l) => normalizeText(l) === joined);
+  return line ? { left, right, line } : undefined;
+}
+
 /**
  * Checks the AI's mini-game: every item needs real options and a valid right
- * index, and no rule, slide or hint may give a right answer away.
+ * index, and no rule, slide or hint may give a right answer away. `printed` is
+ * the exercise as in the book: the child sees it unchanged, and the pair the
+ * book joins as a sample is shown as done, not asked.
  */
-export function checkDrill(raw: RawDrill, lang: Lang): DrillResult {
+export function checkDrill(raw: RawDrill, lang: Lang, printed?: string): DrillResult {
   if (!raw.supported) return { ok: false, reason: raw.reason || "unsupported" };
   const match = raw.kind === "match";
+  const sample = match ? printedSample(raw.sample, printed) : undefined;
+  const same = (a: string, b: string) => normalizeText(a) === normalizeText(b);
+  // Words the book does not have are not offered (when the text holds the groups at all).
+  const inBook = (w: string) => !printed || hasWords(printed, w);
+  const fromText = match && (raw.items ?? []).filter((it) => inBook(it.prompt ?? "")).length * 2 > (raw.items ?? []).length;
   const items: DrillItem[] = [];
   for (const it of raw.items ?? []) {
-    let options = (it.options ?? []).map((o) => o.trim()).filter(Boolean);
+    let options = (it.options ?? []).map((o) => o.trim());
     let correct = it.correct;
+    if (match) {
+      const pair = options[correct];
+      if (!pair || (sample && (same(it.prompt ?? "", sample.left) || same(pair, sample.right)))) continue;
+      if (fromText && !(inBook(it.prompt ?? "") && inBook(pair))) continue;
+      options = options.filter((o) => o === pair || (o && !(sample && same(o, sample.right)) && (!fromText || inBook(o))));
+      correct = options.indexOf(pair);
+    }
     // The whole second column may come as options: the right pair and three others are enough.
     if (match && options.length > 4 && okInt(correct, 0, options.length - 1)) {
       const pair = options[correct];
@@ -750,44 +838,22 @@ export function checkDrill(raw: RawDrill, lang: Lang): DrillResult {
       ...(match ? { kind: "match" as const } : {}),
       lang,
       subject: raw.subject,
-      task: raw.task?.trim() || items.map((it) => it.prompt).join(", "),
+      task: printed?.trim() || raw.task?.trim() || items.map((it) => it.prompt).join(", "),
       rule: raw.rule.trim(),
+      ...(sample ? { sample } : {}),
       example: example.length >= 2 ? example : [],
       items,
     },
   };
 }
 
-// ---- Textbooks: the PDF is kept in Claude's file store and searched by page and number ----
+// ---- Textbooks ----
 
-/** Textbooks need Claude: it reads the whole PDF from its file store. */
+/** A page of a textbook is read like a photo, so textbooks work wherever Claude does. */
 export const booksAiEnabled = hasClaude;
 
-/** Sends a textbook PDF to Claude's file store once; the file stays there until deleted. Returns its id. */
-export async function uploadBookFile(pdf: Blob, title: string): Promise<string> {
+/** Removes a whole textbook that an earlier version of the site kept in Claude's file store. */
+export async function forgetBookFile(fileId: string): Promise<void> {
   claudeClient ??= new Anthropic();
-  const name = `${title.replace(/[^\p{L}\p{N} _-]/gu, "").slice(0, 80) || "book"}.pdf`;
-  const file = await claudeClient.files.upload({ file: await toFile(pdf, name, { type: "application/pdf" }) });
-  return file.id;
-}
-
-const FIND_SYSTEM = READ_SYSTEM.replace(
-  "You read photos of homework for primary-school children (grades 1–4) in Uzbekistan.",
-  `You read a school textbook (PDF) for primary-school children (grades 1–4) in Uzbekistan and find one exercise in it.
-Pages are named by the number PRINTED on the page, which often differs from the PDF page index. Exercises are numbered within the book or the lesson ("Упражнение 5", "5-mashq", "№ 5", "Exercise 5").
-Find the exercise the user asks for and transcribe only it. If it does not exist on that page, set readable to false.`,
-);
-
-/** Finds "page 21, exercise 5" in a textbook already in Claude's file store. */
-export async function findInBook(fileId: string, page: string, number: string, lang: Lang): Promise<{ readable: boolean; tasks: ReadTask[] }> {
-  const out = (await ask(
-    FIND_SYSTEM,
-    {
-      fileId,
-      text: `Find the exercise number ${number} on the page with the printed number ${page}. Transcribe it. Language for titles: ${LANG_NAME[lang]}.`,
-    },
-    READ_SCHEMA,
-    LESSON_JOB,
-  )) as { readable: boolean; tasks: (ReadTask | string)[] };
-  return cleanTasks(out);
+  await claudeClient.files.delete(fileId);
 }

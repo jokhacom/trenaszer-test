@@ -32,7 +32,7 @@ export function migrate(s: Sql): Promise<void> {
         created_at timestamptz not null default now()
       )`;
     await s`alter table lessons enable row level security`;
-    // Textbooks: the PDF lives in Supabase Storage, a copy in the AI's file store.
+    // Textbooks: the PDF lives in Supabase Storage. The ai_* columns are from the time when the AI kept a copy.
     await s`
       create table if not exists books (
         id uuid primary key default gen_random_uuid(),
@@ -48,7 +48,15 @@ export function migrate(s: Sql): Promise<void> {
         created_at timestamptz not null default now()
       )`;
     await s`alter table books enable row level security`;
-    // Exercises already found in a book: "page 21, exercise 5" costs AI tokens once.
+    // The parent who added the book: only their family sees it. Null: added before books had owners.
+    // `ready` turns true when the PDF has arrived; `cover` is a small picture of the first page.
+    await s`
+      alter table books
+        add column if not exists owner uuid,
+        add column if not exists ready boolean not null default true,
+        add column if not exists cover text,
+        add column if not exists pages integer`;
+    // The exercises of a page (number = 'page'): reading a page costs AI tokens once.
     await s`
       create table if not exists book_tasks (
         book_id uuid not null references books(id) on delete cascade,

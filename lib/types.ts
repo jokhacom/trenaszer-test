@@ -255,7 +255,23 @@ export interface Drill {
   task: string;
   /** The rule, explained simply on words that are not in the exercise. */
   rule: string;
+  /** A pair the book itself joins as a sample: shown as done. */
+  sample?: { left: string; right: string; /** Its line in `task`. */ line: string };
   /** A similar word worked through as slides. */
   example: Frame[];
   items: DrillItem[];
+}
+
+/** A textbook a parent added for their child. */
+export interface Book {
+  id: string;
+  title: string;
+  grade: Grade;
+  subject: Subject;
+  lang: Lang;
+  /** A small picture of the first page, as a data URL. */
+  cover: string | null;
+  pages: number | null;
+  /** The family may replace and delete it. */
+  mine: boolean;
 }

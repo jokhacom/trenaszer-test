@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useBackSteps } from "@/lib/back";
 import { tr, type Key } from "@/lib/i18n";
-import { shrinkPhoto } from "@/lib/image";
+import { shrinkPhoto, turnPhoto } from "@/lib/image";
 import { authHeader, loginAgain } from "@/lib/cloud";
 import { gapCount, isMatching } from "@/lib/drill";
 import type { Doubt, HeardTask } from "@/lib/heard";
@@ -11,8 +11,7 @@ import { addToHistory, loadHistory, markSolved, type HistoryEntry } from "@/lib/
 import type { Part } from "@/lib/listen";
 import { recordPhotoTask, recordResult } from "@/lib/progress";
 import type { Drill as DrillData, Grade, Lang, Lesson, Topic } from "@/lib/types";
-import { CameraArt } from "./Art";
-import Books from "./Books";
+import { CameraArt, Tile } from "./Art";
 import Camera from "./Camera";
 import Drill from "./Drill";
 import Icon from "./Icon";
@@ -65,12 +64,20 @@ export type PhotoStep = "start" | "voice" | "more";
 
 const hasCamera = () => typeof navigator.mediaDevices?.getUserMedia === "function";
 
-/** One question read from the photo: a short button title and the full text. */
+/** One exercise from the photo: its number and instruction as printed, and the full text. */
 interface PhotoTask {
   title: string;
   text: string;
   /** Many gaps of one kind, or pairs to match: one rule + a mini-game. */
   gaps?: boolean;
+}
+
+/** A page of a textbook with its exercises: the child chooses one of them at once. */
+export interface BookPage {
+  n: number;
+  image: string;
+  tasks: PhotoTask[];
+  cut?: string[];
 }
 
 /** Photo (or typed) task → "Is this your problem?" → help ladder. */
@@ -81,7 +88,10 @@ export default function PhotoFlow({
   onHome,
   onGame,
   onStep,
+  onBooks,
   begin,
+  page,
+  onLeave,
 }: {
   lang: Lang;
   grade: Grade;
@@ -89,20 +99,27 @@ export default function PhotoFlow({
   onHome: () => void;
   onGame?: (g: Game) => void;
   onStep?: (step: PhotoStep) => void;
+  /** Opens the textbooks. */
+  onBooks?: () => void;
   begin?: Begin;
+  /** The exercises come from this page of a textbook; `onLeave` goes back to the book. */
+  page?: BookPage;
+  onLeave?: () => void;
 }) {
   const t = (k: Key) => tr(lang, k);
-  const [stage, setStage] = useState<Stage>(begin instanceof Blob ? { s: "busy", what: "reading" } : { s: begin === "voice" ? "voice" : "start" });
+  const [stage, setStage] = useState<Stage>(page ? { s: "pick" } : begin instanceof Blob ? { s: "busy", what: "reading" } : { s: begin === "voice" ? "voice" : "start" });
   // The steps the child came through, the nearest last. Waiting is not a step to return to.
   const [trail, setTrail] = useState<Stage[]>([]);
   // Goes up when the child leaves a waiting screen: the late answer is then ignored.
   const run = useRef(0);
-  const [photo, setPhoto] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<string | null>(page?.image ?? null);
   const [typed, setTyped] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   // A photo can hold several questions; the child solves them one by one.
-  const [tasks, setTasks] = useState<PhotoTask[]>([]);
+  const [tasks, setTasks] = useState<PhotoTask[]>(page?.tasks ?? []);
   const [current, setCurrent] = useState<number | null>(null);
+  // Exercises that are only partly in the photo, by their printed numbers.
+  const [cut, setCut] = useState<string[]>(page?.cut ?? []);
   // The "My tasks" entry of the lesson on screen, marked solved when the child solves it.
   const historyId = useRef<string | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
@@ -121,6 +138,8 @@ export default function PhotoFlow({
     // Only once, when the screen opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // A list to come back to after a task; the exercises of a textbook page are always one.
+  const several = Boolean(page) || tasks.length > 1;
   const [over, setOver] = useState(false);
   const galleryRef = useRef<HTMLInputElement>(null);
   const phoneCameraRef = useRef<HTMLInputElement>(null);
@@ -137,8 +156,9 @@ export default function PhotoFlow({
     setStage(next);
   }
 
-  /** Back to the first step: the photo button. */
+  /** Back to the first step: the photo button, or the textbook. */
   function restart() {
+    if (page) return onLeave?.();
     setTrail([]);
     setStage({ s: "start" });
   }
@@ -158,6 +178,12 @@ export default function PhotoFlow({
   function closeCamera() {
     setCamera(false);
     if (fromHome.current) onHome();
+  }
+
+  /** From the camera, which the home screen opens directly, to "My tasks" under the photo buttons. */
+  function showMyTasks() {
+    fromHome.current = false;
+    setCamera(false);
   }
 
   // From the lesson to the list of questions (or the text), from there to the photo button.
@@ -222,11 +248,12 @@ export default function PhotoFlow({
       return;
     }
     setPhoto(dataUrl);
+    setCut([]);
     // A new photo starts over, also when it is taken again from the "Is this it?" step.
     setTrail([{ s: "start" }]);
     setStage({ s: "busy", what: "reading" });
     const mine = ++run.current;
-    const r = await post("/api/read-task", { image: dataUrl, lang });
+    const r = await post("/api/read-task", { image: dataUrl });
     if (mine !== run.current) return;
     const found = ((r.data.tasks as (PhotoTask | string)[] | undefined) ?? []).map((x) =>
       typeof x === "string" ? { title: "", text: x } : x,
@@ -241,7 +268,13 @@ export default function PhotoFlow({
       setMessage(`${t("notSupported")} (${t("errorCode")}: unreadable)`);
       restart();
     } else {
-      showTasks(found, dataUrl);
+      const turn = r.data.turn as 90 | 180 | 270 | undefined;
+      // A page taken sideways is shown the way the child reads it.
+      const upright = turn ? await turnPhoto(dataUrl, turn).catch(() => dataUrl) : dataUrl;
+      if (mine !== run.current) return;
+      setPhoto(upright);
+      setCut((r.data.cut as string[] | undefined) ?? []);
+      showTasks(found, upright);
     }
   }
 
@@ -311,7 +344,7 @@ export default function PhotoFlow({
     }
     if (r.ok) {
       // Saved in "My tasks": opening it again later costs no AI call.
-      const title = (current !== null && tasks[current]?.title) || text.replace(/\s+/g, " ").slice(0, 70);
+      const title = (current !== null ? tasks[current]?.title : tasks.length === 1 && withPhoto && tasks[0].title) || text.replace(/\s+/g, " ").slice(0, 160);
       // A step-by-step lesson may come instead of a mini-game: "My tasks" reopens what came.
       const came = r.data.drill ? mode : undefined;
       historyId.current = addToHistory({ title, text: text.slice(0, 2000), lang, grade, mode: came, key: r.data.key as string | undefined });
@@ -321,7 +354,7 @@ export default function PhotoFlow({
     }
     showError(r);
     // If the photo had several questions, let the child pick another one.
-    if (withPhoto && tasks.length > 1) toPick();
+    if (withPhoto && several) toPick();
     else if (withPhoto) restart();
     else toOther();
   }
@@ -343,18 +376,18 @@ export default function PhotoFlow({
       return setStage({ s: "lesson", lesson: r.data.lesson as Lesson, key });
     }
     showError(r);
-    toOther();
+    restart();
   }
 
   /** Back to the questions of the same photo. */
   function toPick() {
-    setTrail([{ s: "start" }]);
+    setTrail(page ? [] : [{ s: "start" }]);
     setStage({ s: "pick" });
   }
 
   // More questions from the same photo: back to the list; otherwise start over.
   function afterTask() {
-    if (tasks.length > 1) return toPick();
+    if (several) return toPick();
     setPhoto(null);
     setTyped("");
     restart();
@@ -374,7 +407,7 @@ export default function PhotoFlow({
             if (r.solved && historyId.current) markSolved(historyId.current);
           }}
           onNext={afterTask}
-          nextLabel={tasks.length > 1 ? t("nextQuestion") : undefined}
+          nextLabel={several ? t("nextQuestion") : undefined}
         />
         {report}
       </div>
@@ -394,7 +427,7 @@ export default function PhotoFlow({
             if (r.solved && historyId.current) markSolved(historyId.current);
           }}
           onNext={afterTask}
-          nextLabel={tasks.length > 1 ? t("nextQuestion") : undefined}
+          nextLabel={several ? t("nextQuestion") : undefined}
         />
         {report}
       </div>
@@ -420,13 +453,13 @@ export default function PhotoFlow({
           }}
         />
       ))}
-      {camera && <Camera lang={lang} onPhoto={onFile} onClose={closeCamera} />}
+      {camera && <Camera lang={lang} onPhoto={onFile} onClose={closeCamera} onTasks={stage.s === "start" && history.length > 0 ? showMyTasks : undefined} />}
     </>
   );
 
   if (stage.s === "start") {
     return (
-      <div className="photo-start">
+      <div className={history.length > 0 ? "photo-start with-tasks" : "photo-start"}>
         {message && (
           <div className="mirodil-row" role="status">
             <Mirodil size={72} mood="think" />
@@ -473,6 +506,7 @@ export default function PhotoFlow({
             </button>
           </div>
         </section>
+        {history.length > 0 && <MyTasks lang={lang} list={history} onOpen={reopen} />}
         <button
           className="link-btn"
           onClick={() => {
@@ -511,14 +545,23 @@ export default function PhotoFlow({
           {stage.s === "busy"
             ? <Waiting key={stage.what} lang={lang} what={stage.what} />
             : stage.s === "pick"
-              ? message ?? t(done.length > 0 ? "pickNext" : "pickMany")
+              ? message ?? (done.length > 0 ? t("pickNext") : page ? t("bookPickTask").replace("{n}", String(page.n)) : t("pickMany"))
               : stage.s === "confirm"
                 ? t(stage.voice ? "voiceIsThisIt" : "isThisIt")
                 : message ?? t("noPhotoLead")}
         </div>
       </div>
 
-      {photo && <img className="photo-preview" src={photo} alt="" />}
+      {photo && (
+        <div className="photo-box">
+          <img className="photo-preview" src={photo} alt="" />
+          {!page && (stage.s === "pick" || stage.s === "confirm") && (
+            <button className="photo-turn" onClick={() => turnPhoto(photo, 90).then(setPhoto, () => {})}>
+              ↻ {t("photoTurn")}
+            </button>
+          )}
+        </div>
+      )}
 
       {stage.s === "busy" && (
         <div className="row" style={{ justifyContent: "center" }}>
@@ -527,18 +570,14 @@ export default function PhotoFlow({
       )}
 
       {stage.s === "pick" && (
-        // Many short items (one per gap in a spelling exercise) fit better in a grid.
-        <div
-          className={tasks.length > 6 ? "pick-grid" : "stack"}
-          style={tasks.length > 6 ? { gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))" } : undefined}
-        >
+        <div className="stack">
           {tasks.map((task, i) => {
             const solved = done.includes(i);
             return (
               <button
                 key={i}
                 className="btn btn-light btn-wide"
-                style={{ justifyContent: "space-between", textAlign: "left", minHeight: tasks.length > 6 ? 56 : 68 }}
+                style={{ justifyContent: "space-between", textAlign: "left", whiteSpace: "normal", minHeight: 68 }}
                 onClick={() => {
                   setCurrent(i);
                   buildLesson(task.text, true, task.gaps);
@@ -546,7 +585,7 @@ export default function PhotoFlow({
               >
                 <span>
                   {solved ? "✓ " : ""}
-                  {task.title || (task.text.length > 60 ? `${task.text.slice(0, 60)}…` : task.text)}
+                  {task.title || task.text}
                 </span>
                 <span aria-hidden>→</span>
               </button>
@@ -581,6 +620,10 @@ export default function PhotoFlow({
         </div>
       )}
 
+      {cut.length > 0 && photo && (stage.s === "pick" || stage.s === "confirm") && (
+        <p className="muted" style={{ margin: 0, fontSize: 16 }}>{t("photoCut").replace("{list}", cut.join(", "))}</p>
+      )}
+
       {picker}
 
       {stage.s === "other" && (
@@ -613,16 +656,15 @@ export default function PhotoFlow({
               </button>
             </form>
           </div>
-          {history.length > 0 && <MyTasks lang={lang} list={history} onOpen={reopen} />}
-          {ai && (
-            <Books
-              lang={lang}
-              grade={grade}
-              onFound={(found) => {
-                setPhoto(null);
-                showTasks(found, null);
-              }}
-            />
+          {onBooks && (
+            <button className="subject wash-violet" onClick={onBooks}>
+              <Tile icon="book" tone="violet" size={56} />
+              <span className="list-words">
+                <b>{t("bookTitle")}</b>
+                <span className="muted">{t("bookLead")}</span>
+              </span>
+              <Icon name="next" />
+            </button>
           )}
         </div>
       )}
@@ -648,10 +690,10 @@ function MyTasks({ lang, list, onOpen }: { lang: Lang; list: HistoryEntry[]; onO
         <button
           key={e.id}
           className="btn btn-light btn-wide"
-          style={{ justifyContent: "space-between", textAlign: "left", minHeight: 56 }}
+          style={{ justifyContent: "space-between", textAlign: "left", whiteSpace: "normal", minHeight: 56 }}
           onClick={() => onOpen(e)}
         >
-          <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>
+          <span className="two-lines">
             {e.solved ? "✅ " : "📝 "}
             {e.title}
           </span>

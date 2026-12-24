@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BackLevel, goBack, useBackSteps } from "@/lib/back";
+import { useBooks } from "@/lib/books";
 import { catchUp, CLOTH_ROWS, clothOf, rowsWoven } from "@/lib/atlas";
 import { goalsToday, type Goal } from "@/lib/daily";
 import { gradeLabel, LANG_NAMES, tr, type Key } from "@/lib/i18n";
@@ -12,8 +13,10 @@ import { avatarsFor, loadRewards, onAward, stepOf, type Rewards } from "@/lib/re
 import { playRight, setSounds, soundsOn } from "@/lib/sound";
 import { stopSpeaking } from "@/lib/speech";
 import { LANGS, type Grade, type Lang, type Lesson } from "@/lib/types";
+import BookAdmin from "./BookAdmin";
 import BarGame from "./BarGame";
 import BondsGame from "./BondsGame";
+import Textbooks from "./Textbooks";
 import TimesGame from "./TimesGame";
 import type { Game } from "./Ladder";
 import Ladder from "./Ladder";
@@ -27,7 +30,7 @@ import Session from "./Session";
 import Mirodil from "./Mirodil";
 import CloudCard from "./CloudCard";
 import Icon, { type IconName } from "./Icon";
-import { Bar, Candy, PhoneArt, StarArt, Tile, type Tone } from "./Art";
+import { Bar, Candy, StarArt, Tile, type Tone } from "./Art";
 import Lessons, { ACTIVITIES, SubjectCards, Topics, type Activity } from "./Lessons";
 import Loom from "./Loom";
 import Parents, { ParentGate } from "./Parents";
@@ -36,10 +39,10 @@ import WorldLesson from "./WorldLesson";
 import RewardPop from "./RewardPop";
 import RewardsAlbum, { type AlbumTab } from "./RewardsAlbum";
 
-type Screen = "welcome" | "home" | "lessons" | "practice" | "profile" | "parents" | "report" | "history" | "results" | "rewards" | Activity;
+type Screen = "welcome" | "home" | "lessons" | "practice" | "profile" | "parents" | "report" | "history" | "results" | "rewards" | "mybooks" | Activity;
 
 /** Screens that keep the child's place while another one (a game, the rewards, the settings) is open over them. */
-const KEEP: Screen[] = ["photo", "session", "practice", "read", "english", "world", "bar", "bonds", "times"];
+const KEEP: Screen[] = ["photo", "books", "session", "practice", "read", "english", "world", "bar", "bonds", "times"];
 
 interface Section {
   screen: Screen;
@@ -67,6 +70,7 @@ const TITLES: Partial<Record<Screen, Key>> = {
   profile: "navProfile",
   parents: "parentTitle",
   report: "reportTitle",
+  mybooks: "bookShelf",
   history: "historyTitle",
   practice: "subjMath",
   session: "subjMath",
@@ -120,7 +124,7 @@ export default function App() {
   const [album, setAlbum] = useState<AlbumTab>("medals");
   // The parents' section is open until they leave it.
   const [adult, setAdult] = useState(false);
-  const inParents = open.includes("parents");
+  const inParents = open.includes("parents") || open.includes("mybooks");
   useEffect(() => {
     if (!inParents) setAdult(false);
   }, [inParents]);
@@ -269,7 +273,11 @@ export default function App() {
       case "history":
         return <LearningHistory lang={lang} />;
       case "photo":
-        return <PhotoFlow lang={lang} grade={grade} ai={ai} onHome={home} onGame={openGame} onStep={setPhotoStep} begin={begin} />;
+        return <PhotoFlow lang={lang} grade={grade} ai={ai} onHome={home} onGame={openGame} onStep={setPhotoStep} onBooks={() => show("books")} begin={begin} />;
+      case "books":
+        return <Textbooks lang={lang} grade={grade} ai={ai} onAsk={() => show("mybooks")} onHome={home} onGame={openGame} />;
+      case "mybooks":
+        return adult ? <BookAdmin lang={lang} grade={grade} /> : <ParentGate lang={lang} onOpen={() => setAdult(true)} />;
       case "session":
         return <Session lang={lang} grade={grade} onHome={home} onGame={openGame} />;
       case "read":
@@ -311,7 +319,7 @@ export default function App() {
   const photoPage = inside && screen === "photo" && photoStep === "start";
   const note = photoPage ? "photoLead" : NOTES[screen];
   // Which section of the menu the open screen belongs to.
-  const section = screen === "welcome" ? null : open.find((s) => SIDE.some((x) => x.screen === s)) ?? (open.length ? "lessons" : "home");
+  const section = screen === "welcome" ? null : screen === "mybooks" ? "parents" : open.find((s) => SIDE.some((x) => x.screen === s)) ?? (open.length ? "lessons" : "home");
   const tab = screen === "results" || screen === "parents" ? "profile" : screen;
   const change = (part: Partial<Profile>) => {
     if (!profile) return;
@@ -623,7 +631,6 @@ function PhotoCard({ lang, onOpen, onPhoto }: { lang: Lang; onOpen: () => void; 
       <button className="btn btn-primary" onClick={() => onPhoto("camera")}>
         <Icon name="photo" size={28} /> {tr(lang, "takePhoto")}
       </button>
-      <PhoneArt />
       <div className="photo-card-more">
         <button className="btn" onClick={() => onPhoto("voice")}>
           <Icon name="mic" size={28} /> <span>{tr(lang, "readAloud")}</span>
@@ -644,6 +651,35 @@ function PhotoCard({ lang, onOpen, onPhoto }: { lang: Lang; onOpen: () => void; 
           if (file) onPhoto(file);
         }}
       />
+    </section>
+  );
+}
+
+/** The second way to a lesson, quieter than the photo task: the child's own textbooks. */
+function BookCard({ profile: { lang, grade }, onOpen, onAsk }: { profile: Profile; onOpen: () => void; onAsk: () => void }) {
+  const { books, enabled } = useBooks();
+  if (!enabled) return null;
+  const none = books !== null && !books.some((b) => b.grade === grade);
+  return (
+    <section className="card book-home">
+      <button className="photo-card-words" onClick={onOpen}>
+        <Tile icon="book" tone="violet" size={62} />
+        <span className="list-words">
+          <b>
+            {tr(lang, "bookTitle")} <Icon name="next" size={20} />
+          </b>
+          <span>{none ? `${tr(lang, "bookNone")}. ${tr(lang, "bookNoneMore")}` : tr(lang, "bookLead")}</span>
+        </span>
+      </button>
+      {none ? (
+        <button className="btn" onClick={onAsk}>
+          <Icon name="plus" size={24} /> <span>{tr(lang, "bookAdd")}</span>
+        </button>
+      ) : (
+        <button className="btn" onClick={onOpen}>
+          <span>{tr(lang, "bookOpen")}</span> <Icon name="next" size={22} />
+        </button>
+      )}
     </section>
   );
 }
@@ -684,6 +720,7 @@ function Home({
       </div>
 
       <PhotoCard lang={lang} onOpen={() => onOpen("photo")} onPhoto={onPhoto} />
+      <BookCard profile={profile} onOpen={() => onOpen("books")} onAsk={() => onOpen("mybooks")} />
 
       <section className="card atlas-card">
         <h2>

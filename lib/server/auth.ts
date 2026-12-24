@@ -44,10 +44,16 @@ export async function userFromToken(token: string): Promise<{ id: string; email:
  * Without login set up (no Supabase) the site stays open as before.
  */
 export async function requireLogin(req: Request, hasDatabase: boolean): Promise<Response | null> {
+  const who = await whoAsks(req, hasDatabase);
+  return who instanceof Response ? who : null;
+}
+
+/** The same check for data that belongs to one family: the parent's id, null where login is not set up, or a 401 reply. */
+export async function whoAsks(req: Request, hasDatabase: boolean): Promise<string | null | Response> {
   if (!authEnabled() || !hasDatabase) return null;
   const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   const user = token ? await userFromToken(token).catch(() => null) : null;
-  return user ? null : Response.json({ error: "logged_out" }, { status: 401 });
+  return user ? user.id : Response.json({ error: "logged_out" }, { status: 401 });
 }
 
 /** A fresh login token (they last an hour) from the long-lived refresh token. */

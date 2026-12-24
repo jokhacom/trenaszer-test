@@ -17,6 +17,23 @@ export async function shrinkPhoto(file: Blob): Promise<string> {
   return canvas.toDataURL("image/jpeg", 0.8);
 }
 
+/** Turns a photo clockwise. */
+export async function turnPhoto(dataUrl: string, degrees: 90 | 180 | 270): Promise<string> {
+  const img = new Image();
+  img.src = dataUrl;
+  await img.decode();
+  const side = degrees !== 180;
+  const canvas = document.createElement("canvas");
+  canvas.width = side ? img.naturalHeight : img.naturalWidth;
+  canvas.height = side ? img.naturalWidth : img.naturalHeight;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("no canvas");
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate((degrees * Math.PI) / 180);
+  ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+  return canvas.toDataURL("image/jpeg", 0.9);
+}
+
 export interface Box {
   x: number;
   y: number;
