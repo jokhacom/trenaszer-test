@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { evaluate, parseSimpleExample } from "../lib/expression";
 import { classifyInput } from "../lib/ladder";
-import { containsNumber, lessonFromExample, makeLesson, TOPICS_BY_GRADE } from "../lib/problems";
+import { containsNumber, lessonFromExample, makeBarProblem, makeLesson, TOPICS_BY_GRADE } from "../lib/problems";
 import { LANGS, type Grade, type Lesson, type Visual } from "../lib/types";
 
 function seeded(seed: number) {
@@ -72,6 +72,44 @@ describe("built-in lessons", () => {
   });
 });
 
+describe("tasks fit the grade", () => {
+  /** The biggest number in a task. */
+  const biggest = (task: string) => Math.max(...(task.replace(/(\d)\u00a0(?=\d{3})/g, "$1").match(/\d+/g) ?? ["0"]).map(Number));
+  const many = (grade: Grade, make: (r: () => number) => Lesson) => {
+    const r = seeded(grade * 77);
+    return Array.from({ length: 300 }, () => make(r));
+  };
+  const LIMIT = { 1: 20, 2: 100, 3: 1000, 4: 100_000 } as const;
+
+  for (const grade of [1, 2, 3, 4] as Grade[]) {
+    it(`grade ${grade}: numbers stay within ${LIMIT[grade]}`, () => {
+      for (const topic of TOPICS_BY_GRADE[grade]) {
+        for (const l of many(grade, (r) => makeLesson(topic, "ru", grade, r))) {
+          expect(Math.max(biggest(l.task), l.answer), l.task).toBeLessThanOrEqual(LIMIT[grade]);
+        }
+      }
+      for (const l of many(grade, (r) => makeBarProblem("ru", grade, r))) {
+        expect(Math.max(biggest(l.task), l.answer), l.task).toBeLessThanOrEqual(LIMIT[grade]);
+        expect(l.bar).toBeDefined();
+      }
+    });
+  }
+
+  it("no two grades get the same task", () => {
+    const seen = new Map<string, Grade>();
+    for (const grade of [1, 2, 3, 4] as Grade[]) {
+      const tasks = [
+        ...TOPICS_BY_GRADE[grade].flatMap((topic) => many(grade, (r) => makeLesson(topic, "ru", grade, r))),
+        ...many(grade, (r) => makeBarProblem("ru", grade, r)),
+      ];
+      for (const { task } of tasks) {
+        expect(seen.get(task) ?? grade, task).toBe(grade);
+        seen.set(task, grade);
+      }
+    }
+  });
+});
+
 describe("typed examples", () => {
   it("recognises school notation", () => {
     expect(parseSimpleExample("35 + 27 = ?")).toEqual({ a: 35, b: 27, op: "+" });
@@ -120,6 +158,7 @@ describe("expression evaluator", () => {
 describe("child input", () => {
   it("understands numbers and requests for help", () => {
     expect(classifyInput("62")).toEqual({ kind: "number", value: 62 });
+    expect(classifyInput("12 345")).toEqual({ kind: "number", value: 12345 });
     expect(classifyInput("62 яблока")).toEqual({ kind: "number", value: 62 });
     expect(classifyInput("скажи ответ").kind).toBe("askAnswer");
     expect(classifyInput("javobni ayt").kind).toBe("askAnswer");

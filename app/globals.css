@@ -873,6 +873,11 @@ textarea.answer-input {
   font-variant-numeric: tabular-nums;
 }
 
+/* Five digits and the sign fit into a chat bubble on a small phone. */
+.col-grid.col-long {
+  font-size: 24px;
+}
+
 .col-carry {
   font-size: 18px;
   color: var(--magenta);

@@ -7,7 +7,7 @@ import { vary } from "@/lib/ladder";
 import { markToday } from "@/lib/progress";
 import { award } from "@/lib/rewards";
 import type { Grade, Lang } from "@/lib/types";
-import { fmt } from "./BarDiagram";
+import { fmt } from "@/lib/words";
 import Celebrate from "./Celebrate";
 import Listen from "./Listen";
 import Mirodil, { type Mood } from "./Mirodil";

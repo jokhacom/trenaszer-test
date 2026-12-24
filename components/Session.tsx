@@ -23,7 +23,7 @@ const MINUTES = 10;
 export default function Session({ lang, grade, onHome, onGame }: { lang: Lang; grade: Grade; onHome: () => void; onGame?: (g: Game) => void }) {
   const { topics, warmUp } = useMemo(() => {
     const plan = sessionTopics(grade, TASKS);
-    const warm = warmUpFor(plan, loadProgress());
+    const warm = warmUpFor(plan, loadProgress(), grade);
     return warm ? { topics: [warm, ...plan.slice(0, TASKS - 1)], warmUp: true } : { topics: plan, warmUp: false };
   }, [grade]);
   const lessons = useMemo(() => topics.map((t) => makeLesson(t, lang, grade)), [topics, lang, grade]);

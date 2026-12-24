@@ -3,7 +3,8 @@
 // the answer, so a wrong answer sends the child back to the text, not to the answer.
 // Uzbek texts must be checked by a native speaker before release.
 
-import type { Lang } from "./types";
+import { GRADE_STORIES } from "./stories-by-grade";
+import type { Grade, Lang } from "./types";
 
 export interface StoryQuestion {
   q: string;
@@ -22,6 +23,8 @@ export interface StoryText {
 
 export interface Story {
   id: string;
+  /** The class the text is written for: length, words and questions. */
+  grade: Grade;
   emoji: string;
   text: Record<Lang, StoryText>;
 }
@@ -29,6 +32,7 @@ export interface Story {
 export const STORIES: Story[] = [
   {
     id: "kite",
+    grade: 2,
     emoji: "🪁",
     text: {
       ru: {
@@ -89,6 +93,7 @@ export const STORIES: Story[] = [
   },
   {
     id: "kitten",
+    grade: 2,
     emoji: "🐱",
     text: {
       ru: {
@@ -149,6 +154,7 @@ export const STORIES: Story[] = [
   },
   {
     id: "navruz",
+    grade: 2,
     emoji: "🌷",
     text: {
       ru: {
@@ -207,4 +213,7 @@ export const STORIES: Story[] = [
       },
     },
   },
+  ...GRADE_STORIES,
 ];
+
+export const storiesFor = (grade: Grade) => STORIES.filter((s) => s.grade === grade);

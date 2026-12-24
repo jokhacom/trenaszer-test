@@ -464,13 +464,16 @@ function Home({
             <span>{tr(lang, "bondsDesc")}</span>
           </div>
         </button>
-        <button className="tile tile-times" onClick={() => onOpen("times")}>
-          <span className="emoji">✖️</span>
-          <div>
-            <b>{tr(lang, "timesTitle")}</b>
-            <span>{tr(lang, "timesDesc")}</span>
-          </div>
-        </button>
+        {/* Multiplication starts in grade 2. */}
+        {grade > 1 && (
+          <button className="tile tile-times" onClick={() => onOpen("times")}>
+            <span className="emoji">✖️</span>
+            <div>
+              <b>{tr(lang, "timesTitle")}</b>
+              <span>{tr(lang, "timesDesc")}</span>
+            </div>
+          </button>
+        )}
         <button className="tile tile-read" onClick={() => onOpen("read")}>
           <span className="emoji">📖</span>
           <div>

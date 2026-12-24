@@ -6,7 +6,7 @@ import { GENTLE_WRONG, PRAISE, tr } from "@/lib/i18n";
 import { vary } from "@/lib/ladder";
 import { recordReading } from "@/lib/progress";
 import { speak, stopSpeaking } from "@/lib/speech";
-import { STORIES, type Story } from "@/lib/stories";
+import { storiesFor, type Story } from "@/lib/stories";
 import type { Grade, Lang } from "@/lib/types";
 import Celebrate from "./Celebrate";
 import Listen from "./Listen";
@@ -30,7 +30,7 @@ export default function ReadTogether({ lang, grade, onHome }: { lang: Lang; grad
           <div className="bubble">{tr(lang, "readPick")}</div>
         </div>
         <div className="stack">
-          {STORIES.map((s) => (
+          {storiesFor(grade).map((s) => (
             <button key={s.id} className="btn btn-blue btn-wide" style={{ justifyContent: "space-between", minHeight: 76 }} onClick={() => setStory(s)}>
               <span>
                 <span style={{ fontSize: 30, marginRight: 10 }}>{s.emoji}</span>

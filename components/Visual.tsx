@@ -85,18 +85,18 @@ function Blocks({ row }: { row: BlockRow }) {
   );
 }
 
-function Column({ a, b, op, result, carry }: { a: number; b: number; op: string; result?: string; carry?: string }) {
+function Column({ a, b, op, result, carry, marks }: { a: number; b: number; op: string; result?: string; carry?: string; marks?: string }) {
   const width = Math.max(`${a}`.length, `${b}`.length, result?.length ?? 0);
   const pad = (s: string) => s.padStart(width, " ").split("");
   const top = pad(`${a}`);
   return (
     <div className="vis vis-column" role="img" aria-label={`${a} ${op} ${b}`}>
-      <div className="col-grid" style={{ gridTemplateColumns: `1.2em repeat(${width}, 1.2em)` }}>
+      <div className={`col-grid${width >= 5 ? " col-long" : ""}`} style={{ gridTemplateColumns: `1.2em repeat(${width}, 1.2em)` }}>
         {/* carry / borrow line */}
         <span />
         {pad("").map((_, i) => (
           <span key={`c${i}`} className="col-carry">
-            {carry && i === width - 2 ? carry : ""}
+            {marks ? marks[i]?.trim() : carry && i === width - 2 ? carry : ""}
           </span>
         ))}
         <span />

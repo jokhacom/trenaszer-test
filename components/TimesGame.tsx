@@ -6,8 +6,9 @@ import { GENTLE_WRONG, PRAISE, tr, type Key } from "@/lib/i18n";
 import { vary } from "@/lib/ladder";
 import { markToday } from "@/lib/progress";
 import { award } from "@/lib/rewards";
-import { answerOf, choicesFor, factKey, makeFact, missedFacts, saveMissed, tablesFor, type Fact } from "@/lib/times";
+import { answerOf, choicesFor, factKey, makeFact, missedFacts, saveMissed, scaleOf, suitsGrade, tablesFor, type Fact } from "@/lib/times";
 import type { Grade, Lang } from "@/lib/types";
+import { fmt } from "@/lib/words";
 import Celebrate from "./Celebrate";
 import Mirodil, { type Mood } from "./Mirodil";
 import Visual from "./Visual";
@@ -17,7 +18,7 @@ const EMOJI = ["🍎", "⭐", "🍇", "🐟", "🌸", "🍪"];
 
 /** Ten facts: missed ones from last time first, the rest from the chosen tables. */
 function plan(grade: Grade, tables: number[]): Fact[] {
-  const earlier = missedFacts().filter((f) => tables.includes(f.b) && (grade >= 2 || f.op === "mul"));
+  const earlier = missedFacts().filter((f) => tables.includes(f.b) && suitsGrade(f, grade));
   const out = [...earlier];
   const seen = new Set(out.map(factKey));
   for (let i = 0; out.length < ROUND && i < 200; i++) {
@@ -72,8 +73,9 @@ export default function TimesGame({ lang, grade, onHome }: { lang: Lang; grade: 
 
   function nudge(f: Fact): string {
     const fill = (s: string) =>
-      s.replace(/\{a\}/g, String(f.a)).replace(/\{b\}/g, String(f.b)).replace("{a1}", String(f.a - 1)).replace("{c}", String(f.a * f.b));
+      s.replace(/\{a\}/g, String(f.a)).replace(/\{b\}/g, String(f.b)).replace("{a1}", String(f.a - 1)).replace("{c}", fmt(f.a * f.b)).replace("{small}", String(f.a / scaleOf(f)));
     if (f.op === "div") return fill(t("timesHintDiv"));
+    if (scaleOf(f) > 1) return fill(t("timesHintRound"));
     return f.a === 1 ? t("timesHintOne") : fill(t("timesHintMul"));
   }
 
@@ -161,7 +163,7 @@ export default function TimesGame({ lang, grade, onHome }: { lang: Lang; grade: 
   }
 
   if (!fact) return null;
-  const question = fact.op === "mul" ? `${fact.a} × ${fact.b} = ?` : `${fact.a * fact.b} : ${fact.b} = ?`;
+  const question = fact.op === "mul" ? `${fact.a} × ${fact.b} = ?` : `${fmt(fact.a * fact.b)} : ${fact.b} = ?`;
   // Concrete → pictorial: small facts as groups of objects.
   const picture = fact.op === "mul" && fact.a * fact.b <= 30 && fact.a <= 10 && fact.b <= 12;
 
@@ -180,7 +182,7 @@ export default function TimesGame({ lang, grade, onHome }: { lang: Lang; grade: 
       <div className="options">
         {choices.map((n) => (
           <button key={n} className="btn btn-blue" style={{ minHeight: 64, fontSize: 24 }} onClick={() => choose(n)} disabled={done}>
-            {n}
+            {fmt(n)}
           </button>
         ))}
       </div>
