@@ -11,6 +11,7 @@ import { fmt } from "@/lib/words";
 import Celebrate from "./Celebrate";
 import Listen from "./Listen";
 import type { Mood } from "@/lib/mirodil";
+import Loom from "./Loom";
 import Mirodil from "./Mirodil";
 import Visual from "./Visual";
 
@@ -133,11 +134,7 @@ export default function BondsGame({ lang, grade, onHome }: { lang: Lang; grade: 
   return (
     <div className="stack">
       <h1>🏠 {t("bondsTitle")}</h1>
-      <div className="progress" aria-label={t("bondsRound").replace("{i}", String(round + 1)).replace("{n}", String(ROUNDS))}>
-        {Array.from({ length: ROUNDS }, (_, i) => (
-          <i key={i} className={i < round ? "done" : i === round ? "now" : ""} />
-        ))}
-      </div>
+      <Loom done={round} total={ROUNDS} label={t("bondsRound").replace("{i}", String(round + 1)).replace("{n}", String(ROUNDS))} />
       <div className="task-card" style={{ textAlign: "center" }}>
         <div className="row" style={{ justifyContent: "space-between" }}>
           <span className="muted" style={{ fontWeight: 800 }}>

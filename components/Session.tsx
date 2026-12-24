@@ -10,6 +10,7 @@ import { stopSpeaking } from "@/lib/speech";
 import type { Grade, Lang, Topic } from "@/lib/types";
 import Celebrate from "./Celebrate";
 import Ladder, { type Game, type LadderResult } from "./Ladder";
+import Loom from "./Loom";
 import Mirodil from "./Mirodil";
 
 const TASKS = 5;
@@ -61,6 +62,7 @@ export default function Session({ lang, grade, onHome, onGame }: { lang: Lang; g
     return (
       <div className="stack">
         <Celebrate />
+        <Loom done={results.length} total={results.length} label={tr(lang, "sessionDone")} />
         <div className="card stack" style={{ textAlign: "center", justifyItems: "center" }}>
           <Mirodil size={110} mood={self === results.length ? "cheer" : "praise"} />
           <h1>{tr(lang, finished === "time" ? "timeUp" : "sessionDone")}</h1>
@@ -88,11 +90,7 @@ export default function Session({ lang, grade, onHome, onGame }: { lang: Lang; g
 
   return (
     <div className="stack">
-      <div className="progress" aria-label={`${i + 1} / ${lessons.length}`}>
-        {lessons.map((_, j) => (
-          <i key={j} className={j < i ? "done" : j === i ? "now" : ""} />
-        ))}
-      </div>
+      <Loom done={Math.max(i, results.length)} total={lessons.length} label={`${i + 1} / ${lessons.length}`} />
       {warmUp && i === 0 && (
         <div className="bubble">
           🤸 {tr(lang, "warmUp")}

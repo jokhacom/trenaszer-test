@@ -11,6 +11,7 @@ import type { Grade, Lang } from "@/lib/types";
 import { fmt } from "@/lib/words";
 import Celebrate from "./Celebrate";
 import type { Mood } from "@/lib/mirodil";
+import Loom from "./Loom";
 import Mirodil from "./Mirodil";
 import Visual from "./Visual";
 
@@ -171,11 +172,7 @@ export default function TimesGame({ lang, grade, onHome }: { lang: Lang; grade: 
   return (
     <div className="stack">
       <h1>✖️ {t("timesTitle")}</h1>
-      <div className="progress" aria-label={`${pos + 1} / ${queue.length}`}>
-        {queue.map((_, i) => (
-          <i key={i} className={i < pos ? "done" : i === pos ? "now" : ""} />
-        ))}
-      </div>
+      <Loom done={pos} total={queue.length} label={`${pos + 1} / ${queue.length}`} />
       <div className="task-card" style={{ textAlign: "center" }}>
         <div className="task-text">{question}</div>
         {picture && <Visual v={{ kind: "groups", groups: fact.a, each: fact.b, emoji: EMOJI[fact.b % EMOJI.length] }} lang={lang} />}

@@ -9,6 +9,7 @@ import type { Drill as DrillData, Grade, Lang } from "@/lib/types";
 import Celebrate from "./Celebrate";
 import Listen from "./Listen";
 import type { Mood } from "@/lib/mirodil";
+import Loom from "./Loom";
 import Mirodil from "./Mirodil";
 import Slides from "./Slides";
 
@@ -154,11 +155,7 @@ export default function Drill({
 
       {phase === "play" && item && (
         <>
-          <div className="progress" aria-label={t("drillProgress", { i: Math.min(solved.length + 1, n), n })}>
-            {drill.items.map((_, i) => (
-              <i key={i} className={solved.includes(i) ? "done" : i === current ? "now" : ""} />
-            ))}
-          </div>
+          <Loom done={solved.length} total={n} label={t("drillProgress", { i: Math.min(solved.length + 1, n), n })} />
           <div className="task-card" style={{ textAlign: "center" }}>
             <div className="muted" style={{ fontWeight: 800 }}>
               {t("drillProgress", { i: Math.min(solved.length + 1, n), n })} · {tr(lang, drill.kind === "match" ? "drillPair" : "drillPick")}

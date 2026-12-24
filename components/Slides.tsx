@@ -45,7 +45,7 @@ export default function Slides({ frames, lang, autoSpeak }: { frames: Frame[]; l
           </button>
         )}
       </div>
-      {last && <p style={{ margin: "10px 0 0", fontWeight: 900, color: "var(--green)" }}>{tr(lang, "exampleNow")}</p>}
+      {last && <p style={{ margin: "10px 0 0", fontWeight: 800, color: "var(--green)" }}>{tr(lang, "exampleNow")}</p>}
     </div>
   );
 }

@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { BackLevel, goBack, useBackSteps } from "@/lib/back";
-import { gradeLabel, LANG_NAMES, tr } from "@/lib/i18n";
+import { rowsWoven, wovenShare } from "@/lib/atlas";
+import { gradeLabel, LANG_NAMES, tr, type Key } from "@/lib/i18n";
 import { makeLesson, TOPIC_NAMES } from "@/lib/problems";
 import { loadSession, startAutoSave, syncNow, takeLoginFromLink } from "@/lib/cloud";
 import { loadProfile, recordResult, saveProfile, weakTopics, type Profile } from "@/lib/progress";
@@ -22,7 +23,8 @@ import ReadTogether from "./ReadTogether";
 import Session from "./Session";
 import Mirodil from "./Mirodil";
 import CloudCard from "./CloudCard";
-import Sky from "./Sky";
+import AtlasCloth from "./AtlasCloth";
+import Spool, { type SpoolIcon } from "./Spool";
 import RewardPop from "./RewardPop";
 import RewardsAlbum, { LevelBar } from "./RewardsAlbum";
 
@@ -274,10 +276,12 @@ export default function App() {
   return (
     <>
       <div className="atlas-band" />
-      {(screen === "home" || screen === "welcome" || mustLogin) && <Sky />}
+      {(screen === "home" || screen === "welcome" || mustLogin) && (
+        <AtlasCloth height={330} woven={screen === "home" && !mustLogin ? wovenShare(rowsWoven()) : 0} />
+      )}
       <main className="shell">
         {profile && !mustLogin && screen !== "welcome" && (
-          <header className="topbar">
+          <header className={`topbar${screen === "home" ? " on-cloth" : ""}`}>
             <button className="brand" onClick={home} aria-label={tr(profile.lang, "home")}>
               <Mirodil size={44} />
               <span>
@@ -434,6 +438,16 @@ function Welcome({
   );
 }
 
+/** What a child can do, each with the colour of its thread. */
+const THINGS: { screen: Screen; icon: SpoolIcon; color: string; title: Key; text: Key }[] = [
+  { screen: "photo", icon: "photo", color: "#c8102e", title: "photoTitle", text: "photoDesc" },
+  { screen: "session", icon: "session", color: "#0b7a53", title: "sessionTitle", text: "sessionDesc" },
+  { screen: "bar", icon: "bar", color: "#8a5a00", title: "barTitle", text: "barDesc" },
+  { screen: "bonds", icon: "bonds", color: "#2b3a8c", title: "bondsTitle", text: "bondsDesc" },
+  { screen: "times", icon: "times", color: "#0b7285", title: "timesTitle", text: "timesDesc" },
+  { screen: "read", icon: "read", color: "#8e2a6b", title: "readTitle", text: "readDesc" },
+];
+
 function Home({
   profile,
   rewards,
@@ -448,6 +462,9 @@ function Home({
   const { lang, grade, avatar } = profile;
   const [weak, setWeak] = useState<ReturnType<typeof weakTopics>>([]);
   useEffect(() => setWeak(weakTopics(grade)), [grade]);
+  const rows = rowsWoven();
+  // Multiplication starts in grade 2.
+  const things = THINGS.filter((x) => x.screen !== "times" || grade > 1);
 
   return (
     <div className="stack home">
@@ -460,55 +477,15 @@ function Home({
         </div>
       </div>
 
-      <LevelBar lang={lang} rewards={rewards} onOpen={() => onOpen("rewards")} />
+      <p className="woven-today">{rows ? tr(lang, "wovenToday").replace("{n}", String(rows)) : tr(lang, "wovenNone")}</p>
 
-      <div className="tiles">
-        <button className="tile tile-photo" onClick={() => onOpen("photo")}>
-          <span className="emoji">📷</span>
-          <div>
-            <b>{tr(lang, "photoTitle")}</b>
-            <span>{tr(lang, "photoDesc")}</span>
-          </div>
-        </button>
-        <button className="tile tile-session" onClick={() => onOpen("session")}>
-          <span className="emoji">⏱️</span>
-          <div>
-            <b>{tr(lang, "sessionTitle")}</b>
-            <span>{tr(lang, "sessionDesc")}</span>
-          </div>
-        </button>
-        <button className="tile tile-bar" onClick={() => onOpen("bar")}>
-          <span className="emoji">🧩</span>
-          <div>
-            <b>{tr(lang, "barTitle")}</b>
-            <span>{tr(lang, "barDesc")}</span>
-          </div>
-        </button>
-        <button className="tile tile-bonds" onClick={() => onOpen("bonds")}>
-          <span className="emoji">🏠</span>
-          <div>
-            <b>{tr(lang, "bondsTitle")}</b>
-            <span>{tr(lang, "bondsDesc")}</span>
-          </div>
-        </button>
-        {/* Multiplication starts in grade 2. */}
-        {grade > 1 && (
-          <button className="tile tile-times" onClick={() => onOpen("times")}>
-            <span className="emoji">✖️</span>
-            <div>
-              <b>{tr(lang, "timesTitle")}</b>
-              <span>{tr(lang, "timesDesc")}</span>
-            </div>
-          </button>
-        )}
-        <button className="tile tile-read" onClick={() => onOpen("read")}>
-          <span className="emoji">📖</span>
-          <div>
-            <b>{tr(lang, "readTitle")}</b>
-            <span>{tr(lang, "readDesc")}</span>
-          </div>
-        </button>
+      <div className="spools">
+        {things.map((x, i) => (
+          <Spool key={x.screen} icon={x.icon} color={x.color} place={i} of={things.length} title={tr(lang, x.title)} text={tr(lang, x.text)} onOpen={() => onOpen(x.screen)} />
+        ))}
       </div>
+
+      <LevelBar lang={lang} rewards={rewards} onOpen={() => onOpen("rewards")} />
 
       {weak.length > 0 && (
         <section className="card stack">

@@ -28,6 +28,8 @@ const S = {
 
   // Home
   homeHello: { uz: "Bugun nima qilamiz?", ru: "Что будем делать сегодня?", en: "What shall we do today?" },
+  wovenNone: { uz: "Masalani yech, atlasning birinchi qatori to‘qiladi", ru: "Реши задачу, и соткётся первый ряд атласа", en: "Solve a task to weave the first row of atlas" },
+  wovenToday: { uz: "Bugun to‘qilgan qatorlar: {n}", ru: "Соткано рядов за сегодня: {n}", en: "Rows woven today: {n}" },
   photoTitle: { uz: "Masalani suratga ol", ru: "Сфотографируй задачу", en: "Take a photo of a problem" },
   photoDesc: { uz: "Bitta masala ham bo‘ladi", ru: "Можно даже одну задачу", en: "Even just one problem" },
   sessionTitle: { uz: "10 daqiqalik dars", ru: "Занятие на 10 минут", en: "10-minute lesson" },

@@ -1,22 +1,22 @@
 :root {
-  /* Warm light palette with khan-atlas and Samarkand-tile accents. */
-  --bg: #fff7ea;
+  /* White, with the colours of the atlas: crimson, green, saffron and indigo. */
+  --bg: #ffffff;
   --card: #ffffff;
-  --ink: #2b2340;
-  --muted: #6e6585;
-  --line: #eadfcb;
-  --magenta: #d81b6a;
-  --yellow: #f6b71a;
-  --blue: #1e6bd6;
-  --green: #2e9e5b;
-  --turq: #12a3a3;
-  --soft-blue: #e8f0fd;
-  --soft-green: #e6f6ec;
-  --soft-pink: #fde8f0;
-  --soft-yellow: #fff2cc;
+  --ink: #231a10;
+  --muted: #6b5f52;
+  --line: #eadfc4;
+  --magenta: #c8102e;
+  --yellow: #f2b90f;
+  --blue: #2b3a8c;
+  --green: #0b7a53;
+  --turq: #0b7285;
+  --soft-blue: #e9ecfa;
+  --soft-green: #e2f3ea;
+  --soft-pink: #fde9ea;
+  --soft-yellow: #fdf0c4;
   --radius: 24px;
-  --shadow: 0 6px 0 rgba(43, 35, 64, 0.08), 0 12px 28px rgba(43, 35, 64, 0.08);
-  --atlas: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23f6b71a'/%3E%3Cpath d='M16 0l14 16-4 0 4 16-14 16-14-16 4-16-4 0z' fill='%23d81b6a'/%3E%3Cpath d='M16 12l7 10-7 10-7-10z' fill='%231e6bd6'/%3E%3Cpath d='M48 32l14 16-4 0 4 16-14 16-14-16 4-16-4 0z' fill='%2312a3a3'/%3E%3Cpath d='M48 -32l14 16-4 0 4 16-14 16-14-16 4-16-4 0z' fill='%2312a3a3'/%3E%3Cpath d='M48 12l5 6-5 6-5-6z' fill='%23fff'/%3E%3Cpath d='M48 44l7 10-7 10-7-10z' fill='%23d81b6a'/%3E%3C/svg%3E");
+  --shadow: 0 6px 0 rgba(35, 26, 16, 0.08), 0 12px 28px rgba(35, 26, 16, 0.08);
+  --atlas: url("/atlas/cloth.webp");
 }
 
 * {
@@ -31,7 +31,7 @@ body {
 }
 
 body {
-  font-family: var(--font-nunito), system-ui, sans-serif;
+  font-family: var(--font-main), system-ui, sans-serif;
   font-size: 20px;
   line-height: 1.4;
   -webkit-tap-highlight-color: transparent;
@@ -51,14 +51,13 @@ button {
 
 .atlas-band {
   height: 14px;
-  background: var(--atlas);
-  background-size: 32px 32px;
+  background: var(--atlas) 0 -60px / 390px 200px;
 }
 
 .shell {
   max-width: 760px;
   margin: 0 auto;
-  /* Above the sky, which stands earlier in the page. */
+  /* Above the cloth, which stands earlier in the page. */
   position: relative;
   /* Room at the bottom for the round voice-mode button. */
   padding: 16px 16px 88px;
@@ -82,7 +81,7 @@ button {
   text-align: left;
   align-items: center;
   gap: 10px;
-  font-weight: 900;
+  font-weight: 800;
   font-size: 28px;
   background: none;
   border: none;
@@ -141,12 +140,12 @@ h3 {
 
 h1 {
   font-size: 30px;
-  font-weight: 900;
+  font-weight: 800;
 }
 
 h2 {
   font-size: 24px;
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .muted {
@@ -159,7 +158,7 @@ h2 {
   border-radius: 20px;
   border: none;
   padding: 12px 22px;
-  font-weight: 900;
+  font-weight: 800;
   font-size: 21px;
   display: inline-flex;
   align-items: center;
@@ -204,102 +203,90 @@ h2 {
   width: 100%;
 }
 
-/* Home tiles */
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-}
-
-.tile {
-  position: relative;
-  text-align: left;
-  border: 3px solid transparent;
-  border-radius: var(--radius);
-  padding: 20px;
-  min-height: 150px;
+/* Home: a spool for each thing to do, its thread comes down from the cloth */
+.woven-today {
+  margin: 10px 0 0 76px;
+  min-height: 44px;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 8px;
-  box-shadow: var(--shadow);
-  overflow: hidden;
-  padding-right: 40px;
-}
-
-.tile .emoji {
-  font-size: 46px;
-  line-height: 1;
-}
-
-.tile b {
-  font-size: 23px;
-  font-weight: 900;
-  display: block;
-}
-
-.tile span {
-  color: var(--muted);
+  align-items: center;
   font-weight: 700;
   font-size: 17px;
+  line-height: 1.25;
 }
 
-.tile::after {
-  content: "";
+.spools {
+  display: grid;
+  --step: 96px;
+}
+
+.spool {
+  position: relative;
+  height: var(--step);
+  padding: 0 0 0 64px;
+  border: none;
+  background: none;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.spool-thread {
   position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  width: 18px;
-  background: var(--atlas);
-  background-size: 32px 32px;
-  opacity: 0.9;
+  left: calc(4px + var(--lane) * 9px);
+  width: calc(64px - var(--lane) * 9px);
+  bottom: 50%;
+  height: calc((var(--row) + 0.5) * var(--step) + 86px);
+  border: solid var(--c);
+  border-width: 0 0 4px 4px;
+  border-bottom-left-radius: 14px;
+  pointer-events: none;
 }
 
-.tile-photo {
-  background: var(--soft-pink);
-  border-color: #f6c2d6;
+.spool-body {
+  position: relative;
+  flex: none;
+  width: 66px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  /* The wound thread between two wooden ends. */
+  background:
+    linear-gradient(#6b3f1d 0 0) top / 100% 11px no-repeat,
+    linear-gradient(#6b3f1d 0 0) bottom / 100% 11px no-repeat,
+    repeating-linear-gradient(transparent 0 5px, rgba(255, 255, 255, 0.28) 5px 7px) center / 50px 50px no-repeat,
+    linear-gradient(var(--c) 0 0) center / 52px 100% no-repeat;
+  border-radius: 5px;
 }
 
-.tile-session {
-  background: var(--soft-green);
-  border-color: #bfe6cd;
+.spool-body svg {
+  padding: 4px;
+  box-sizing: content-box;
+  border-radius: 50%;
+  background: var(--c);
 }
 
-.tile-bar {
-  background: var(--soft-blue);
-  border-color: #c3d6f7;
+.spool-words {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
 }
 
-.tile-read {
-  background: var(--soft-yellow);
-  border-color: #f3dc94;
+.spool-words b {
+  font-size: 21px;
+  line-height: 1.15;
+  font-weight: 800;
 }
 
-.tile-times {
-  background: #e3f6f6;
-  border-color: #b6e3e3;
+.spool-words span {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.25;
 }
 
 .reflect .row {
   gap: 8px;
-}
-
-.tile-bonds {
-  background: #f0e9ff;
-  border-color: #d6c8f5;
-}
-
-.badge {
-  position: absolute;
-  top: 12px;
-  right: 28px;
-  background: var(--ink);
-  color: #fff;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 800;
-  padding: 4px 10px;
 }
 
 /* Mirodil speech */
@@ -337,7 +324,7 @@ h2 {
 .bubble-title {
   display: block;
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--magenta);
@@ -385,7 +372,7 @@ h2 {
 
 .task-text {
   font-size: 28px;
-  font-weight: 900;
+  font-weight: 800;
   line-height: 1.3;
 }
 
@@ -427,7 +414,7 @@ h2 {
   border: 3px solid var(--line);
   padding: 8px 18px;
   font-size: 30px;
-  font-weight: 900;
+  font-weight: 800;
   background: #fff;
 }
 
@@ -448,30 +435,69 @@ textarea.answer-input {
   gap: 14px;
 }
 
+.options .btn-blue {
+  background: var(--magenta);
+}
+
 .options {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
 }
 
-.progress {
-  display: flex;
-  gap: 8px;
+/* A strip of atlas on the loom (Loom): it moves only when a step is done. */
+.loom {
+  position: relative;
+  height: 104px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fff;
 }
 
-.progress i {
-  flex: 1;
-  height: 14px;
-  border-radius: 999px;
-  background: var(--line);
+.loom-threads,
+.loom-cloth {
+  position: absolute;
+  inset: 0;
+  background: url("/atlas/strip.webp") 0 50% / 200px 196px;
 }
 
-.progress i.done {
-  background: var(--green);
+.loom-threads {
+  opacity: 0.5;
+  -webkit-mask: repeating-linear-gradient(#000 0 2px, transparent 2px 6px);
+  mask: repeating-linear-gradient(#000 0 2px, transparent 2px 6px);
 }
 
-.progress i.now {
-  background: var(--yellow);
+.loom-cloth {
+  clip-path: inset(0 calc(100% - var(--woven)) 0 0);
+  transition: clip-path 1.4s linear;
+}
+
+.loom-edge {
+  position: absolute;
+  inset: 0 auto 0 var(--woven);
+  width: 5px;
+  background: #6b3f1d;
+  transition: left 1.4s linear;
+}
+
+.loom-edge i {
+  position: absolute;
+  left: 7px;
+  bottom: 10px;
+  width: 13px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--yellow) 55%, #6b3f1d 58%);
+}
+
+.loom-edge i.go {
+  animation: shuttle 0.35s ease-in-out 4 alternate;
+}
+
+@keyframes shuttle {
+  to {
+    transform: translateY(-40px);
+  }
 }
 
 .pick-grid {
@@ -486,7 +512,7 @@ textarea.answer-input {
   border: 3px solid var(--line);
   background: var(--card);
   font-size: 22px;
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .pick.on {
@@ -528,7 +554,7 @@ textarea.answer-input {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 900;
+  font-weight: 800;
   font-size: 18px;
   min-width: 40px;
 }
@@ -567,7 +593,7 @@ textarea.answer-input {
 
 .brace {
   text-align: center;
-  font-weight: 900;
+  font-weight: 800;
   font-size: 16px;
   border-top: 3px solid var(--ink);
   border-radius: 10px 10px 0 0;
@@ -716,6 +742,19 @@ textarea.answer-input {
   }
   .brand small {
     display: none;
+  }
+  .topbar {
+    gap: 8px;
+  }
+  .brand {
+    font-size: 24px;
+    gap: 6px;
+  }
+  .topbar.on-cloth .brand {
+    padding-right: 14px;
+  }
+  .pick {
+    font-size: 19px;
   }
   .task-text {
     font-size: 24px;
@@ -871,7 +910,7 @@ textarea.answer-input {
 .col-grid {
   display: grid;
   font-size: 34px;
-  font-weight: 900;
+  font-weight: 800;
   line-height: 1.25;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -948,7 +987,7 @@ textarea.answer-input {
   left: 4px;
   top: -2px;
   color: #c0262d;
-  font-weight: 900;
+  font-weight: 800;
 }
 
 /* Example slides */
@@ -959,7 +998,7 @@ textarea.answer-input {
 .equation {
   margin: 8px 0;
   font-size: 26px;
-  font-weight: 900;
+  font-weight: 800;
   white-space: nowrap;
   overflow-x: auto;
 }
@@ -1128,7 +1167,7 @@ div.level-card {
 
 .sticker.locked {
   font-size: 22px;
-  font-weight: 900;
+  font-weight: 800;
   color: var(--muted);
   background: var(--bg);
   border: 2px dashed var(--line);
@@ -1145,11 +1184,11 @@ div.level-card {
   align-items: center;
   gap: 2px;
   padding: 12px 22px;
-  border-radius: 999px;
+  border-radius: 28px;
   background: var(--ink);
   color: #fff;
   font-size: 24px;
-  font-weight: 900;
+  font-weight: 800;
   box-shadow: var(--shadow);
   animation: toast-in 0.35s ease both;
   max-width: calc(100vw - 32px);
@@ -1173,7 +1212,7 @@ div.level-card {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(43, 35, 64, 0.45);
+  background: rgba(35, 26, 16, 0.45);
 }
 
 .pop-card {
@@ -1326,11 +1365,8 @@ div.level-card {
    For parents: calm and clear, bright accents, the national style in the
    atlas band, the suzani rosette and the section underlines. */
 .lp {
-  --ink: #23164f;
-  --muted: #5f5880;
-  --line: #ece4f2;
   color: var(--ink);
-  background: #fffaf3;
+  background: #fff;
   overflow-x: hidden;
 }
 
@@ -1355,7 +1391,7 @@ div.level-card {
   align-items: center;
   gap: 8px;
   font-size: 26px;
-  font-weight: 900;
+  font-weight: 800;
   color: var(--ink);
   text-decoration: none;
 }
@@ -1398,7 +1434,7 @@ div.level-card {
   border: 2px solid var(--magenta);
   color: var(--magenta);
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 800;
   text-decoration: none;
 }
 
@@ -1419,7 +1455,7 @@ div.level-card {
   background: var(--soft-pink);
   color: var(--magenta);
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .lp-hero h1 {
@@ -1462,7 +1498,7 @@ div.level-card {
   background: var(--magenta);
   color: #fff;
   font-size: 20px;
-  font-weight: 900;
+  font-weight: 800;
   text-decoration: none;
   box-shadow: 0 10px 24px rgba(216, 27, 106, 0.28);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -1590,7 +1626,7 @@ div.level-card {
   border-radius: 16px;
   background: #fff;
   border: 2px solid var(--yellow);
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .lp-dots {
@@ -1678,7 +1714,7 @@ div.level-card {
 }
 
 .lp-compare-head span {
-  font-weight: 900;
+  font-weight: 800;
   color: var(--muted);
 }
 
@@ -1708,7 +1744,7 @@ div.level-card {
   border-radius: 50%;
   font-style: normal;
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .lp-bad i {
@@ -1867,7 +1903,7 @@ div.level-card {
   gap: 12px;
   padding: 18px 0;
   font-size: 19px;
-  font-weight: 900;
+  font-weight: 800;
   cursor: pointer;
   list-style: none;
 }
@@ -1907,10 +1943,11 @@ div.level-card {
   border-radius: 32px;
   text-align: center;
   color: #fff;
+  /* A crimson panel in a frame of atlas. */
   background:
-    linear-gradient(135deg, rgba(216, 27, 106, 0.94), rgba(30, 107, 214, 0.94)),
-    var(--atlas);
-  background-size: auto, 32px 32px;
+    linear-gradient(var(--magenta) 0 0) padding-box,
+    var(--atlas) 0 0 / 390px 200px border-box;
+  border: 14px solid transparent;
 }
 
 @media (min-width: 1152px) {
@@ -2154,111 +2191,29 @@ div.level-card {
 /* ---------- A light background and soft motion ----------
    Only transform and opacity move, so phones draw it cheaply. While a child
    solves a task nothing in the background moves. */
-.sky {
+.atlas-cloth {
   position: absolute;
-  top: 14px;
+  top: 0;
   left: 0;
-  right: 0;
-  height: 330px;
-  overflow: hidden;
-  background: #d3f0ef;
+  width: 100%;
   pointer-events: none;
 }
 
-.sky-sun {
-  position: absolute;
-  top: 74px;
-  right: 9%;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: #ffd769;
+.topbar.on-cloth .brand {
+  background: #fff;
+  border-radius: 999px;
+  padding: 4px 16px 4px 8px;
 }
 
-.sky-city {
-  position: absolute;
-  inset: auto 0 20px;
-  height: 150px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 150'%3E%3Cg fill='%23a9dcdb'%3E%3Cpath d='M-10 150v-85h22v-24q18-34 36 0v24h26v85zM86 150v-106h14v-8h12v8h14v106zM244 150v-75h24v-28q24-42 48 0v28h20v75zM346 150v-119h12v-8h12v8h12v119z'/%3E%3C/g%3E%3Cg fill='%2384cbca'%3E%3Cpath d='M27 8h6v14h-6zM289 10h6v18h-6zM90 50h32v6h-32zM350 37h28v6h-28zM150 150v-63h60v63z'/%3E%3C/g%3E%3Cpath d='M165 150v-39q15-18 30 0v39z' fill='%23d3f0ef'/%3E%3C/svg%3E") center bottom / 390px 150px repeat-x;
-}
-
-.sky-hill {
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 100%;
-  height: 60px;
-}
-
-.sky-cloud {
-  position: absolute;
-  width: 110px;
-  animation: drift 18s ease-in-out infinite;
-}
-
-.sky-cloud.a {
-  top: 76px;
-  left: -3%;
-}
-
-.sky-cloud.b {
-  top: 112px;
-  right: 3%;
-  width: 84px;
-  animation-duration: 24s;
-  animation-delay: -9s;
-}
-
-.sky-cloud.c {
-  top: 58px;
-  left: 56%;
-  width: 66px;
-  opacity: 0.85;
-  animation-duration: 30s;
-  animation-delay: -16s;
-}
-
-.sky-kite {
-  position: absolute;
-  top: 72px;
-  left: 44%;
-  width: 34px;
-  animation: sway 7s ease-in-out infinite;
-}
-
-@keyframes drift {
-  0%,
-  100% {
-    transform: translateX(-14px);
-  }
-  50% {
-    transform: translateX(34px);
-  }
-}
-
-@keyframes sway {
-  0%,
-  100% {
-    transform: rotate(8deg);
-  }
-  50% {
-    transform: translateY(-12px) rotate(-6deg);
-  }
-}
-
-/* Room for the sky above the greeting. */
 .home > .mirodil-row:first-child {
-  padding-top: 34px;
-}
-
-.home > .mirodil-row:first-child .bubble {
-  margin-bottom: 22px;
+  min-height: 200px;
+  align-items: center;
 }
 
 /* A new screen, tile or message slides in; nothing is left transformed after it,
    because a transformed parent would break the fixed confetti inside. */
 .screen,
-.home .tile {
+.home .spool-body {
   animation: slide-in 0.4s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
 }
 
@@ -2267,15 +2222,15 @@ div.level-card {
   animation: slide-in 0.3s ease-out backwards;
 }
 
-.home .tile:nth-child(2) {
+.home .spool:nth-child(2) .spool-body {
   animation-delay: 0.05s;
 }
 
-.home .tile:nth-child(3) {
+.home .spool:nth-child(3) .spool-body {
   animation-delay: 0.1s;
 }
 
-.home .tile:nth-child(n + 4) {
+.home .spool:nth-child(n + 4) .spool-body {
   animation-delay: 0.15s;
 }
 
@@ -2287,7 +2242,7 @@ div.level-card {
 }
 
 /* Springy answers to a tap. */
-.tile,
+.spool-body,
 .pick,
 .chip,
 .level-card,
@@ -2296,22 +2251,13 @@ div.level-card {
   transition: transform 0.35s cubic-bezier(0.3, 2.2, 0.5, 1);
 }
 
-.tile:active,
 .pick:active,
 button.chip:active,
 button.level-card:active,
+.spool:active .spool-body,
 .listen:active,
 .mirodil-talk:active {
   transform: scale(0.95);
-}
-
-@media (hover: hover) {
-  .tile:hover {
-    transform: translateY(-4px);
-  }
-  .tile:hover:active {
-    transform: scale(0.95);
-  }
 }
 
 /* Candies fly from the "+3 🍬" note to the counter (RewardPop). */
@@ -2359,22 +2305,23 @@ button.level-card:active,
 }
 
 /* A weak phone (lib/motion.ts): nothing moves by itself. */
-[data-motion="lite"] :is(.sky-cloud, .sky-kite, .screen, .home .tile) {
+[data-motion="lite"] :is(.screen, .home .spool-body) {
   animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sky-cloud,
-  .sky-kite,
+  .loom-edge i.go,
   .screen,
-  .home .tile,
+  .home .spool-body,
   .chat > .mirodil-row,
   .chat > .bubble,
   .candy-bump {
     animation: none;
   }
   .btn,
-  .tile,
+  .spool-body,
+  .loom-cloth,
+  .loom-edge,
   .pick,
   .chip,
   .level-card,
