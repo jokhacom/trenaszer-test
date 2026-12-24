@@ -62,7 +62,7 @@ export default function Session({ lang, grade, onHome, onGame }: { lang: Lang; g
       <div className="stack">
         <Celebrate />
         <div className="card stack" style={{ textAlign: "center", justifyItems: "center" }}>
-          <Mirodil size={110} mood="cheer" />
+          <Mirodil size={110} mood={self === results.length ? "cheer" : "praise"} />
           <h1>{tr(lang, finished === "time" ? "timeUp" : "sessionDone")}</h1>
           <div className="stars" aria-hidden>
             {"⭐".repeat(Math.max(self, 1))}

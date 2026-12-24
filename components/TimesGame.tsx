@@ -10,7 +10,8 @@ import { answerOf, choicesFor, factKey, makeFact, missedFacts, saveMissed, scale
 import type { Grade, Lang } from "@/lib/types";
 import { fmt } from "@/lib/words";
 import Celebrate from "./Celebrate";
-import Mirodil, { type Mood } from "./Mirodil";
+import type { Mood } from "@/lib/mirodil";
+import Mirodil from "./Mirodil";
 import Visual from "./Visual";
 
 const ROUND = 10;
@@ -144,7 +145,7 @@ export default function TimesGame({ lang, grade, onHome }: { lang: Lang; grade: 
       <div className="stack">
         <Celebrate />
         <div className="mirodil-row">
-          <Mirodil size={80} mood="cheer" />
+          <Mirodil size={80} mood={firstTry === ROUND ? "cheer" : "praise"} />
           <div className="bubble bubble-good">
             {t("drillDone").replace("{a}", String(firstTry)).replace("{n}", String(ROUND))}
           </div>

@@ -8,7 +8,8 @@ import { speak, stopSpeaking } from "@/lib/speech";
 import type { Drill as DrillData, Grade, Lang } from "@/lib/types";
 import Celebrate from "./Celebrate";
 import Listen from "./Listen";
-import Mirodil, { type Mood } from "./Mirodil";
+import type { Mood } from "@/lib/mirodil";
+import Mirodil from "./Mirodil";
 import Slides from "./Slides";
 
 export interface DrillResult {
@@ -215,7 +216,7 @@ export default function Drill({
       {phase === "done" && (
         <>
           <div className="mirodil-row">
-            <Mirodil size={72} mood={left === 0 ? "cheer" : "happy"} />
+            <Mirodil size={72} mood={left === 0 ? "cheer" : "praise"} />
             <div className="bubble bubble-good">
               {t("drillDone", { a: firstTry, n })}
               {left > 0 && <div style={{ marginTop: 8 }}>{t("drillLeft", { k: left })}</div>}

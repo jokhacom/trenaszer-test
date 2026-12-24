@@ -14,7 +14,8 @@ import Celebrate from "./Celebrate";
 import Slides from "./Slides";
 import Visual from "./Visual";
 import Listen from "./Listen";
-import Mirodil, { type Mood } from "./Mirodil";
+import type { Mood } from "@/lib/mirodil";
+import Mirodil from "./Mirodil";
 
 const HELP_RANK: Record<Method, number> = { example: 1, hint: 1, question: 2, together: 3 };
 
