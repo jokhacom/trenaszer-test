@@ -4180,3 +4180,64 @@ button.chip:active,
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* The world around us */
+.world-cover {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.world-cover > span {
+  font-size: 92px;
+  line-height: 1.15;
+}
+
+.world-cover > b {
+  font-size: 26px;
+}
+
+.world-option {
+  justify-content: flex-start;
+  text-align: left;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.world-look {
+  display: grid;
+  gap: 10px;
+}
+
+.world-look > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+}
+
+.world-look p {
+  flex: 1;
+  margin: 0;
+}
+
+.world-look span {
+  font-size: 44px;
+  line-height: 1.15;
+}
+
+.world-groups.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.world-groups .option {
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 6px;
+  font-size: 18px;
+}
+
+.world-groups .option span {
+  font-size: 44px;
+}

@@ -33,6 +33,7 @@ export default function Results({ profile }: { profile: Profile }) {
     { icon: "math", tone: "violet", name: tr(lang, "subjMath"), share: p.math.share },
     { icon: "book", tone: "blue", name: tr(lang, "subjReading"), share: p.reading.share },
     ...(p.english.total ? [{ icon: "letters", tone: "amber", name: tr(lang, "subjEnglish"), share: p.english.share } as const] : []),
+    { icon: "globe", tone: "pink", name: tr(lang, "subjWorld"), share: p.world.share },
   ] as const;
   const stats: [IconName, string, string][] = [
     ["check", tr(lang, "statSolved"), String(tasksSolved())],
@@ -116,7 +117,8 @@ export function LearningHistory({ lang }: { lang: Lang }) {
                 {/* Days before the counts began are known only as days. */}
                 {tasksOf(d) > 0
                   ? tr(lang, "historyDay").replace("{m}", String(d?.math ?? 0)).replace("{r}", String(d?.read ?? 0)).replace("{p}", String(d?.photo ?? 0)) +
-                    (d?.english ? `, ${tr(lang, "subjEnglish").toLowerCase()} ${d.english}` : "")
+                    (d?.english ? `, ${tr(lang, "subjEnglish").toLowerCase()} ${d.english}` : "") +
+                    (d?.world ? `, ${tr(lang, "subjWorld").toLowerCase()} ${d.world}` : "")
                   : tr(lang, "historyThatDay")}
               </span>
             </span>
