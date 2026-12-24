@@ -1,6 +1,6 @@
 "use client";
 
-// Mirodil — the helper character in a black doppi and a striped chapan, from the
+// Mirodil — the helper character in a doppi and a striped chapan, from the
 // family's own drawing. Small, he is a head and shoulders that stand still, so
 // nothing distracts the child beside a task; big, he is drawn whole and moves.
 // Next to a speech bubble, tapping Mirodil reads the bubble aloud, so a child
@@ -32,14 +32,23 @@ function rowText(row: Element): string {
   return text.replace(/\s*\n+\s*/g, ". ").replace(/\s+/g, " ").trim();
 }
 
-export default function Mirodil({ size = 96, mood = "happy" }: { size?: number; mood?: Mood }) {
+type Props = {
+  size?: number;
+  mood?: Mood;
+  /** Beside a task: he never moves, however big he is. */
+  still?: boolean;
+  /** Head and shoulders also when he is big. They never move. */
+  bust?: boolean;
+};
+
+export default function Mirodil({ size = 96, mood = "happy", still: calm = false, bust = false }: Props) {
   const ref = useRef<HTMLSpanElement>(null);
   const [lang, setLang] = useState<Lang | null>(null);
   const [voice, setVoice] = useState(false);
-  const big = isBig(size);
+  const big = isBig(size) && !bust;
   // null until the page knows whether motion is welcome here.
   const [moves, setMoves] = useState<boolean | null>(null);
-  useEffect(() => setMoves(fullMotion()), []);
+  useEffect(() => setMoves(!calm && fullMotion()), [calm]);
 
   // Only Mirodil beside a bubble talks; the logo and lone pictures do not.
   useEffect(() => {
@@ -70,7 +79,7 @@ export default function Mirodil({ size = 96, mood = "happy" }: { size?: number; 
   const box = figureBox(size);
   const still = (
     <img
-      src={stillFor(big && moves !== false ? "happy" : mood, size)}
+      src={stillFor(big && !calm && moves !== false ? "happy" : mood, big)}
       alt={talks ? "" : "Mirodil"}
       {...(big ? { style: box.canvas } : { width: size, height: Math.round(size * FACE_RATIO) })}
     />
