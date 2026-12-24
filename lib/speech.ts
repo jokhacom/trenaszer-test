@@ -3,6 +3,7 @@
 // device. Otherwise, or when the service fails, the best voice of the device.
 
 import { authHeader } from "./cloud";
+import { soundLeft } from "./sound";
 import type { Lang } from "./types";
 
 const LOCALE: Record<Lang, string> = { uz: "uz", ru: "ru", en: "en" };
@@ -156,8 +157,20 @@ export function speak(text: string, lang: Lang): boolean {
   stopSpeaking();
   const ticket = latest;
   const words = forSpeech(text, lang);
-  if (answered && !serverVoice) return speakOnDevice(words, lang);
   unlockPlayer();
+  // The sound of a right or wrong answer first, then the voice, never both at once.
+  const wait = soundLeft();
+  if (wait > 0) {
+    setTimeout(() => {
+      if (ticket === latest) say(words, lang, ticket);
+    }, wait);
+    return canSpeak(lang);
+  }
+  return say(words, lang, ticket);
+}
+
+function say(words: string, lang: Lang, ticket: number): boolean {
+  if (answered && !serverVoice) return speakOnDevice(words, lang);
   // The first time, ask whether the site's voice service is there.
   void askServer().then(() => {
     if (ticket !== latest) return;

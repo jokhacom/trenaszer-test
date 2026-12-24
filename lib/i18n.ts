@@ -105,6 +105,9 @@ const S = {
   readDesc: { uz: "Hikoya va savollar", ru: "История и вопросы", en: "A story and questions" },
   soon: { uz: "Tez orada", ru: "Скоро", en: "Coming soon" },
   repeatTitle: { uz: "Takrorlab olamiz", ru: "Повторим", en: "Let's practise again" },
+  sounds: { uz: "Javob tovushlari", ru: "Звуки ответов", en: "Answer sounds" },
+  soundsOn: { uz: "Yoqilgan", ru: "Включены", en: "On" },
+  soundsOff: { uz: "O‘chirilgan", ru: "Выключены", en: "Off" },
   settings: { uz: "Sozlamalar", ru: "Настройки", en: "Settings" },
 
   // Photo

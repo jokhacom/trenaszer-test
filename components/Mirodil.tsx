@@ -88,7 +88,7 @@ export default function Mirodil({ size = 96, mood = "happy", still: calm = false
   return (
     <span
       ref={ref}
-      className={`mirodil${talks ? " mirodil-talk" : ""}`}
+      className={`mirodil${talks ? " mirodil-talk" : ""}${big ? "" : " portrait"}`}
       role={talks ? "button" : undefined}
       tabIndex={talks ? 0 : undefined}
       aria-label={talks && lang ? `Mirodil — ${tr(lang, "listen")}` : undefined}

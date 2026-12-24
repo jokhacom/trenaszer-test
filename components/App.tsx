@@ -9,6 +9,7 @@ import { makeLesson } from "@/lib/problems";
 import { loadSession, startAutoSave, syncNow, takeLoginFromLink } from "@/lib/cloud";
 import { loadProfile, recordResult, saveProfile, solvedCount, type Profile } from "@/lib/progress";
 import { avatarsFor, loadRewards, onAward, stepOf, type Rewards } from "@/lib/rewards";
+import { playRight, setSounds, soundsOn } from "@/lib/sound";
 import { stopSpeaking } from "@/lib/speech";
 import { LANGS, type Grade, type Lang, type Lesson } from "@/lib/types";
 import BarGame from "./BarGame";
@@ -452,6 +453,13 @@ function Welcome({
   const [lang, setLang] = useState<Lang>(initial?.lang ?? defaultLang ?? "uz");
   const [avatar, setAvatar] = useState(initial?.avatar ?? AVATARS[0]);
   const [grade, setGrade] = useState<Grade>(initial?.grade ?? 2);
+  const [sounds, setSoundsOn] = useState(true);
+  useEffect(() => setSoundsOn(soundsOn()), []);
+  const chooseSounds = (on: boolean) => {
+    setSounds(on);
+    setSoundsOn(on);
+    if (on) playRight();
+  };
   const greeting = `${tr(lang, "hello")} ${tr(lang, "helloMore")}`;
 
   return (
@@ -499,6 +507,19 @@ function Welcome({
           ))}
         </div>
       </section>
+
+      {initial && (
+        <section className="card stack">
+          <h2>{tr(lang, "sounds")}</h2>
+          <div className="pick-grid">
+            {[true, false].map((on) => (
+              <button key={String(on)} className={`pick${on === sounds ? " on" : ""}`} onClick={() => chooseSounds(on)} aria-pressed={on === sounds}>
+                {tr(lang, on ? "soundsOn" : "soundsOff")}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <button className="btn btn-primary btn-wide" style={{ minHeight: 76, fontSize: 26 }} onClick={() => onStart({ lang, avatar, grade })}>
         {tr(lang, "start")}
@@ -561,13 +582,13 @@ function Home({ profile, candies, onOpen, onAlbum }: { profile: Profile; candies
   return (
     <div className="home">
       <div className="mirodil-row hero">
-        <div className="hero-words">
+        <Mirodil size={158} mood="wave" />
+        <div className="bubble">
           <h1>
             {tr(lang, "hi")} <span aria-hidden>👋</span>
           </h1>
           <p>{tr(lang, "hiMore")}</p>
         </div>
-        <Mirodil size={158} mood="wave" />
       </div>
 
       <section className="card atlas-card">

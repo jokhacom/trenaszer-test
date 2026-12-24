@@ -1,12 +1,12 @@
 :root {
   /* The family's palette: violet, lilac, sand, green and sky blue on a soft lilac page. */
-  --bg: #f3effd;
+  --bg: #f5eefb;
   --card: #ffffff;
-  --ink: #2a1a55;
-  --muted: #675f86;
+  --ink: #21094a;
+  --muted: #595485;
   --line: #e7e0f7;
   --deep: #59318f;
-  --accent: #6a3fb8;
+  --accent: #7435c4;
   --violet: #8969dc;
   --lilac: #c9b6f5;
   --sand: #f6d18f;
@@ -16,14 +16,24 @@
   --green: #3d8f3a;
   --leaf: #66bb5a;
   --turq: #3c8a96;
-  --soft-blue: #e6f0fd;
+  --soft-blue: #e7eefd;
   --soft-green: #e8f6e4;
-  --soft-pink: #efe8fd;
+  --soft-pink: #f1e3fd;
   --soft-yellow: #fdf2da;
   --radius: 26px;
   --shadow: 0 4px 16px rgba(89, 49, 143, 0.1);
-  --atlas: url("/atlas/cloth.webp");
-  --button: linear-gradient(#8558d8, #6235ad);
+  --atlas: url("/atlas/loom-cloth.svg");
+  --button: linear-gradient(#9146dd, #7737c0);
+  --bar: linear-gradient(#87d854, #5cc343);
+  --track: #e0daf3;
+  /* Sampled from the family's mockup of the phone; the wide screen has its own set below. */
+  --sky: linear-gradient(#b8acfb, #d2c7fc 13%, #e9e0fd 30%, #ede5fd 60%, var(--bg));
+  --wash-violet: linear-gradient(120deg, #f9f2fd, #f8ecfe);
+  --wash-blue: linear-gradient(120deg, #f3f6fe, #e7eefd);
+  --wash-green: linear-gradient(120deg, #f6faf6, #ebf5eb);
+  --wash-amber: linear-gradient(120deg, #fef8ee, #feefd6);
+  --wash-pink: linear-gradient(120deg, #fef4fd, #fde9fd);
+  --atlas-card: var(--card);
 }
 
 * {
@@ -71,7 +81,7 @@ button {
   pointer-events: none;
   background:
     url("/atlas/clouds.svg") 50% 0 / max(100%, 700px) auto no-repeat,
-    linear-gradient(#bdb0fa, #dcd3fd 45%, var(--bg));
+    var(--sky);
 }
 
 h1,
@@ -367,20 +377,20 @@ h2 {
 }
 
 .tone-violet {
-  --a: #9a72ea;
-  --b: #6a3cc0;
+  --a: #a951ec;
+  --b: #7a35c8;
 }
 .tone-blue {
-  --a: #62b2fa;
-  --b: #2f79dc;
+  --a: #55b9fc;
+  --b: #358aec;
 }
 .tone-green {
-  --a: #85cf5c;
-  --b: #449f40;
+  --a: #86da34;
+  --b: #54b634;
 }
 .tone-amber {
-  --a: #ffc64d;
-  --b: #ee8f1d;
+  --a: #fdbb1c;
+  --b: #fb8a06;
 }
 .tone-pink {
   --a: #ff96b8;
@@ -392,19 +402,19 @@ h2 {
 }
 
 .wash-violet {
-  background: linear-gradient(120deg, #fff, #f1eafe);
+  background: var(--wash-violet);
 }
 .wash-blue {
-  background: linear-gradient(120deg, #fff, #e6f2ff);
+  background: var(--wash-blue);
 }
 .wash-green {
-  background: linear-gradient(120deg, #fff, #eaf7e4);
+  background: var(--wash-green);
 }
 .wash-amber {
-  background: linear-gradient(120deg, #fff, #fff2d9);
+  background: var(--wash-amber);
 }
 .wash-pink {
-  background: linear-gradient(120deg, #fff, #ffebf2);
+  background: var(--wash-pink);
 }
 
 /* Home: Mirodil before the old city, the loom, today's goals */
@@ -416,32 +426,33 @@ h2 {
 
 .hero.mirodil-row {
   position: relative;
-  display: block;
-  height: 256px;
+  align-items: flex-start;
+  gap: 6px;
+  height: 278px;
   margin: -16px -16px -16px;
-  padding: 4px 16px 0;
-  overflow: hidden;
-  background: url("/atlas/city.svg") 100% 100% / auto 200px no-repeat;
+  padding: 10px 16px 0 6px;
+  background: url("/atlas/city.svg") 100% 100% / auto 158px no-repeat;
 }
 
 .hero h1 {
   font-size: 25px;
 }
 
-.hero-words {
-  max-width: 250px;
+/* Mirodil says hello himself: his words begin right beside his face. */
+.hero .bubble {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-top: 6px;
 }
 
-.hero-words p {
+.hero .bubble::before {
+  bottom: auto;
+  top: 44px;
+}
+
+.hero .bubble p {
   margin: 4px 0 0;
   line-height: 1.3;
-}
-
-/* He stands behind the card of the atlas. */
-.hero > .mirodil {
-  position: absolute;
-  left: 14px;
-  top: 84px;
 }
 
 .home .card {
@@ -457,11 +468,13 @@ h2 {
 }
 
 .home .card h2 > span:last-child {
+  white-space: nowrap;
   margin-left: auto;
   font-weight: 500;
 }
 
-.atlas-card {
+.card.atlas-card {
+  background: var(--atlas-card);
   display: grid;
   gap: 10px;
 }
@@ -478,7 +491,7 @@ h2 {
   margin: -16px -16px 4px;
   padding: 13px 16px;
   border-radius: 25px 25px 0 0;
-  background: #e9defc;
+  background: #f3dcfd;
 }
 
 .goals button {
@@ -513,7 +526,7 @@ h2 {
 
 .goals i.on {
   border-color: transparent;
-  background: linear-gradient(#77cc5e, #459f3f);
+  background: linear-gradient(#59d325, #3ab619);
   color: #fff;
 }
 
@@ -559,7 +572,6 @@ h2 {
   padding: 14px 14px 14px 16px;
   border: 2px solid #fff;
   border-radius: 24px;
-  background-color: var(--card);
   box-shadow: var(--shadow);
   text-align: left;
 }
@@ -573,7 +585,11 @@ h2 {
 }
 
 .subjects.small {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+}
+
+.subject:not([class*="wash-"]) {
+  background: var(--card);
 }
 
 .subject.topic {
@@ -598,7 +614,7 @@ h2 {
 }
 
 .topic-n.done {
-  background: linear-gradient(#77cc5e, #459f3f);
+  background: linear-gradient(#59d325, #3ab619);
   color: #fff;
 }
 
@@ -621,7 +637,7 @@ h2 {
   padding: 22px;
   border: 2px solid #fff;
   border-radius: var(--radius);
-  background: linear-gradient(#e0d2fd, #f3ecff);
+  background: linear-gradient(#e2d0fc, #f0e2fd);
   box-shadow: var(--shadow);
   text-align: center;
   font-size: 21px;
@@ -733,7 +749,7 @@ h2 {
 .badge {
   display: grid;
   padding: 6px;
-  background: linear-gradient(#ffdf7a, #f0a02c);
+  background: linear-gradient(#fdd638, #fb9e12);
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 
@@ -759,7 +775,7 @@ h2 {
   display: flex;
   align-items: center;
   gap: 16px;
-  background: linear-gradient(120deg, #fff, #efe6ff);
+  background: linear-gradient(120deg, #faf2fd, #f1e3fd);
 }
 
 .next-goal svg {
@@ -802,7 +818,7 @@ h2 {
 
 .ring circle {
   fill: none;
-  stroke: #e4def2;
+  stroke: var(--track);
   stroke-width: 13;
 }
 
@@ -866,7 +882,7 @@ h2 {
   width: min(26px, 70%);
   min-height: 4px;
   border-radius: 7px 7px 3px 3px;
-  background: linear-gradient(#83cf66, #4ea547);
+  background: var(--bar);
 }
 
 .by-subject {
@@ -958,7 +974,7 @@ h2 {
   padding: 12px;
   border: 2px solid #fff;
   border-radius: 24px;
-  background: linear-gradient(120deg, #ffeef4, #fff3da);
+  background: #fef0ea;
   font-weight: 600;
 }
 
@@ -1309,25 +1325,24 @@ textarea.answer-input {
   flex: 1;
   height: 11px;
   border-radius: 999px;
-  background: #ddd6ee;
+  background: var(--track);
   transition: background-color 0.4s ease;
 }
 
 .steps i.on {
-  background: linear-gradient(#83cf66, #4ea547);
+  background: var(--bar);
 }
 
-/* The loom of the atlas: wood around bare threads, the cloth grows from the left. */
+/* The loom of the atlas: wooden posts tied to two beams, the cloth grows from the left. */
 .loom {
-  --wood: linear-gradient(#d39a5c, #a8672f);
+  --beam: linear-gradient(#843507 0 1.5px, #f3b26a 2.5px, #dd8b3c 45%, #b5611f calc(100% - 1.5px), #843507 0);
   position: relative;
   display: block;
-  height: 84px;
-  padding: 13px 16px;
+  height: 104px;
+  padding: 24px 24px;
   background:
-    var(--wood) 0 6px / 100% 9px no-repeat,
-    var(--wood) 0 calc(100% - 6px) / 100% 9px no-repeat;
-  border-radius: 5px;
+    var(--beam) 50% 10px / calc(100% - 40px) 14px no-repeat,
+    var(--beam) 50% calc(100% - 10px) / calc(100% - 40px) 14px no-repeat;
 }
 
 .loom::before,
@@ -1335,30 +1350,29 @@ textarea.answer-input {
   content: "";
   position: absolute;
   top: 0;
-  bottom: 0;
-  left: 4px;
-  width: 13px;
-  border-radius: 6px;
-  background: linear-gradient(90deg, #a8672f, #d39a5c 45%, #a8672f);
+  left: 0;
+  width: 36px;
+  height: 104px;
+  background: url("/atlas/loom-post.svg") 0 0 / 100% 100% no-repeat;
 }
 
 .loom::after {
   left: auto;
-  right: 4px;
+  right: 0;
+  transform: scaleX(-1);
 }
 
 .loom-threads {
   display: block;
   height: 100%;
-  background: repeating-linear-gradient(90deg, #efe2cb 0 2px, #fdf9f1 2px 7px);
+  background: repeating-linear-gradient(90deg, #fadab6 0 2px, #fdf1d9 2px 7px);
 }
 
 .loom-cloth {
   display: block;
   width: var(--woven);
   height: 100%;
-  background: var(--atlas) 0 0 / 240px 109px;
-  filter: saturate(1.7);
+  background: url("/atlas/loom-cloth.svg") 0 50% / auto 100%;
   transition: width 0.9s ease-in-out;
 }
 
@@ -1552,7 +1566,28 @@ textarea.answer-input {
   height: 26px;
   border-radius: 50%;
   border: 1px solid var(--line);
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236a3fb8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4.5 4.5 0 010 6'/%3E%3C/svg%3E") center / 16px no-repeat;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237435c4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4.5 4.5 0 010 6'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+
+/* A small portrait is all face: the speaker stands under it. */
+.mirodil-talk.portrait {
+  padding-bottom: 30px;
+}
+
+.mirodil-talk.portrait::after {
+  right: auto;
+  left: calc(50% - 13px);
+  bottom: 0;
+}
+
+/* In a lesson he looks over the card: the speaker stands beside him, under his words. */
+.lesson-top .mirodil-talk.portrait {
+  padding-bottom: 0;
+}
+
+.lesson-top .mirodil-talk.portrait::after {
+  left: calc(100% + 8px);
+  bottom: 28px;
 }
 
 .mirodil-talk:focus-visible {
@@ -1951,14 +1986,14 @@ div.level-card {
   display: block;
   height: 12px;
   border-radius: 999px;
-  background: #ddd6ee;
+  background: var(--track);
   overflow: hidden;
 }
 
 .level-track i {
   display: block;
   height: 100%;
-  background: linear-gradient(#83cf66, #4ea547);
+  background: var(--bar);
   border-radius: 999px;
   transition: width 0.6s ease;
 }
@@ -3071,6 +3106,22 @@ button.chip:active,
 
 /* ---------- A tablet on its side, a computer: a dark side menu in place of the bar at the bottom ---------- */
 @media (min-width: 900px) {
+  /* The colours of the wide mockup: a warm page under a blue sky. */
+  :root:has(.shell.beside) {
+    --bg: #fdf7f6;
+    --line: #efe6f0;
+    --track: #e2dae9;
+    --button: linear-gradient(#8451d0, #6f42bc);
+    --bar: linear-gradient(#85d549, #5ebc42);
+    --sky: linear-gradient(#d5defc, #eaedfd 38%, var(--bg));
+    --wash-pink: #fde9fd;
+    --wash-violet: #f2e2fd;
+    --wash-blue: #e4effe;
+    --wash-green: #edf4e9;
+    --wash-amber: #fef4de;
+    --atlas-card: linear-gradient(120deg, #fef8f3, #feefe7);
+  }
+
   .side {
     position: fixed;
     top: 0;
@@ -3083,7 +3134,7 @@ button.chip:active,
     width: 224px;
     padding: 22px 14px;
     overflow-y: auto;
-    background: linear-gradient(#4a2a7c, #2f1a57);
+    background: linear-gradient(#41225b, #56326e);
     color: #fff;
   }
 
@@ -3104,7 +3155,7 @@ button.chip:active,
     border: none;
     border-radius: 16px;
     background: none;
-    color: #efe8ff;
+    color: #fff;
     font-size: 17px;
     font-weight: 500;
     text-align: left;
@@ -3116,7 +3167,7 @@ button.chip:active,
   }
 
   .side button.on {
-    background: linear-gradient(#fff, #e9defd);
+    background: linear-gradient(#f6edfc, #f1e3fc);
     color: var(--deep);
   }
 
@@ -3147,17 +3198,26 @@ button.chip:active,
     left: 224px;
     background:
       url("/atlas/clouds.svg") 50% 0 / 100% auto no-repeat,
-      linear-gradient(#cfd6fd, #e6e0fe 45%, var(--bg));
+      var(--sky);
   }
 
   .sky.beside::before {
     content: "";
     position: absolute;
-    width: 330px;
-    height: 104px;
-    background: url("/atlas/ribbon.webp") 0 0 / 100% 100% no-repeat;
-    -webkit-mask: linear-gradient(100deg, #000 45%, transparent 85%);
-    mask: linear-gradient(100deg, #000 45%, transparent 85%);
+    width: 270px;
+    height: 90px;
+    background: url("/atlas/ribbon-top.svg") 0 0 / 100% 100% no-repeat;
+  }
+
+  .shell.beside::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: 0;
+    bottom: 0;
+    width: 380px;
+    height: 69px;
+    background: url("/atlas/ribbon-bottom.svg") 0 0 / 100% 100% no-repeat;
   }
 
   .beside .lesson-top {
@@ -3172,8 +3232,10 @@ button.chip:active,
 
   .shell.beside {
     max-width: none;
+    isolation: isolate;
+    min-height: 100vh;
     margin-left: 224px;
-    padding: 20px max(28px, calc((100vw - 224px - 1080px) / 2)) 48px;
+    padding: 20px max(28px, calc((100vw - 224px - 1080px) / 2)) 84px;
   }
 
   body:has(.shell.beside) .vm-toggle {
@@ -3188,6 +3250,11 @@ button.chip:active,
   .beside.with-nav .top-title {
     justify-content: flex-start;
     text-align: left;
+  }
+
+  /* Under the ribbon in the corner, as in the mockup. */
+  .beside.with-nav .top-title {
+    padding-top: 66px;
   }
 
   .beside .top-title h1 {
@@ -3213,9 +3280,10 @@ button.chip:active,
 
   .hero.mirodil-row {
     grid-column: 1 / -1;
-    height: 270px;
+    height: 322px;
     margin: -20px calc(-1 * max(28px, (100vw - 224px - 1080px) / 2)) -36px 0;
-    padding: 14px 0 0;
+    gap: 14px;
+    padding: 52px 0 0;
     background-position: 100% 100%;
     background-size: auto 262px;
   }
@@ -3224,13 +3292,10 @@ button.chip:active,
     font-size: 34px;
   }
 
-  .hero-words {
-    max-width: 280px;
-  }
-
-  .hero > .mirodil {
-    left: 330px;
-    top: 24px;
+  .hero .bubble {
+    max-width: 330px;
+    margin-top: 18px;
+    padding: 18px 24px;
   }
 
   .home-subjects {

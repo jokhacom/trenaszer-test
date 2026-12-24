@@ -5,6 +5,7 @@ import { GENTLE_WRONG, PRAISE, tr } from "@/lib/i18n";
 import { classifyInput, sameNumber, vary } from "@/lib/ladder";
 import { makeBarProblem } from "@/lib/problems";
 import { recordResult } from "@/lib/progress";
+import { playAgain, playRight } from "@/lib/sound";
 import type { BarSpec, Grade, Lang, Topic } from "@/lib/types";
 import { fmt } from "@/lib/words";
 import BarDiagram from "./BarDiagram";
@@ -59,9 +60,11 @@ export default function BarGame({ lang, grade }: { lang: Lang; grade: Grade }) {
 
   function pickDiagram(k: BarSpec["kind"]) {
     if (k === bar.kind) {
+      playRight();
       setStage("op");
       setNote(tr(lang, "barStep2"));
     } else {
+      playAgain();
       setWrongPicks((w) => [...w, k]);
       setMistakes((m) => m + 1);
       setNote(tr(lang, "barWrong"));
@@ -70,9 +73,11 @@ export default function BarGame({ lang, grade }: { lang: Lang; grade: Grade }) {
 
   function pickOp(v: string) {
     if (v === sign) {
+      playRight();
       setStage("calc");
       setNote(tr(lang, "barStep3"));
     } else {
+      playAgain();
       setMistakes((m) => m + 1);
       setNote(tr(lang, "barOpWrong"));
     }
@@ -86,10 +91,12 @@ export default function BarGame({ lang, grade }: { lang: Lang; grade: Grade }) {
       return;
     }
     if (sameNumber(c.value, lesson.answer)) {
+      playRight();
       setStage("done");
       setNote(`${vary(PRAISE[lang], round)} ${tr(lang, "solvedSelf")}`);
       recordResult(lesson.topic as Topic, true, Math.min(mistakes, 3));
     } else {
+      playAgain();
       setMistakes((m) => m + 1);
       setNote(vary(GENTLE_WRONG[lang], mistakes));
     }
