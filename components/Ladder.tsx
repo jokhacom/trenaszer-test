@@ -44,9 +44,6 @@ const FEELS: [Feel, Key][] = [
   ["hard", "feelHard"],
 ];
 
-/** Under the size at which Mirodil moves: he stands still beside a task. */
-const LESSON_MIRODIL = 71;
-
 interface Msg {
   from: "mirodil" | "kid";
   text: string;
@@ -295,7 +292,7 @@ export default function Ladder({
   return (
     <div className="stack">
       <div className="mirodil-row lesson-top">
-        <Mirodil size={LESSON_MIRODIL} mood={mood} />
+        <Mirodil size={104} mood={talk.length ? mood : "think"} bust />
         <div className="bubble">{first.text}</div>
       </div>
       <div className="task-card">

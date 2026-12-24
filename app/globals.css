@@ -531,11 +531,6 @@ h2 {
   margin-bottom: -16px;
 }
 
-.lesson-top .mirodil img {
-  width: 104px;
-  height: auto;
-}
-
 .lesson-top .bubble {
   margin-bottom: 30px;
   text-align: center;
@@ -2364,6 +2359,29 @@ div.level-card {
 /* It stands above the sections of the app. */
 body:has(.tabs) .vm-toggle {
   bottom: calc(92px + env(safe-area-inset-bottom));
+}
+
+/* On the home screen it stands in the top row, so that it never covers a spool. */
+body:has(.home) .vm-toggle {
+  position: absolute;
+  top: 15px;
+  right: max(16px, calc(50% - 364px));
+  bottom: auto;
+}
+
+body:has(.home) .lang-pill {
+  margin-right: 58px;
+}
+
+@media (max-width: 380px) {
+  body:has(.home) .brand {
+    font-size: 32px;
+  }
+
+  body:has(.home) .lang-pill {
+    padding: 0 12px;
+    gap: 6px;
+  }
 }
 
 .vm-toggle.on {

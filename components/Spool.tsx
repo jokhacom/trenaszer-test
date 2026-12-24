@@ -9,12 +9,14 @@ export default function Spool({ icon, color, size = 72 }: { icon?: IconName; col
   return (
     <span className="spool" style={{ width: size, height: size * 1.1, "--c": color } as CSSProperties} aria-hidden>
       <svg viewBox="0 0 100 110" width="100%" height="100%">
-        <path d="M18 24h64v62H18z" fill="var(--c)" />
-        <path d="M18 24h12v62H18zM76 24h6v62h-6z" fill="#000" opacity=".1" />
-        <path d="M18 32q32 7 64 0M18 41q32 7 64 0M18 50q32 7 64 0M18 59q32 7 64 0M18 68q32 7 64 0M18 77q32 7 64 0" fill="none" stroke="#fff" strokeWidth="1.6" opacity=".28" />
-        <path d="M8 86q42-9 84 0v9q0 11-42 11T8 95z" fill="#c98c4e" />
-        <path d="M8 86q42-9 84 0q-4 9-42 9T8 86z" fill="#e3b27a" />
-        <path d="M8 14v8q0 10 42 10t42-10v-8z" fill="#c98c4e" />
+        {/* The lower disc is seen whole from above; the thread stands on it, so its edge is a curve too. */}
+        <path d="M8 86v9a42 11 0 0 0 84 0v-9z" fill="#c98c4e" />
+        <ellipse cx="50" cy="86" rx="42" ry="11" fill="#e3b27a" />
+        <ellipse cx="50" cy="87" rx="35" ry="9.4" fill="#8f5b2c" opacity=".28" />
+        <path d="M18 24v62a32 8.4 0 0 0 64 0V24z" fill="var(--c)" />
+        <path d="M18 24v62a32 8.4 0 0 0 12 6.6V24zM76 24v66.9a32 8.4 0 0 0 6-4.9V24z" fill="#000" opacity=".1" />
+        <path d="M18 28a32 8.4 0 0 0 64 0M18 37a32 8.4 0 0 0 64 0M18 46a32 8.4 0 0 0 64 0M18 55a32 8.4 0 0 0 64 0M18 64a32 8.4 0 0 0 64 0M18 73a32 8.4 0 0 0 64 0M18 82a32 8.4 0 0 0 64 0" fill="none" stroke="#fff" strokeWidth="1.6" opacity=".28" />
+        <path d="M8 14v9a42 11 0 0 0 84 0v-9z" fill="#c98c4e" />
         <ellipse cx="50" cy="14" rx="42" ry="11" fill="#e3b27a" />
         <ellipse cx="50" cy="13" rx="11" ry="3.6" fill="#8f5b2c" />
       </svg>
