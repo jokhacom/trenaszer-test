@@ -74,9 +74,23 @@ export function forReading(text: string): string {
     .trim();
 }
 
+const RU_PARTS = ["", "", "вторых", "третьих", "четвёртых", "пятых", "шестых", "седьмых", "восьмых", "девятых", "десятых", "одиннадцатых", "двенадцатых"];
+
+/** "3/8" as it is said: «3 восьмых», «8 dan 3», "3 over 8". */
+function sayFraction(top: string, bottom: string, lang: Lang): string {
+  if (lang === "uz") return `${bottom} dan ${top === "?" ? "necha" : top}`;
+  if (lang === "en") return `${top === "?" ? "what" : top} over ${bottom}`;
+  const parts = RU_PARTS[Number(bottom)];
+  const n = top === "?" ? "сколько" : top;
+  if (!parts) return `${n} дробь ${bottom}`;
+  if (top === "1") return `одна ${parts === "третьих" ? "третья" : parts.replace(/ых$/, "ая")}`;
+  return `${top === "2" ? "две" : n} ${parts}`;
+}
+
 /** Turns "35 + 27 = ?" into words so the voice reads it like a teacher. */
 export function forSpeech(text: string, lang: Lang): string {
-  let s = text.replace(/…/g, ", ").replace(/[«»"“”]/g, "");
+  let s = text.replace(/…/g, ", ").replace(/[«»"“”]/g, "").replace(/≈/g, { uz: " taxminan ", ru: " примерно ", en: " is about " }[lang]);
+  s = s.replace(/(\d+|\?)\/(\d+)/g, (_, a: string, b: string) => sayFraction(a, b, lang));
   // Signs between numbers only; dashes inside words stay as they are.
   for (const [re, word] of SIGNS[lang]) {
     s = s.replace(new RegExp(`(?<=[\\d\\s?])${re.source}(?=[\\s\\d?]|$)`, "g"), word);

@@ -7,7 +7,11 @@ import { keepTogether, splitEquation } from "@/lib/equation";
 import { slideText } from "@/lib/slides";
 import type { Frame, Lang } from "@/lib/types";
 import Listen from "./Listen";
+import MathText from "./MathText";
 import Visual from "./Visual";
+
+/** "40 000 + 5 000 + 300 = 45 300" may go to a second line, but only before a sign, never inside a number. */
+const breakable = (eq: string) => eq.replace(/ (?=\d)/g, "\u00a0");
 
 /** A solved example shown step by step, like a short presentation. */
 export default function Slides({ frames, lang, autoSpeak }: { frames: Frame[]; lang: Lang; autoSpeak: boolean }) {
@@ -24,10 +28,10 @@ export default function Slides({ frames, lang, autoSpeak }: { frames: Frame[]; l
 
   return (
     <div className="slides">
-      {words && <div style={{ fontWeight: 600 }}>{keepTogether(words)}</div>}
+      {words && <div style={{ fontWeight: 600 }}><MathText>{keepTogether(words)}</MathText></div>}
       {equations.map((eq) => (
-        <div key={eq} className="equation">
-          {eq}
+        <div key={eq} className={`equation${eq.length > 17 ? " long" : ""}`}>
+          {breakable(eq)}
         </div>
       ))}
       {f.visual && <Visual v={f.visual} lang={lang} />}

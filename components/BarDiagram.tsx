@@ -48,6 +48,57 @@ export default function BarDiagram({ spec, lang, kind = spec.kind }: { spec: Bar
     );
   }
 
+  if (kind === "units") {
+    // Equal pieces: nameA has b of them, nameB one; together a.
+    const n = b0 + 1;
+    const piece = `${100 / b0}%`;
+    return (
+      <div className="bars">
+        <div className="bar-line">
+          <span>{nameA}</span>
+          <div className="bar-track">
+            {Array.from({ length: b0 }, (_, i) => (
+              <div key={i} className="seg seg-a seg-piece" style={{ width: piece }} />
+            ))}
+          </div>
+        </div>
+        <div className="bar-line">
+          <span>{nameB}</span>
+          <div className="bar-track">
+            <div className="seg seg-q seg-piece" style={{ width: piece }}>?</div>
+          </div>
+        </div>
+        <div className="bar-line" aria-label={`${n} = ${a}`}>
+          <span />
+          <div className="brace">
+            {tr(lang, "whole")} — {a}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (kind === "diff") {
+    const rest = Math.min(Math.max((b0 / a0) * 100, least(b)), 86);
+    return (
+      <div className="bars">
+        <div className="bar-line">
+          <span>{nameA}</span>
+          <div className="bar-track">
+            <div className="seg seg-a" style={{ width: "100%" }}>{a}</div>
+          </div>
+        </div>
+        <div className="bar-line">
+          <span>{nameB}</span>
+          <div className="bar-track">
+            <div className="seg seg-b" style={{ width: `${rest}%` }}>{b}</div>
+            <div className="seg seg-gone seg-piece" style={{ width: `${100 - rest}%` }}>?</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (kind === "total") {
     return (
       <div className="bars">

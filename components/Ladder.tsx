@@ -16,6 +16,7 @@ import Visual from "./Visual";
 import { Candy, StarArt } from "./Art";
 import Icon from "./Icon";
 import Listen from "./Listen";
+import MathText from "./MathText";
 import type { Mood } from "@/lib/mirodil";
 import Mirodil from "./Mirodil";
 
@@ -27,7 +28,9 @@ export type Game = "bar" | "bonds" | "times";
 export function gameFor(lesson: Lesson): Game | null {
   if (lesson.topic !== "other") {
     if (WORD_TOPICS.includes(lesson.topic)) return "bar";
-    return ["mult", "div", "mult2d", "multBig", "divBig"].includes(lesson.topic) ? "times" : "bonds";
+    if (["mult", "div", "mult2d", "multBig", "divBig", "divRem", "mult22", "factor", "multiple", "fracSet"].includes(lesson.topic)) return "times";
+    // The games have nothing on fractions, patterns or equal groups yet.
+    return ["bonds", "add10", "sub10", "add3", "addEasy", "subEasy", "addCarry", "subBorrow", "addBig", "subBig"].includes(lesson.topic) ? "bonds" : null;
   }
   if (lesson.subject && lesson.subject !== "math") return null;
   if (lesson.bar || lesson.own?.kind === "bar") return "bar";
@@ -313,9 +316,10 @@ export default function Ladder({
       </div>
       <div className="task-card lesson-card">
         <div className="task-head">
-          <div className={`task-text${lesson.task.length > 40 ? " long" : lesson.task.length <= 16 ? " short" : ""}`}>{lesson.task}</div>
+          <div className={`task-text${lesson.task.length > 40 ? " long" : lesson.task.length <= 16 ? " short" : ""}`}><MathText>{lesson.task}</MathText></div>
           <Listen text={lesson.task} lang={lang} />
         </div>
+        {lesson.figure && <Visual v={lesson.figure} lang={lang} />}
         {levelIndex > 0 && ownPicture && <Visual v={ownPicture} lang={lang} />}
 
         <div className={`chat${talk.length ? "" : " empty"}`} aria-live="polite">
@@ -329,7 +333,7 @@ export default function Ladder({
               {hasFace(i) ? <Mirodil size={56} mood={mood} /> : <div style={{ width: 56 }} />}
               <div className={`bubble${m.good ? " bubble-good" : ""}`}>
                 {m.title && <span className="bubble-title">{m.title}</span>}
-                {m.text}
+                <MathText>{m.text}</MathText>
                 {m.frames && <Slides frames={m.frames} lang={lang} autoSpeak={grade === 1} />}
                 {m.visual && <Visual v={m.visual} lang={lang} />}
                 {m.lines && (

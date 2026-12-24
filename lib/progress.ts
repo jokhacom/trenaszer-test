@@ -194,20 +194,27 @@ export function weakTopics(grade: Grade): Topic[] {
   });
 }
 
+/** How many topics not learned yet are open at the same time. */
+const OPEN_TOPICS = 3;
+
 /**
- * Topics for a 10-minute session: weak topics come back first (mastery),
- * the rest rotate so earlier topics keep returning (spiral review).
+ * Topics for a 10-minute session, in the order of the programme: weak topics
+ * come back first (mastery), then up to three next topics that are not learned
+ * yet, then topics met before (spiral review). A child never jumps to
+ * fractions before numbers.
  */
 export function sessionTopics(grade: Grade, n: number, r: () => number = Math.random): Topic[] {
-  const weak = weakTopics(grade);
   const all = TOPICS_BY_GRADE[grade];
-  const out: Topic[] = [];
-  for (const t of weak) if (out.length < Math.ceil(n / 2)) out.push(t);
-  const rest = [...all].sort(() => r() - 0.5);
-  let i = 0;
-  while (out.length < n) {
-    out.push(rest[i % rest.length]);
-    i++;
-  }
-  return out.sort(() => r() - 0.5);
+  const progress = loadProgress();
+  const out = weakTopics(grade).slice(0, Math.ceil(n / 2));
+  const add = (ts: Topic[]) => {
+    for (const t of ts) if (out.length < n && !out.includes(t)) out.push(t);
+  };
+  const next = all.filter((t) => topicShare(t) < 1).slice(0, OPEN_TOPICS);
+  add(next);
+  add(all.filter((t) => (progress[t]?.tries ?? 0) > 0).sort(() => r() - 0.5));
+  // A new child knows few topics: the same ones again, with other numbers.
+  const base = [...out];
+  for (let i = 0; out.length < n; i++) out.push(base[i % base.length]);
+  return out;
 }

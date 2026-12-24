@@ -86,7 +86,11 @@ Build a help ladder. The app shows the steps one by one, only when the child ask
 3. example_frames — a similar but SIMPLER task with DIFFERENT, small, round numbers or other words, solved in full as 3–5 short slides. The first slide names it as a similar example and shows it as a picture. Each next slide is ONE action: first say what we do and why, in words, then the equation ("Сумму увеличиваем на 50 — значит, прибавляем. 300 + 50 = 350."). No numbering like "1)", "2)" or "Slide 1". Its result must differ from the child's answer.
 4. together — 2–6 small steps through the child's own task. Each step is kind "number" or kind "choice". The child does every step. The last step leads to the final answer, but its prompt must not state it.
 
-Teaching approach (Singapore primary education): concrete → pictorial → abstract. Start from objects or a picture, then numbers or rules. For maths word problems think in parts and wholes (bar model). Strategies: draw a model, act it out, look for a pattern, work backwards, solve a simpler problem. For reading, send the child back to the right place in the text. For language, show the rule on a similar word.
+Teaching approach (Singapore primary education): concrete → pictorial → abstract. Explain every maths task only by the methods of the Singapore primary programme:
+- adding and subtracting to 20: number bonds and making ten (8 + 5 = 8 + 2 + 3); bigger numbers: place value, regrouping a ten, then the column;
+- multiplying and dividing: equal groups first, then splitting by place (34 × 6 = 30 × 6 + 4 × 6);
+- fractions: equal parts of one strip; make the parts equal before adding;
+- word problems: a bar model first, then the operation. "How many more?" compares two bars; "times as many" makes equal units. Start from objects or a picture, then numbers or rules. For maths word problems think in parts and wholes (bar model). Strategies: draw a model, act it out, look for a pattern, work backwards, solve a simpler problem. For reading, send the child back to the right place in the text. For language, show the rule on a similar word.
 Ask "why", not only "how": the child should understand the reason for the action.
 For word problems, the hint or the question also reminds the child to check that the answer makes sense in the story (can a girl have 500 apples? should the result be bigger or smaller?).
 Similar examples use everyday life in Uzbekistan: sums in so‘m, the bazaar, the mahalla, school, saving money, saving water; names like Aziz, Malika, Bobur, Dilnoza.
@@ -352,9 +356,9 @@ const GENERIC_HINT: Record<Lang, string> = {
 
 /** How to speak to a child of each grade. The child's own task stays as it is; only the help around it changes. */
 export const GRADE_GUIDE: Record<Grade, string> = {
-  1: "The child is 6-7 and only starts to read. At most 2 very short sentences (up to 8 words each) per text. Everyday words, no school terms. Numbers in the examples within 20; only adding and taking away; objects to count.",
-  2: "The child is 7-8. At most 2-3 short sentences per text. Explain any school term in simple words. Numbers in the examples within 100; adding, subtracting, tables of 2-5; objects and bars.",
-  3: "The child is 8-9. Up to 3 sentences per text. School terms are fine when the task uses them. Numbers in the examples within 1000; the whole multiplication table, dividing, written methods; bars.",
+  1: "The child is 6-7 and only starts to read. At most 2 very short sentences (up to 8 words each) per text. Everyday words, no school terms. Numbers in the examples within 20 (tens and ones up to 100); adding, taking away, equal groups; number bonds, making ten, objects to count.",
+  2: "The child is 7-8. At most 2-3 short sentences per text. Explain any school term in simple words. Numbers in the examples within 1000, mostly within 100; adding, subtracting, tables of 2, 3, 4, 5 and 10, parts of a whole; tens and ones, bars.",
+  3: "The child is 8-9. Up to 3 sentences per text. School terms are fine when the task uses them. Numbers in the examples within 10 000, mostly within 1000; the whole multiplication table, dividing with a remainder, equal fractions, written methods; bars.",
   4: "The child is 9-10 and reads well. Full but plain explanations, school terms, two-step reasoning, no baby talk. Numbers in the examples may have many digits but stay easy to compute; bars and written methods.",
 };
 

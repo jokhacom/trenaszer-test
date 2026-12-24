@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { sessionTopics } from "@/lib/progress";
 import { warmUpFor } from "@/lib/readiness";
 import { TOPICS_BY_GRADE } from "@/lib/problems";
 import { feltHard } from "@/lib/reflect";
@@ -20,6 +21,43 @@ describe("readiness check", () => {
         if (warm) expect(TOPICS_BY_GRADE[grade]).toContain(warm);
       }
     }
+  });
+});
+
+describe("order of the programme", () => {
+  const store = new Map<string, string>();
+  beforeEach(() => {
+    store.clear();
+    vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+  const learned = { tries: 5, selfSolved: 5, helpSum: 0 };
+  const save = (p: object) => store.set("mirodil:progress", JSON.stringify(p));
+
+  it("starts a new child with the first topics of the grade", () => {
+    for (const grade of [1, 2, 3, 4] as const) {
+      const first = TOPICS_BY_GRADE[grade].slice(0, 3);
+      expect(sessionTopics(grade, 5)).toEqual([...first, first[0], first[1]]);
+    }
+  });
+
+  it("goes on to the next topics and brings learned ones back", () => {
+    const [a, b, c, d, e] = TOPICS_BY_GRADE[2];
+    save({ [a]: learned, [b]: learned });
+    const plan = sessionTopics(2, 5);
+    expect(plan.slice(0, 3)).toEqual([c, d, e]);
+    expect(plan.slice(3).sort()).toEqual([a, b].sort());
+  });
+
+  it("puts a weak topic first", () => {
+    const last = TOPICS_BY_GRADE[3].at(-1)!;
+    save({ [last]: { tries: 4, selfSolved: 1, helpSum: 9 } });
+    expect(sessionTopics(3, 5)[0]).toBe(last);
+  });
+
+  it("works when every topic is learned", () => {
+    save(Object.fromEntries(TOPICS_BY_GRADE[1].map((t) => [t, learned])));
+    expect(sessionTopics(1, 5)).toHaveLength(5);
   });
 });
 
