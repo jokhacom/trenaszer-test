@@ -339,7 +339,7 @@ export default function App() {
       {inside && (
         <nav className="side">
           <span className="brand">
-            <img src="/brand/logo-light.svg" alt="Mirodil" width={116} height={104} />
+            <img src="/brand/logo-light.svg" alt="Mirodil" width={125} height={104} />
           </span>
           {SIDE.map((x) => (
             <button key={x.screen} className={x.screen === section ? "on" : undefined} aria-current={x.screen === screen ? "page" : undefined} onClick={() => openTab(x.screen)}>
@@ -357,7 +357,7 @@ export default function App() {
         {!inside || screen === "home" ? (
           <header className="topbar">
             <span className="brand">
-              <img src="/brand/logo-row.svg" alt="Mirodil" width={152} height={42} />
+              <img src="/brand/logo-row.svg" alt="Mirodil" width={149} height={42} />
             </span>
             {inside && (
               <TopChips profile={profile} candies={rewards.candies} onChange={change} />

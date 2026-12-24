@@ -541,12 +541,12 @@ h2 {
   font-size: 21px;
 }
 
-.photo-card-gallery {
+.photo-card .photo-card-gallery {
   min-height: 52px;
   padding-inline: 12px;
   background: var(--card);
   color: var(--accent);
-  font-size: min(17px, 4.2vw);
+  font-size: min(16px, 3.9vw);
   box-shadow: var(--shadow);
 }
 
@@ -989,6 +989,13 @@ h2 {
 
 .menu-list span {
   flex: 1;
+}
+
+/* A long title on a phone: the candies wait on the other screens. */
+@media (max-width: 899px) {
+  [data-screen="results"] .top-chips {
+    display: none;
+  }
 }
 
 /* The child's profile on a phone */

@@ -133,7 +133,7 @@ export default function Landing() {
       <div className="atlas-band" />
       <header className="lp-top">
         <a className="lp-brand" href="/" aria-label="Mirodil">
-          <img src="/brand/logo-row.svg" alt="" width={160} height={44} />
+          <img src="/brand/logo-row.svg" alt="" width={156} height={44} />
         </a>
         <div className="lp-top-right">
           <nav className="lp-langs" aria-label="Til / Язык / Language">
