@@ -11,13 +11,13 @@ import type { Lang } from "./types";
 type T = Record<Lang, string>;
 
 /** Where parents write about their data. Change here, and the page follows. */
-export const PRIVACY_EMAIL = "privacy@mirodil.site";
+export const PRIVACY_EMAIL = "mirodil.app@gmail.com";
 
 /** The date of the current version. */
 export const PRIVACY_UPDATED: T = {
-  uz: "2026-yil 8-dekabr",
-  ru: "8 декабря 2026 года",
-  en: "8 December 2026",
+  uz: "2026-yil 24-dekabr",
+  ru: "24 декабря 2026 года",
+  en: "24 December 2026",
 };
 
 export interface Block {
