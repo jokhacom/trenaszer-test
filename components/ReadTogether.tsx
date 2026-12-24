@@ -5,6 +5,7 @@ import { useBackSteps } from "@/lib/back";
 import { GENTLE_WRONG, PRAISE, tr } from "@/lib/i18n";
 import { vary } from "@/lib/ladder";
 import { recordReading } from "@/lib/progress";
+import { shuffled } from "@/lib/shuffle";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { storiesFor, type Story } from "@/lib/stories";
 import { playAgain, playDone, playRight } from "@/lib/sound";
@@ -45,19 +46,6 @@ export default function ReadTogether({ lang, grade }: { lang: Lang; grade: Grade
     );
   }
   return <StoryView key={story.id} story={story} lang={lang} grade={grade} onBack={() => setStory(null)} />;
-}
-
-function shuffled(n: number, seed: string): number[] {
-  // Same order for the same question, different from the stored one.
-  const idx = Array.from({ length: n }, (_, i) => i);
-  let h = 0;
-  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  for (let i = n - 1; i > 0; i--) {
-    h = (h * 1103515245 + 12345) >>> 0;
-    const j = h % (i + 1);
-    [idx[i], idx[j]] = [idx[j], idx[i]];
-  }
-  return idx;
 }
 
 function StoryView({ story, lang, grade, onBack }: { story: Story; lang: Lang; grade: Grade; onBack: () => void }) {

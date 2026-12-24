@@ -17,6 +17,7 @@ import BondsGame from "./BondsGame";
 import TimesGame from "./TimesGame";
 import type { Game } from "./Ladder";
 import Ladder from "./Ladder";
+import EnglishLesson from "./EnglishLesson";
 import Listen from "./Listen";
 import PhotoFlow from "./PhotoFlow";
 import ParentReport from "./ParentReport";
@@ -36,7 +37,7 @@ import RewardsAlbum, { type AlbumTab } from "./RewardsAlbum";
 type Screen = "welcome" | "home" | "lessons" | "practice" | "parents" | "report" | "history" | "results" | "rewards" | Activity;
 
 /** Screens that keep the child's place while another one (a game, the rewards, the settings) is open over them. */
-const KEEP: Screen[] = ["photo", "session", "practice", "read", "bar", "bonds", "times"];
+const KEEP: Screen[] = ["photo", "session", "practice", "read", "english", "bar", "bonds", "times"];
 
 /** The sections of the bar at the bottom. */
 const TABS: { screen: Screen; icon: IconName; label: Key }[] = [
@@ -254,6 +255,8 @@ export default function App() {
         return <Session lang={lang} grade={grade} onHome={home} onGame={openGame} />;
       case "read":
         return <ReadTogether lang={lang} grade={grade} />;
+      case "english":
+        return <EnglishLesson lang={lang} grade={grade} />;
       case "parents":
         return adult ? (
           <Parents profile={p} cloud={cloud} notice={notice} askPassword={newPassword} onLoggedIn={() => afterLogin("ok")} onOpen={show} />
