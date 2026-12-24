@@ -159,7 +159,7 @@ export default function Drill({
           </div>
           <div className="task-card" style={{ textAlign: "center" }}>
             <div className="muted" style={{ fontWeight: 800 }}>
-              {t("drillProgress", { i: Math.min(solved.length + 1, n), n })} · {tr(lang, "drillPick")}
+              {t("drillProgress", { i: Math.min(solved.length + 1, n), n })} · {tr(lang, drill.kind === "match" ? "drillPair" : "drillPick")}
             </div>
             <div className="task-text" style={{ margin: "8px 0" }}>
               {item.prompt}

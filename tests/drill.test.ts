@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gapCount, shuffleFor } from "@/lib/drill";
+import { gapCount, isMatching, shuffleFor } from "@/lib/drill";
 import { checkDrill, type RawDrill } from "@/lib/server/ai";
 
 const raw = (over: Partial<RawDrill> = {}): RawDrill => ({
@@ -98,5 +98,55 @@ describe("checkDrill with prepositions (choice between different words)", () => 
 
   it("still rejects a rule that fills in a gap", () => {
     expect(checkDrill(prepositions({ rule: "Запомни: гуляем по улицам, брат зайдёт перед отъездом." }), "ru")).toEqual({ ok: false, reason: "rule-leak" });
+  });
+});
+
+describe("isMatching", () => {
+  it("sees matching exercises in three languages, not ordinary tasks", () => {
+    expect(isMatching("Правильно соотнесите нарицательные имена существительные с собственными.")).toBe(true);
+    expect(isMatching("Соедини слова и картинки")).toBe(true);
+    expect(isMatching("So‘zlarni moslashtiring")).toBe(true);
+    expect(isMatching("Match the words with the pictures")).toBe(true);
+    expect(isMatching("The football match lasts 90 minutes")).toBe(false);
+    expect(isMatching("Соединили две ленты: 5 см и 7 см. Какова длина?")).toBe(false);
+  });
+});
+
+describe("checkDrill with pairs to match", () => {
+  const PAIRS: [string, string][] = [
+    ["кот", "Пушок"], ["дядя", "Джамшид"], ["пёс", "Дружок"], ["бабушка", "Римма"], ["корова", "Зорька"],
+    ["медресе", "Кукельдаш"], ["река", "Амударья"], ["площадь", "Регистан"], ["город", "Нукус"], ["улица", "Ш. Бурханова"],
+    ["планета", "Юпитер"], ["республика", "Узбекистан"], ["звезда", "Солнце"], ["попугай", "Кеша"],
+  ];
+  const names = PAIRS.map(([, name]) => name);
+  const matching = (over: Partial<RawDrill> = {}): RawDrill =>
+    raw({
+      kind: "match",
+      task: "Соотнесите нарицательные имена с собственными",
+      rule: "Слово «озеро» называет любое озеро. Имя «Севан» — только одно. Спроси себя: чьё это имя?",
+      example_frames: [{ text: "Берём слово «озеро»." }, { text: "Ищем имя озера: Севан." }],
+      // The whole right column as options, as a model may send it.
+      items: PAIRS.map(([prompt], i) => ({ prompt, context: "", options: names, correct: i, hint: "Чьё это имя?" })),
+      ...over,
+    });
+
+  it("goes through all 14 pairs, four options each, with the right pair among them", () => {
+    const r = checkDrill(matching(), "ru");
+    if (!r.ok) throw new Error(r.reason);
+    expect(r.drill.kind).toBe("match");
+    expect(r.drill.items.map((it) => [it.prompt, it.options[it.answer]])).toEqual(PAIRS);
+    expect(r.drill.items.every((it) => it.options.length === 4 && new Set(it.options).size === 4)).toBe(true);
+  });
+
+  it("never names a pair in the rule, slides or hints", () => {
+    expect(checkDrill(matching({ rule: "Например, река — Амударья." }), "ru")).toEqual({ ok: false, reason: "rule-leak" });
+    const items = matching().items;
+    items[0].hint = "Кота зовут Пушок.";
+    items[1].hint = "А город — это Нукус.";
+    const r = checkDrill(matching({ items, example_frames: [{ text: "Планета Юпитер." }, { text: "Озеро Севан." }] }), "ru");
+    if (!r.ok) throw new Error(r.reason);
+    expect(r.drill.items[0].hint).toBeUndefined();
+    expect(r.drill.items[1].hint).toBeUndefined();
+    expect(r.drill.example).toEqual([]);
   });
 });
