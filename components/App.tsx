@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BackLevel, goBack, useBackSteps } from "@/lib/back";
 import { catchUp, CLOTH_ROWS, clothOf, rowsWoven } from "@/lib/atlas";
 import { goalsToday, type Goal } from "@/lib/daily";
@@ -19,14 +19,14 @@ import type { Game } from "./Ladder";
 import Ladder from "./Ladder";
 import EnglishLesson from "./EnglishLesson";
 import Listen from "./Listen";
-import PhotoFlow from "./PhotoFlow";
+import PhotoFlow, { type Begin } from "./PhotoFlow";
 import ParentReport from "./ParentReport";
 import ReadTogether from "./ReadTogether";
 import Session from "./Session";
 import Mirodil from "./Mirodil";
 import CloudCard from "./CloudCard";
 import Icon, { type IconName } from "./Icon";
-import { Bar, Candy, Flower, StarArt, Tile, type Tone } from "./Art";
+import { Bar, Candy, Flower, PhoneArt, StarArt, Tile, type Tone } from "./Art";
 import Lessons, { ACTIVITIES, SubjectCards, Topics, type Activity } from "./Lessons";
 import Loom from "./Loom";
 import Parents, { ParentGate } from "./Parents";
@@ -103,6 +103,11 @@ export default function App() {
   const [rewards, setRewards] = useState<Rewards>({ candies: 0 });
   // The first step of the photo screen has its own quiet page; the steps after it look like a lesson.
   const [photoStart, setPhotoStart] = useState(true);
+  const [begin, setBegin] = useState<Begin | undefined>(undefined);
+  const photoOpen = open.includes("photo");
+  useEffect(() => {
+    if (!photoOpen) setBegin(undefined);
+  }, [photoOpen]);
   const [album, setAlbum] = useState<AlbumTab>("medals");
   // The parents' section is open until they leave it.
   const [adult, setAdult] = useState(false);
@@ -253,7 +258,7 @@ export default function App() {
       case "history":
         return <LearningHistory lang={lang} />;
       case "photo":
-        return <PhotoFlow lang={lang} grade={grade} ai={ai} onHome={home} onGame={openGame} onStart={setPhotoStart} />;
+        return <PhotoFlow lang={lang} grade={grade} ai={ai} onHome={home} onGame={openGame} onStart={setPhotoStart} begin={begin} />;
       case "session":
         return <Session lang={lang} grade={grade} onHome={home} onGame={openGame} />;
       case "read":
@@ -418,6 +423,10 @@ export default function App() {
             profile={profile}
             candies={rewards.candies}
             onOpen={show}
+            onPhoto={(b) => {
+              setBegin(b);
+              show("photo");
+            }}
             onAlbum={(t) => {
               setAlbum(t);
               openTab("rewards");
@@ -585,14 +594,61 @@ function TopChips({ profile, candies, onChange, children }: { profile: Profile; 
 
 const GOAL_TEXT: Record<Goal["id"], Key> = { math: "goalMath", read: "goalRead", sticker: "goalSticker", candies: "goalCandies" };
 
-function Home({ profile, candies, onOpen, onAlbum }: { profile: Profile; candies: number; onOpen: (s: Screen) => void; onAlbum: (t: AlbumTab) => void }) {
+/** The main thing on the home screen: a photo of the task, in one tap. */
+function PhotoCard({ lang, onOpen, onPhoto }: { lang: Lang; onOpen: () => void; onPhoto: (b: Begin) => void }) {
+  const gallery = useRef<HTMLInputElement>(null);
+  return (
+    <section className="card photo-card">
+      <Tile icon="photo" tone="green" size={96} />
+      <button className="photo-card-words" onClick={onOpen}>
+        <b>
+          {tr(lang, "photoShort")} <Icon name="next" size={20} />
+        </b>
+        <span>{tr(lang, "photoCard")}</span>
+      </button>
+      <button className="btn btn-primary" onClick={() => onPhoto("camera")}>
+        <Icon name="photo" size={28} /> {tr(lang, "takePhoto")}
+      </button>
+      <PhoneArt />
+      <button className="btn photo-card-gallery" onClick={() => gallery.current?.click()}>
+        <Icon name="image" size={28} /> <span>{tr(lang, "orGallery")}</span>
+      </button>
+      <input
+        ref={gallery}
+        className="file-hidden"
+        type="file"
+        accept="image/*"
+        tabIndex={-1}
+        aria-hidden
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) onPhoto(file);
+        }}
+      />
+    </section>
+  );
+}
+
+function Home({
+  profile,
+  candies,
+  onOpen,
+  onPhoto,
+  onAlbum,
+}: {
+  profile: Profile;
+  candies: number;
+  onOpen: (s: Screen) => void;
+  onPhoto: (b: Begin) => void;
+  onAlbum: (t: AlbumTab) => void;
+}) {
   const { lang } = profile;
   const cloth = clothOf(rowsWoven());
   const goals = goalsToday(candies);
   const quick: { icon: IconName; tone: Tone; label: Key; go: () => void }[] = [
-    { icon: "timer", tone: "violet", label: "tenMinutes", go: () => onOpen("session") },
+    { icon: "timer", tone: "green", label: "tenMinutes", go: () => onOpen("session") },
+    { icon: "math", tone: "violet", label: "subjMath", go: () => onOpen("topics") },
     { icon: "book", tone: "blue", label: "subjReading", go: () => onOpen("read") },
-    { icon: "photo", tone: "green", label: "photoShort", go: () => onOpen("photo") },
     { icon: "smile", tone: "pink", label: "stickersTitle", go: () => onAlbum("stickers") },
   ];
 
@@ -607,6 +663,8 @@ function Home({ profile, candies, onOpen, onAlbum }: { profile: Profile; candies
           <p>{tr(lang, "hiMore")}</p>
         </div>
       </div>
+
+      <PhotoCard lang={lang} onOpen={() => onOpen("photo")} onPhoto={onPhoto} />
 
       <section className="card atlas-card">
         <h2>
