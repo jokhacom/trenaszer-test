@@ -112,6 +112,12 @@ const S = {
 
   // Photo
   takePhoto: { uz: "Suratga olish", ru: "Сфотографировать", en: "Take a photo" },
+  photoCard: {
+    uz: "Masalani suratga ol va Mirodil bilan birga yech!",
+    ru: "Сфотографируй задачу и решай её вместе с Миродилом!",
+    en: "Take a photo of a problem and solve it with Mirodil!",
+  },
+  orGallery: { uz: "Yoki galereyadan yuklash", ru: "Или загрузить из галереи", en: "Or upload from gallery" },
   photoLead: { uz: "Masalani suratga ol yoki rasmni yukla", ru: "Сфотографируй задачу или загрузи фотографию", en: "Take a photo of a problem or upload a picture" },
   photoDrop: { uz: "Suratni shu yerga tashla", ru: "Перетащи фотографию сюда", en: "Drag a picture here" },
   fromGallery: { uz: "Galereyadan yuklash", ru: "Загрузить из галереи", en: "Upload from gallery" },

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { gradeLabel, tr, type Key } from "@/lib/i18n";
 import { makeLesson, TOPIC_NAMES, TOPICS_BY_GRADE } from "@/lib/problems";
-import { loadPhotoStat, subjectProgress, TOPIC_GOAL, topicShare, weakTopics, type Profile } from "@/lib/progress";
+import { subjectProgress, TOPIC_GOAL, topicShare, weakTopics, type Profile } from "@/lib/progress";
 import type { Lesson } from "@/lib/types";
 import { Bar, Tile, Trophy, type Tone } from "./Art";
 import Icon, { type IconName } from "./Icon";
@@ -31,9 +31,10 @@ export function SubjectCards({ profile, onOpen, small }: { profile: Profile; onO
   const cards: { id: Activity; note: string; share?: number }[] = [
     { id: "topics", note: fill(tr(lang, "topicsDone"), p.math.done, p.math.total), share: p.math.share },
     { id: "read", note: fill(tr(lang, "storiesDone"), p.reading.done, p.reading.total), share: p.reading.share },
-    // The home screen keeps its three cards; English is in the lessons section, for grades that have books.
-    ...(!small && p.english.total ? [{ id: "english" as const, note: fill(tr(lang, "englishDone"), p.english.done, p.english.total), share: p.english.share }] : []),
-    { id: "photo", note: small ? fill(tr(lang, "photoDone"), loadPhotoStat().selfSolved) : tr(lang, "photoDesc") },
+    // For grades that have books.
+    ...(p.english.total ? [{ id: "english" as const, note: fill(tr(lang, "englishDone"), p.english.done, p.english.total), share: p.english.share }] : []),
+    // On the home screen the photo task has its own big card.
+    ...(small ? [] : [{ id: "photo" as const, note: tr(lang, "photoDesc") }]),
   ];
   return (
     <div className={small ? "subjects small" : "subjects"}>
