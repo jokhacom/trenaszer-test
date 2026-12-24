@@ -7,6 +7,12 @@ export function fmt(n: number): string {
   return Math.abs(n) >= 1000 ? n.toLocaleString("ru-RU").replace(/\s/g, "\u00a0") : String(n);
 }
 
+/** 3.07 as it is written at school: «3,07», in English "3.07". */
+export function dec(lang: Lang, n: number): string {
+  const s = String(Math.round(n * 100) / 100);
+  return lang === "en" ? s : s.replace(".", ",");
+}
+
 /** Russian plural form: [1 яблоко, 2 яблока, 5 яблок]. */
 export function ruPlural(n: number, forms: [string, string, string]): string {
   const n10 = n % 10;

@@ -100,6 +100,67 @@ const fracCompare: TopicSpec<Frac> = {
   },
 };
 
+// ---------- 3/8 and 5/8, then 2/3 and 5/9: which is bigger? ----------
+
+interface Two extends Frac {
+  c: number;
+  d: number;
+}
+
+const inD = (p: Two) => {
+  const D = lcm(p.b, p.d);
+  return { D, x: (p.a * D) / p.b, y: (p.c * D) / p.d };
+};
+const bigger = (p: Two) => (inD(p).x > inD(p).y ? { a: p.a, b: p.b } : { a: p.c, b: p.d });
+
+const fracOrder: TopicSpec<Two> = {
+  topic: "fracOrder",
+  name: { uz: "Qaysi kasr katta?", ru: "Какая дробь больше?", en: "Which fraction is bigger?" },
+  other: {
+    uz: "Boshqa yo‘l: har bir kasrni yarim bilan solishtirish.",
+    ru: "Другой способ: сравнить каждую дробь с половиной.",
+    en: "Another way: compare each fraction with a half.",
+  },
+  // Equal parts in grade 2; in grade 3 one bottom number is a multiple of the other.
+  gen(r, g) {
+    let b = int(r, g === 2 ? 5 : 2, g === 2 ? 12 : 6);
+    let d = g === 2 ? b : b * int(r, 2, Math.floor(12 / b));
+    if (r() < 0.5) [b, d] = [d, b];
+    return { b, d, a: int(r, 1, b - 1), c: int(r, 1, d - 1) };
+  },
+  valid: (p) => p.a !== p.c && inD(p).x !== inD(p).y,
+  answer: (p) => bigger(p).a,
+  task: (p, l) =>
+    t(l, {
+      uz: `${p.a}/${p.b} va ${p.c}/${p.d}. Qaysi kasr katta? Uning yuqoridagi sonini yoz.`,
+      ru: `${p.a}/${p.b} и ${p.c}/${p.d}. Какая дробь больше? Напиши её верхнее число.`,
+      en: `${p.a}/${p.b} and ${p.c}/${p.d}. Which fraction is bigger? Write its top number.`,
+    }),
+  hint: (p, l) =>
+    p.b === p.d
+      ? t(l, { uz: "Qismlar bir xil. Qaysi kasrda ular ko‘proq olingan?", ru: "Части одинаковые. В какой дроби их взяли больше?", en: "The parts are equal. Which fraction takes more of them?" })
+      : t(l, { uz: "Qismlar har xil. Avval ikkala kasrni bir xil qismlarda yoz.", ru: "Части разные. Сначала запиши обе дроби в одинаковых частях.", en: "The parts are different. First write both fractions in equal parts." }),
+  question: (p, l) => fracOrder.together(p, l)[0],
+  together(p, l) {
+    const { D, x, y } = inD(p);
+    const last = { prompt: t(l, { uz: "Qaysi kasr katta? Uning yuqoridagi sonini yoz.", ru: "Какая дробь больше? Напиши её верхнее число.", en: "Which fraction is bigger? Write its top number." }), expect: bigger(p).a, visual: fracOrder.own!(p, l) };
+    if (p.b === p.d) return [{ prompt: t(l, { uz: "Butun nechta teng qismga bo‘lingan?", ru: "На сколько равных частей разделено целое?", en: "How many equal parts is the whole cut into?" }), expect: D }, last];
+    return [p.b === D ? { prompt: `${p.c}/${p.d} = ?/${D}`, expect: y } : { prompt: `${p.a}/${p.b} = ?/${D}`, expect: x }, last];
+  },
+  own: (p) => strips(strip(p.b, p.a, `${p.a}/${p.b}`), strip(p.d, p.c, `${p.c}/${p.d}`)),
+  frames(p, l) {
+    const { D, x, y } = inD(p);
+    const big = bigger(p);
+    return [
+      { text: t(l, { uz: `${p.a}/${p.b} va ${p.c}/${p.d}. Ikkalasini chizamiz.`, ru: `${p.a}/${p.b} и ${p.c}/${p.d}. Нарисуем обе.`, en: `${p.a}/${p.b} and ${p.c}/${p.d}. Draw both.` }), visual: fracOrder.own!(p, l) },
+      p.b === p.d
+        ? { text: t(l, { uz: "Qismlar bir xil, ularni sanash mumkin.", ru: "Части одинаковые, их можно считать.", en: "The parts are equal, so we can count them." }), visual: fracOrder.own!(p, l) }
+        : { text: `${t(l, { uz: "Bir xil qismlarda yozamiz.", ru: "Запишем в одинаковых частях.", en: "Write them in equal parts." })} ${p.b === D ? `${p.c}/${p.d} = ${y}/${D}` : `${p.a}/${p.b} = ${x}/${D}`}.`, visual: strips(strip(D, x, `${x}/${D}`), strip(D, y, `${y}/${D}`)) },
+      { text: t(l, { uz: `Katta kasr: ${big.a}/${big.b}.`, ru: `Больше ${big.a}/${big.b}.`, en: `The bigger one is ${big.a}/${big.b}.` }), visual: strips(strip(D, x, `${x}/${D}`), strip(D, y, `${y}/${D}`)) },
+    ];
+  },
+};
+
 // ---------- 2/3 = ?/12 and 8/12 = ?/3 ----------
 
 interface Same extends Frac {
@@ -378,4 +439,4 @@ const fracSet: TopicSpec<OfSet> = {
   ],
 };
 
-export const FRACTION_SPECS = { fracPart, fracCompare, fracEq, fracSimple, fracAdd, mixed, fracSet };
+export const FRACTION_SPECS = { fracPart, fracCompare, fracOrder, fracEq, fracSimple, fracAdd, mixed, fracSet };

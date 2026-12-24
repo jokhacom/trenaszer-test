@@ -12,6 +12,10 @@ describe("splitEquation", () => {
     expect(splitEquation("Рисуем группы.")).toEqual({ words: "Рисуем группы.", equations: [] });
   });
 
+  it("keeps decimals whole", () => {
+    expect(splitEquation("Делим. 3,6 : 4 = 0,9")).toEqual({ words: "Делим.", equations: ["3,6 : 4 = 0,9"] });
+  });
+
   it("does not take a colon after a number for division", () => {
     expect(splitEquation("В первой рамке 10, во второй 1: 10 + 1 = 11")).toEqual({ words: "В первой рамке 10, во второй 1:", equations: ["10 + 1 = 11"] });
   });

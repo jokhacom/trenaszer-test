@@ -54,7 +54,42 @@ export type Topic =
   | "fracSimple"
   | "fracAdd"
   | "mixed"
-  | "fracSet";
+  | "fracSet"
+  | "fracOrder"
+  | "ordinal"
+  | "money"
+  | "change"
+  | "length"
+  | "scale"
+  | "units"
+  | "clock"
+  | "duration"
+  | "shapes"
+  | "solids"
+  | "shapePattern"
+  | "angles"
+  | "parallel"
+  | "perimeter"
+  | "area"
+  | "missingSide"
+  | "composite"
+  | "degrees"
+  | "symmetry"
+  | "nets"
+  | "pictograph"
+  | "barGraph"
+  | "table"
+  | "lineGraph"
+  | "pieChart"
+  | "decPlace"
+  | "decFrac"
+  | "decCompare"
+  | "decRound"
+  | "decAdd"
+  | "decMult"
+  | "decDiv";
+
+export type ShapeKind = "circle" | "halfCircle" | "triangle" | "square" | "pentagon" | "hexagon" | "cube" | "cylinder" | "cone" | "sphere";
 
 /** One interactive step: the child answers with a number or picks an option. */
 export interface Step {
@@ -105,7 +140,35 @@ export type Visual =
   /** Strips cut into equal parts, `shaded` of them coloured. `total` is written over the first strip. */
   | { kind: "fraction"; rows: { parts: number; shaded: number; label?: string }[]; total?: string }
   /** A piece of the number line with a mark on it; without `ends` the numbers at the ends are "?". */
-  | { kind: "line"; from: number; to: number; mark: number; ends?: boolean }
+  | { kind: "line"; from: number; to: number; mark: number; ends?: boolean; /** How to write from, mark and to (decimals). */ text?: string[] }
+  /** Things in a row with an arrow at the side we count from; `mark` rings one of them. */
+  | { kind: "queue"; items: string[]; from: "left" | "right"; mark?: number }
+  /** Notes, or round coins, with their value written on them. */
+  | { kind: "money"; items: string[]; coins?: boolean }
+  /** A pencil lying on a ruler. */
+  | { kind: "ruler"; from: number; to: number; max: number }
+  /** Kitchen scales or a jug: numbers at every `major`, small marks at every `minor`. */
+  | { kind: "gauge"; shape: "dial" | "jug"; max: number; major: number; minor: number; value: number }
+  /** One clock, or two with an arrow between them. */
+  | { kind: "clock"; times: { h: number; m: number }[] }
+  /** Flat or solid shapes, null = "?"; `row` keeps the size and the way they face equal (patterns). */
+  | { kind: "shapes"; items: (ShapeKind | null)[]; mark?: number[]; row?: boolean }
+  /** A figure with straight sides on a grid. `sides` are the labels of its sides, starting from the first point. */
+  | { kind: "figure"; points: [number, number][]; grid?: boolean; sides?: string[]; cuts?: [number, number][][]; right?: boolean; parallel?: boolean }
+  /** An angle on a protractor, measured from the right. */
+  | { kind: "angle"; deg: number }
+  /** Coloured cells with a mirror line in the middle; `added` are the ones coloured to finish the picture. */
+  | { kind: "cells"; cols: number; rows: number; on: [number, number][]; added?: [number, number][] }
+  /** A net: squares with numbers on them. */
+  | { kind: "net"; cells: { at: [number, number]; n: number; mark?: boolean }[] }
+  /** Picture graph; one picture stands for `each` things. */
+  | { kind: "picto"; emoji: string; each: number; rows: { label: string; n: number }[] }
+  | { kind: "chart"; type: "bar" | "line"; labels: string[]; values: number[]; step: number; mark?: number[] }
+  | { kind: "table"; head: string[]; rows: string[][] }
+  /** Slices a/b of a circle with their names. */
+  | { kind: "pie"; parts: { label: string; a: number; b: number }[]; mark?: number }
+  /** Hundred squares, one row for each number given in hundredths. */
+  | { kind: "hundred"; rows: number[] }
   | { kind: "bar"; spec: BarSpec };
 
 /** One slide of a solved example: a short sentence and a picture. */

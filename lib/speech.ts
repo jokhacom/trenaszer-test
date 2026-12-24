@@ -91,6 +91,8 @@ function sayFraction(top: string, bottom: string, lang: Lang): string {
 export function forSpeech(text: string, lang: Lang): string {
   let s = text.replace(/…/g, ", ").replace(/[«»"“”]/g, "").replace(/≈/g, { uz: " taxminan ", ru: " примерно ", en: " is about " }[lang]);
   s = s.replace(/(\d+|\?)\/(\d+)/g, (_, a: string, b: string) => sayFraction(a, b, lang));
+  // "14:45" is a time, not a division (that has spaces: "24 : 4").
+  s = s.replace(/(?<![\d:])(\d{1,2}):([0-5]\d)(?![\d:])(?!\s*=)/g, "$1 $2");
   // Signs between numbers only; dashes inside words stay as they are.
   for (const [re, word] of SIGNS[lang]) {
     s = s.replace(new RegExp(`(?<=[\\d\\s?])${re.source}(?=[\\s\\d?]|$)`, "g"), word);

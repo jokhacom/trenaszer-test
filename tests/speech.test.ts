@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { pickVoice } from "../lib/speech";
+import { forSpeech, pickVoice } from "../lib/speech";
 
 const v = (name: string, lang: string) => ({ name, lang, voiceURI: name, default: false, localService: true }) as SpeechSynthesisVoice;
 
@@ -59,4 +59,10 @@ describe("speak", () => {
     await new Promise((r) => setTimeout(r, 20));
     expect(played).toHaveLength(1);
   });
+});
+
+it("reads 14:45 as a time and 24 : 4 as division", () => {
+  expect(forSpeech("Урок начался в 14:45.", "ru")).toBe("Урок начался в 14 45.");
+  expect(forSpeech("24 : 4 = 6", "ru")).toContain("разделить на");
+  expect(forSpeech("24:12=2", "ru")).toContain("разделить на");
 });

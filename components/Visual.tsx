@@ -6,6 +6,7 @@ import type { BlockRow, Lang, Visual as V } from "@/lib/types";
 import { fmt } from "@/lib/words";
 import BarDiagram from "./BarDiagram";
 import MathText from "./MathText";
+import { Angle, Cells, Chart, Clocks, Figure, GaugePicture, Hundreds, Money, Net, Picto, Pie, Queue, Ruler, Shapes, Table } from "./VisualMore";
 
 export default function Visual({ v, lang }: { v: V; lang: Lang }) {
   switch (v.kind) {
@@ -43,6 +44,36 @@ export default function Visual({ v, lang }: { v: V; lang: Lang }) {
       return <Strips rows={v.rows} total={v.total} />;
     case "line":
       return <NumberLine {...v} />;
+    case "queue":
+      return <Queue {...v} />;
+    case "money":
+      return <Money {...v} />;
+    case "ruler":
+      return <Ruler {...v} lang={lang} />;
+    case "gauge":
+      return <GaugePicture {...v} lang={lang} />;
+    case "clock":
+      return <Clocks times={v.times} />;
+    case "shapes":
+      return <Shapes {...v} />;
+    case "figure":
+      return <Figure {...v} />;
+    case "angle":
+      return <Angle deg={v.deg} />;
+    case "cells":
+      return <Cells {...v} />;
+    case "net":
+      return <Net cells={v.cells} />;
+    case "picto":
+      return <Picto {...v} />;
+    case "chart":
+      return <Chart {...v} />;
+    case "table":
+      return <Table head={v.head} rows={v.rows} />;
+    case "pie":
+      return <Pie {...v} />;
+    case "hundred":
+      return <Hundreds rows={v.rows} />;
     case "bar":
       return <BarDiagram spec={v.spec} lang={lang} />;
   }
@@ -177,17 +208,22 @@ const orAsk = (n: number | null) => (n === null ? "?" : fmt(n));
 
 /** The whole on top, its parts below. */
 function Bond({ whole, parts }: { whole: number | null; parts: (number | null)[] }) {
-  const xs = parts.map((_, i) => 130 + (i - (parts.length - 1) / 2) * 110);
+  const width = Math.max(260, parts.length * 86);
+  const mid = width / 2;
+  const gap = parts.length > 2 ? 84 : 110;
+  const xs = parts.map((_, i) => mid + (i - (parts.length - 1) / 2) * gap);
+  // "10 000" must fit into its circle.
+  const size = (n: number | null) => ({ fontSize: orAsk(n).length > 5 ? 17 : orAsk(n).length > 3 ? 20 : undefined });
   return (
     <div className="vis vis-bond">
-      <svg viewBox="0 0 260 150" role="img" aria-label={`${orAsk(whole)} = ${parts.map(orAsk).join(" + ")}`}>
+      <svg viewBox={`0 0 ${width} 150`} role="img" aria-label={`${orAsk(whole)} = ${parts.map(orAsk).join(" + ")}`}>
         {xs.map((x, i) => (
-          <line key={i} x1="130" y1="40" x2={x} y2="112" />
+          <line key={i} x1={mid} y1="40" x2={x} y2="112" />
         ))}
-        {[{ x: 130, y: 36, n: whole }, ...parts.map((n, i) => ({ x: xs[i], y: 112, n }))].map((c, i) => (
+        {[{ x: mid, y: 36, n: whole }, ...parts.map((n, i) => ({ x: xs[i], y: 112, n }))].map((c, i) => (
           <g key={i} className={c.n === null ? "ask" : i === 0 ? "whole" : "part"}>
             <circle cx={c.x} cy={c.y} r="32" />
-            <text x={c.x} y={c.y + 9}>
+            <text x={c.x} y={c.y + 9} style={size(c.n)}>
               {orAsk(c.n)}
             </text>
           </g>
@@ -268,23 +304,24 @@ function Strips({ rows, total }: { rows: { parts: number; shaded: number; label?
   );
 }
 
-function NumberLine({ from, to, mark, ends }: { from: number; to: number; mark: number; ends?: boolean }) {
+function NumberLine({ from, to, mark, ends, text }: { from: number; to: number; mark: number; ends?: boolean; text?: string[] }) {
+  const [a, m, b] = text ?? [from, mark, to].map(fmt);
   const x = (n: number) => 40 + ((n - from) / (to - from)) * 220;
   // The number over the mark stays inside the picture.
   const label = Math.min(Math.max(x(mark), 44), 256);
   return (
     <div className="vis vis-line">
-      <svg viewBox="0 0 300 96" role="img" aria-label={`${ends ? fmt(from) : "?"} … ${fmt(mark)} … ${ends ? fmt(to) : "?"}`}>
+      <svg viewBox="0 0 300 96" role="img" aria-label={`${ends ? a : "?"} … ${m} … ${ends ? b : "?"}`}>
         <line x1="24" y1="54" x2="276" y2="54" />
         {Array.from({ length: 11 }, (_, i) => (
           <line key={i} x1={40 + i * 22} x2={40 + i * 22} y1={i % 5 === 0 ? 42 : 48} y2={i % 5 === 0 ? 66 : 60} />
         ))}
         <circle cx={x(mark)} cy="54" r="7" />
         <text x={label} y="28" className="mark">
-          {fmt(mark)}
+          {m}
         </text>
-        <text x="42" y="88">{ends ? fmt(from) : "?"}</text>
-        <text x="258" y="88">{ends ? fmt(to) : "?"}</text>
+        <text x="42" y="88">{ends ? a : "?"}</text>
+        <text x="258" y="88">{ends ? b : "?"}</text>
       </svg>
     </div>
   );

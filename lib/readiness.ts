@@ -33,6 +33,17 @@ export const BUILDS_ON: Partial<Record<Topic, Topic | Topic[]>> = {
   wordUnits: "wordShare",
   fracAdd: ["fracPart", "fracEq"],
   fracSimple: "fracEq",
+  fracOrder: ["fracEq", "fracPart"],
+  duration: "units",
+  area: "mult",
+  composite: "missingSide",
+  decFrac: "decPlace",
+  decCompare: "decPlace",
+  decRound: "decPlace",
+  decAdd: "decPlace",
+  decMult: "decAdd",
+  decDiv: "decMult",
+  pieChart: "fracSet",
 };
 
 /**

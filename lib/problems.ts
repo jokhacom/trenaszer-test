@@ -8,7 +8,11 @@
 // the tasks are our own. Newer topics live in lib/math.
 
 import { parseSimpleExample } from "./expression";
+import { DATA_SPECS } from "./math/data";
+import { DECIMAL_SPECS } from "./math/decimals";
 import { FRACTION_SPECS } from "./math/fractions";
+import { MEASURE_SPECS } from "./math/measure";
+import { SHAPE_SPECS } from "./math/shapes";
 import { ADD, answerWord, assembleStep, int, opOptions, pick, similar, similarTask, SUB, t, two, type Rng, type Spec } from "./math/spec";
 import { WHOLE_SPECS } from "./math/whole";
 import type { BarSpec, Frame, Grade, Lang, Lesson, Step, Topic, Visual } from "./types";
@@ -1164,7 +1168,7 @@ wordLess.frames = wordFrames(wordLess, "less", "−", { uz: "«Kam» — shuncha
 
 // ---------- Registry ----------
 
-const NEW_SPECS = { ...WHOLE_SPECS, ...FRACTION_SPECS };
+const NEW_SPECS = { ...WHOLE_SPECS, ...FRACTION_SPECS, ...DECIMAL_SPECS, ...MEASURE_SPECS, ...SHAPE_SPECS, ...DATA_SPECS };
 type NewTopic = keyof typeof NEW_SPECS;
 const fromSpecs = (key: "name" | "other") => Object.fromEntries(Object.entries(NEW_SPECS).map(([k, s]) => [k, s[key]])) as Record<NewTopic, Tr>;
 
@@ -1197,6 +1201,9 @@ export interface Unit {
   topics: Topic[];
 }
 
+const MONEY_AND_MEASURING: Tr = { uz: "Pul, o‘lchash va vaqt", ru: "Деньги, измерения и время", en: "Money, measuring and time" };
+const SHAPES: Tr = { uz: "Shakllar", ru: "Фигуры", en: "Shapes" };
+const GRAPHS: Tr = { uz: "Jadval va diagrammalar", ru: "Таблицы и графики", en: "Tables and graphs" };
 const FRACTIONS: Tr = { uz: "Kasrlar", ru: "Дроби", en: "Fractions" };
 const TIMES_AND_DIVIDE: Tr = { uz: "Ko‘paytirish va bo‘lish", ru: "Умножение и деление", en: "Multiplying and dividing" };
 const ADD_AND_TAKE: Tr = { uz: "Qo‘shish va ayirish", ru: "Сложение и вычитание", en: "Adding and subtracting" };
@@ -1208,27 +1215,39 @@ const ADD_AND_TAKE: Tr = { uz: "Qo‘shish va ayirish", ru: "Сложение и
  */
 export const UNITS_BY_GRADE: Record<Grade, Unit[]> = {
   1: [
-    { title: { uz: "10 gacha sonlar", ru: "Числа до 10", en: "Numbers to 10" }, topics: ["bonds"] },
+    { title: { uz: "10 gacha sonlar", ru: "Числа до 10", en: "Numbers to 10" }, topics: ["bonds", "ordinal"] },
     { title: { uz: "20 gacha qo‘shish va ayirish", ru: "Сложение и вычитание до 20", en: "Adding and subtracting to 20" }, topics: ["add10", "sub10", "add3", "wordTotal", "wordRemain", "wordDiff"] },
     { title: { uz: "Teng guruhlar", ru: "Равные группы", en: "Equal groups" }, topics: ["groups", "shareOut"] },
     { title: { uz: "100 gacha sonlar", ru: "Числа до 100", en: "Numbers to 100" }, topics: ["place", "pattern", "addEasy", "subEasy"] },
+    { title: { uz: "Pul, uzunlik va vaqt", ru: "Деньги, длина и время", en: "Money, length and time" }, topics: ["money", "length", "clock"] },
+    { title: SHAPES, topics: ["shapes"] },
+    { title: GRAPHS, topics: ["pictograph"] },
   ],
   2: [
     { title: { uz: "1000 gacha sonlar", ru: "Числа до 1000", en: "Numbers to 1000" }, topics: ["place", "pattern", "evenOdd"] },
     { title: ADD_AND_TAKE, topics: ["addCarry", "subBorrow", "wordTotal", "wordRemain", "wordMore", "wordLess", "wordDiff", "addBig", "subBig"] },
     { title: TIMES_AND_DIVIDE, topics: ["mult", "div"] },
-    { title: FRACTIONS, topics: ["fracPart", "fracCompare", "fracAdd"] },
+    { title: FRACTIONS, topics: ["fracPart", "fracCompare", "fracOrder", "fracAdd"] },
+    { title: MONEY_AND_MEASURING, topics: ["money", "scale", "clock", "units"] },
+    { title: SHAPES, topics: ["solids", "shapePattern"] },
+    { title: GRAPHS, topics: ["pictograph"] },
   ],
   3: [
     { title: { uz: "10 000 gacha sonlar", ru: "Числа до 10 000", en: "Numbers to 10,000" }, topics: ["place", "pattern"] },
     { title: ADD_AND_TAKE, topics: ["addBig", "subBig", "wordMore", "wordLess", "wordDiff"] },
     { title: TIMES_AND_DIVIDE, topics: ["mult", "div", "divRem", "mult2d", "multBig", "divBig", "wordTimes", "wordShare"] },
-    { title: FRACTIONS, topics: ["fracEq", "fracSimple", "fracAdd"] },
+    { title: FRACTIONS, topics: ["fracEq", "fracSimple", "fracOrder", "fracAdd"] },
+    { title: MONEY_AND_MEASURING, topics: ["change", "units", "scale", "duration"] },
+    { title: { uz: "Burchak, perimetr va yuza", ru: "Углы, периметр и площадь", en: "Angles, perimeter and area" }, topics: ["angles", "parallel", "perimeter", "area"] },
+    { title: GRAPHS, topics: ["barGraph"] },
   ],
   4: [
     { title: { uz: "100 000 gacha sonlar", ru: "Числа до 100 000", en: "Numbers to 100,000" }, topics: ["place", "pattern", "round", "factor", "multiple"] },
     { title: { uz: "To‘rt amal", ru: "Четыре действия", en: "The four operations" }, topics: ["addBig", "subBig", "multBig", "mult22", "divBig", "wordTimes", "wordShare", "wordTwo", "wordUnits"] },
     { title: FRACTIONS, topics: ["mixed", "fracAdd", "fracSet"] },
+    { title: { uz: "O‘nli kasrlar", ru: "Десятичные дроби", en: "Decimals" }, topics: ["decPlace", "decFrac", "decCompare", "decRound", "decAdd", "decMult", "decDiv"] },
+    { title: { uz: "Yuza, burchak va simmetriya", ru: "Площадь, углы и симметрия", en: "Area, angles and symmetry" }, topics: ["missingSide", "composite", "degrees", "symmetry", "nets"] },
+    { title: GRAPHS, topics: ["table", "lineGraph", "pieChart"] },
   ],
 };
 
@@ -1379,7 +1398,13 @@ export function pictureNumbers(v: Visual | undefined): string[] {
     case "places":
       return v.digits ? [text(v.n)] : [];
     case "line":
-      return v.ends ? [v.from, v.to].map(text) : [];
+      return v.ends ? (v.text ?? [v.from, v.to].map(text)) : [];
+    case "money":
+      return v.items;
+    case "table":
+      return v.rows.flat();
+    case "figure":
+      return v.sides ?? [];
     default:
       return [];
   }
@@ -1424,7 +1449,7 @@ function build<P>(spec: Spec<P>, p: P, lang: Lang, r: Rng, grade: Grade): Lesson
 export function containsNumber(text: string, n: number): boolean {
   // "12 345" with the space between thousands is one number.
   const plain = text.replace(/(\d)\u00a0(?=\d{3})/g, "$1");
-  return new RegExp(`(?<![\\d.,])${n}(?![\\d.,]?\\d)`).test(plain);
+  return new RegExp(`(?<![\\d.,])${String(n).replace(".", "[.,]")}(?![\\d.,]?\\d)`).test(plain);
 }
 
 export function makeLesson(topic: Topic, lang: Lang, grade: Grade, r: Rng = Math.random): Lesson {

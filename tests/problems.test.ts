@@ -42,7 +42,8 @@ describe("built-in lessons", () => {
             expect(l.exampleFrames?.length ?? 0).toBeGreaterThanOrEqual(3);
             expect(l.own ?? l.figure).toBeDefined();
             expect(l.answer).toBeGreaterThan(0);
-            expect(Number.isInteger(l.answer)).toBe(true);
+            // Whole numbers; decimals have at most two places.
+            expect(l.answer).toBe(topic.startsWith("dec") ? Math.round(l.answer * 100) / 100 : Math.round(l.answer));
             // The last "together" step always leads to the child's own answer.
             expect(l.together[l.together.length - 1].expect).toBe(l.answer);
             expect(l.task).not.toMatch(/undefined|NaN|\$\{/);
@@ -96,9 +97,11 @@ describe("tasks fit the grade", () => {
         ...TOPICS_BY_GRADE[grade].flatMap((topic) => many(grade, (r) => makeLesson(topic, "ru", grade, r))),
         ...many(grade, (r) => makeBarProblem("ru", grade, r)),
       ];
-      for (const { task } of tasks) {
-        expect(seen.get(task) ?? grade, task).toBe(grade);
-        seen.set(task, grade);
+      for (const { task, figure } of tasks) {
+        // "What does the clock show?" is another task when the clock is another.
+        const key = task + JSON.stringify(figure ?? "");
+        expect(seen.get(key) ?? grade, key).toBe(grade);
+        seen.set(key, grade);
       }
     }
   });
