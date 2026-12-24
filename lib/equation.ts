@@ -1,10 +1,10 @@
 // Showing an equation the way a child reads it in a textbook: on its own
 // line, never broken in the middle.
 
-const NUM = "\\(?\\d[\\d\\s]*\\)?";
+const NUM = "\\(?\\d[\\d\\s]*(?:[.,]\\d+)?\\)?";
 // A colon divides in "24 : 4" and "24:4", but not in "во второй 1: 10 + 1 = 11".
 const OP = "(?:\\s*[+\\-−×·*/÷]\\s*|\\s+:\\s*|:(?=\\d))";
-const EQ = new RegExp(`(${NUM}(?:${OP}${NUM})+\\s*=\\s*(?:\\d[\\d\\s]*|\\?))[.,;]?\\s*$`);
+const EQ = new RegExp(`(${NUM}(?:${OP}${NUM})+\\s*=\\s*(?:\\d[\\d\\s]*(?:[.,]\\d+)?|\\?))[.,;]?\\s*$`);
 const INLINE = new RegExp(`${NUM}(?:(?:${OP}|\\s*=\\s*)${NUM})+`, "g");
 
 /**

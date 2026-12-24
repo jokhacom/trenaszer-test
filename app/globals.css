@@ -1995,6 +1995,271 @@ textarea.answer-input {
   background: var(--accent);
 }
 
+/* Measuring, shapes and graphs */
+.vis-svg {
+  display: flex;
+  justify-content: center;
+}
+
+.vis-svg svg {
+  width: min(400px, 100%);
+  height: auto;
+}
+
+.vis-svg.small svg {
+  width: min(230px, 100%);
+}
+
+.vis-svg.figure svg {
+  width: 100%;
+}
+
+.vis-svg text,
+.vis-clocks text {
+  fill: var(--ink);
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.vis-svg text[text-anchor="end"] {
+  text-anchor: end;
+}
+
+.vis-svg .guide {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.vis-queue .queue-arrow {
+  color: var(--accent);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.queue-arrow.right {
+  text-align: right;
+}
+
+.queue-items {
+  display: flex;
+  justify-content: space-between;
+}
+
+.queue-items span {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: min(26px, 6vw);
+  border: 2px solid transparent;
+  border-radius: 12px;
+}
+
+.queue-items .on {
+  border-color: var(--accent);
+  background: var(--soft-yellow);
+}
+
+.vis-money {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.note {
+  padding: 14px 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: #d9efd3;
+  border: 3px double var(--green);
+  border-radius: 6px;
+}
+
+.coin {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  font-weight: 700;
+  background: var(--sand);
+  border: 4px double #a8761d;
+  border-radius: 50%;
+}
+
+.vis-clocks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.vis-clocks svg {
+  flex: 0 1 210px;
+  min-width: 0;
+}
+
+/* The numbers stay readable under a hand. */
+.vis-svg .halo,
+.vis-clocks text {
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 5px;
+}
+
+.vis-shapes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.vis-shapes span {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  padding: 3px;
+  border: 3px solid transparent;
+  border-radius: 12px;
+}
+
+.vis-shapes svg {
+  width: 100%;
+  height: 100%;
+}
+
+.vis-shapes.row span {
+  width: 48px;
+  height: 48px;
+}
+
+.vis-shapes .on {
+  border-color: var(--terracotta);
+  background: #fff;
+}
+
+.vis-shapes .ask {
+  border: 3px dashed var(--blue);
+  background: var(--soft-yellow);
+  font-weight: 700;
+}
+
+.vis-picto {
+  display: grid;
+  gap: 8px;
+}
+
+.picto-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.picto-row b {
+  flex: none;
+  width: 76px;
+  font-size: 16px;
+}
+
+.picto-row span {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.picto-row i {
+  width: 25px;
+  font-style: normal;
+  font-size: 20px;
+  text-align: center;
+}
+
+.picto-key {
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-weight: 600;
+}
+
+.vis-table table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.vis-table th,
+.vis-table td {
+  padding: 7px 4px;
+  border: 2px solid var(--ink);
+  text-align: center;
+  font-size: 18px;
+}
+
+.vis-table th {
+  background: #f1ecfb;
+  font-size: 15px;
+}
+
+.vis-table .ask {
+  background: var(--soft-yellow);
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.vis-pie {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+}
+
+.vis-pie > svg {
+  width: 150px;
+}
+
+.pie-key {
+  display: grid;
+  gap: 6px;
+}
+
+.pie-key div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+}
+
+.pie-key i {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+
+.vis-hundred {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+.hundred-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.vis-hundred svg {
+  width: 84px;
+}
+
+.vis-hundred.many svg {
+  width: 56px;
+}
+
 .unit h3 {
   margin: 8px 0 0;
 }
