@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { L, type LKey } from "@/lib/landing";
 import { LANGS, type Lang } from "@/lib/types";
+import { SITE_DOMAIN } from "@/lib/site";
 import { LANG_NAMES } from "@/lib/i18n";
 import Mirodil from "./Mirodil";
 
@@ -261,7 +262,7 @@ export default function Landing() {
 
       <footer className="lp-footer">
         <span>
-          <b>{t("footer")}</b> · mirodil.site · <a href={`/privacy?lang=${lang}`}>{t("privacy")}</a>
+          <b>{t("footer")}</b> · {SITE_DOMAIN} · <a href={`/privacy?lang=${lang}`}>{t("privacy")}</a>
         </span>
       </footer>
       <div className="atlas-band" />

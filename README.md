@@ -374,6 +374,7 @@ npm run build      # сборка
 | `POSTGRES_URL` | База Supabase. Vercel добавляет её сам при подключении Supabase (Storage). В ней хранятся готовые объяснения: задача, которую уже прислал один ребёнок, другим достаётся бесплатно. Без базы сайт тоже работает |
 | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | Озвучка Microsoft Azure Speech (бесплатно 0,5 млн символов в месяц). Нужна для живого голоса на всех трёх языках; без неё читает голос устройства, часто грубый, а узбекского почти нигде нет |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY` | Supabase: хранилище учебников (PDF) и вход родителей по почте. Vercel добавляет их сам вместе с базой. Для учебников нужен также `ANTHROPIC_API_KEY` |
+| `NEXT_PUBLIC_SITE_DOMAIN` | Адрес сайта в текстах (главная страница, политика конфиденциальности). По умолчанию `mirodil.site`. Переезд на `mirodil.uz`: [docs/domain-uz.md](docs/domain-uz.md) |
 
 
 Для входа по почте в Supabase (Authentication → URL Configuration) в поле **Site URL** и в **Redirect URLs** должен стоять адрес сайта, например `https://trenaszer-test-1.vercel.app`. Иначе ссылка из письма откроет не тот адрес. Бесплатная почта Supabase отправляет лишь несколько писем в час — для большого числа родителей нужен свой почтовый сервис (SMTP).
