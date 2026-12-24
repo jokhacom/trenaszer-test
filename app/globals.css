@@ -3124,6 +3124,365 @@ button.chip:active,
   }
 }
 
+/* ---------- The photo screen: one picture, two ways to add a photo ---------- */
+/* The atlas ribbon at the top of a wide screen stays. */
+.sky.plain,
+.sky.beside.plain {
+  position: fixed;
+  height: auto;
+  bottom: 0;
+  background: #f1eaff;
+}
+
+.photo-page .top-chips {
+  display: none;
+}
+
+.photo-page.shell {
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+
+.photo-start {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  /* The rest of the screen under the title row, so the buttons are near the thumb. */
+  min-height: calc(100vh - 100px - env(safe-area-inset-bottom));
+  min-height: calc(100dvh - 100px - env(safe-area-inset-bottom));
+}
+
+.photo-start .phone-only,
+.photo-start .wide-only {
+  font: inherit;
+}
+
+.photo-start .link-btn {
+  align-self: center;
+  min-height: 44px;
+  margin: 0;
+  color: #7048ae;
+}
+
+.photo-drop {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.photo-pic {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px 20px;
+  border-radius: 32px;
+  background: var(--card);
+  box-shadow: 0 10px 30px rgba(112, 72, 174, 0.1);
+  text-align: center;
+}
+
+.photo-pic h2 {
+  font-size: 25px;
+}
+
+.camera-art {
+  width: min(100%, 290px);
+  height: auto;
+}
+
+.photo-ways {
+  display: grid;
+  gap: 12px;
+}
+
+.photo-ways .btn {
+  min-height: 64px;
+}
+
+.btn-camera {
+  background: #55b94d;
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(85, 185, 77, 0.34);
+}
+
+.photo-ways .btn-camera {
+  min-height: 72px;
+  font-size: 22px;
+}
+
+.btn-violet {
+  background: #7048ae;
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(112, 72, 174, 0.28);
+}
+
+.btn-outline {
+  border: 2px solid #d9c9f3;
+  background: var(--card);
+  color: #7048ae;
+}
+
+.btn-camera:focus-visible,
+.btn-violet:focus-visible,
+.btn-outline:focus-visible {
+  outline: 3px solid #2a1a55;
+  outline-offset: 3px;
+}
+
+/* The camera over the whole screen */
+.camera {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  overflow: hidden;
+  background: #1c1230;
+  color: #fff;
+}
+
+.camera[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.camera-view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camera.off .camera-view {
+  visibility: hidden;
+}
+
+/* Over the shade of the frame. */
+.camera-top,
+.camera-hint,
+.camera-bar {
+  position: relative;
+  z-index: 1;
+}
+
+.camera-top {
+  display: flex;
+  justify-content: space-between;
+  padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));
+}
+
+.camera-btn {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(28, 18, 48, 0.62);
+  color: #fff;
+}
+
+.camera-btn.big {
+  width: 60px;
+  height: 60px;
+  border-radius: 20px;
+}
+
+.camera-btn.on {
+  background: #ffd765;
+  color: #2a1a55;
+}
+
+.camera-hint {
+  align-self: center;
+  max-width: calc(100% - 32px);
+  margin: 14px 0 0;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(28, 18, 48, 0.62);
+  font-family: var(--font-main), system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.camera-space {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 22px 24px;
+}
+
+.camera-frame {
+  position: relative;
+  width: 100%;
+  max-width: 860px;
+  height: 100%;
+  max-height: 440px;
+  border-radius: 30px;
+  box-shadow: 0 0 0 200vmax rgba(28, 18, 48, 0.5);
+}
+
+.camera-frame i {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  border: 0 solid #fff;
+}
+
+.camera-frame i:nth-child(1) {
+  top: -3px;
+  left: -3px;
+  border-width: 6px 0 0 6px;
+  border-top-left-radius: 32px;
+}
+
+.camera-frame i:nth-child(2) {
+  top: -3px;
+  right: -3px;
+  border-width: 6px 6px 0 0;
+  border-top-right-radius: 32px;
+}
+
+.camera-frame i:nth-child(3) {
+  bottom: -3px;
+  left: -3px;
+  border-width: 0 0 6px 6px;
+  border-bottom-left-radius: 32px;
+}
+
+.camera-frame i:nth-child(4) {
+  right: -3px;
+  bottom: -3px;
+  border-width: 0 6px 6px 0;
+  border-bottom-right-radius: 32px;
+}
+
+/* The shutter in the middle, the gallery to the left of it. */
+.camera-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 6px 32px calc(28px + env(safe-area-inset-bottom));
+}
+
+.shutter {
+  width: 88px;
+  height: 88px;
+  padding: 0;
+  border: 6px solid #fff;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 5px #7048ae;
+  transition: transform 0.14s ease-out;
+}
+
+.shutter:active {
+  transform: scale(0.94);
+}
+
+.shutter:disabled {
+  opacity: 0.5;
+}
+
+.camera-btn:focus-visible,
+.shutter:focus-visible {
+  outline: 3px solid #ffd765;
+  outline-offset: 3px;
+}
+
+.camera-off {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.camera-off .card {
+  width: 100%;
+  max-width: 420px;
+  padding: 28px 18px;
+  border: none;
+  border-radius: 32px;
+  color: var(--ink);
+  text-align: center;
+}
+
+.camera-off p {
+  margin: 0 0 6px;
+}
+
+.camera-off-icon {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 24px;
+  background: #f1eaff;
+  color: #7048ae;
+}
+
+/* A phone on its side: the shutter goes to the right, the frame takes the height. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .camera-hint {
+    margin-top: -46px;
+  }
+
+  .camera-space {
+    padding: 14px 130px 18px 84px;
+  }
+
+  .camera-bar {
+    position: absolute;
+    top: 0;
+    right: env(safe-area-inset-right);
+    bottom: 0;
+    width: auto;
+    grid-template-columns: auto;
+    grid-template-rows: 1fr auto 1fr;
+    justify-items: center;
+    padding: 12px 22px;
+    pointer-events: none;
+  }
+
+  .camera-bar button {
+    pointer-events: auto;
+  }
+
+  .camera-bar .camera-btn {
+    grid-row: 3;
+  }
+
+  .camera-bar .shutter {
+    grid-row: 2;
+  }
+
+  .camera-top {
+    justify-content: flex-start;
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shutter {
+    transition: none;
+  }
+}
+
 /* ---------- A tablet on its side, a computer: a dark side menu in place of the bar at the bottom ---------- */
 @media (min-width: 900px) {
   .side {
@@ -3308,6 +3667,86 @@ button.chip:active,
   .segments {
     justify-self: start;
     min-width: 420px;
+  }
+
+  .photo-page .top-chips {
+    display: flex;
+  }
+
+  .photo-page .top-title {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .round-btn.profile-btn {
+    width: 46px;
+    height: 46px;
+    font-size: 26px;
+    line-height: 1;
+  }
+
+  .photo-start {
+    align-items: center;
+    min-height: 0;
+    padding-top: 12px;
+  }
+
+  .photo-drop {
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    width: 100%;
+    max-width: 880px;
+    min-height: min(560px, calc(100vh - 210px));
+    padding: 40px;
+    border: 3px dashed #cdb8f0;
+    border-radius: 36px;
+    background: var(--card);
+    box-shadow: 0 14px 40px rgba(112, 72, 174, 0.1);
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+  }
+
+  .photo-drop.over {
+    border-color: #7048ae;
+    background: #faf7ff;
+  }
+
+  .photo-pic {
+    flex: none;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .photo-pic h2 {
+    font-size: 27px;
+  }
+
+  .photo-ways {
+    grid-template-columns: repeat(2, minmax(250px, auto));
+    gap: 16px;
+  }
+
+  .photo-ways .btn,
+  .photo-ways .btn-camera {
+    min-height: 68px;
+    font-size: 21px;
+  }
+
+  .camera-frame {
+    max-height: 560px;
+  }
+}
+
+/* A narrow computer window: the title of the photo page needs the room more than the candies. */
+@media (min-width: 900px) and (max-width: 1239px) {
+  .photo-page .top-chips > span {
+    display: none;
+  }
+
+  .photo-page .top-title {
+    justify-content: flex-start;
   }
 }
 

@@ -100,6 +100,8 @@ export default function App() {
   // The language of the login screen when there is no profile yet (a new phone or a new site address).
   const [loginLang, setLoginLang] = useState<Lang | undefined>(undefined);
   const [rewards, setRewards] = useState<Rewards>({ candies: 0 });
+  // The first step of the photo screen has its own quiet page; the steps after it look like a lesson.
+  const [photoStart, setPhotoStart] = useState(true);
   const [album, setAlbum] = useState<AlbumTab>("medals");
   // The parents' section is open until they leave it.
   const [adult, setAdult] = useState(false);
@@ -250,7 +252,7 @@ export default function App() {
       case "history":
         return <LearningHistory lang={lang} />;
       case "photo":
-        return <PhotoFlow lang={lang} grade={grade} ai={ai} onHome={home} onGame={openGame} />;
+        return <PhotoFlow lang={lang} grade={grade} ai={ai} onHome={home} onGame={openGame} onStart={setPhotoStart} />;
       case "session":
         return <Session lang={lang} grade={grade} onHome={home} onGame={openGame} />;
       case "read":
@@ -286,7 +288,8 @@ export default function App() {
   const tabs = inside && SIDE.some((x) => x.screen === screen);
   const activity = screen === "practice" || screen === "session" ? ACTIVITIES.topics : screen in ACTIVITIES ? ACTIVITIES[screen as Activity] : null;
   const title = TITLES[screen] ?? activity?.title;
-  const note = NOTES[screen];
+  const photoPage = inside && screen === "photo" && photoStart;
+  const note = photoPage ? "photoLead" : NOTES[screen];
   // Which section of the menu the open screen belongs to.
   const section = screen === "welcome" ? null : open.find((s) => SIDE.some((x) => x.screen === s)) ?? (open.length ? "lessons" : "home");
   const change = (part: Partial<Profile>) => {
@@ -312,7 +315,7 @@ export default function App() {
 
   return (
     <>
-      <div className={`sky${inside ? " beside" : ""}`} aria-hidden />
+      <div className={`sky${inside ? " beside" : ""}${photoPage ? " plain" : ""}`} aria-hidden />
       {inside && (
         <nav className="side">
           <span className="brand">
@@ -330,7 +333,7 @@ export default function App() {
           </button>
         </nav>
       )}
-      <main data-screen={screen} className={`shell app${tabs ? " with-nav" : ""}${inside ? " beside" : ""}`}>
+      <main data-screen={screen} className={`shell app${tabs ? " with-nav" : ""}${inside ? " beside" : ""}${photoPage ? " photo-page" : ""}`}>
         {!inside || screen === "home" ? (
           <header className="topbar">
             <span className="brand">
@@ -351,13 +354,21 @@ export default function App() {
               <Icon name="back" />
             </button>
             <div className="top-title">
-              {activity && <Tile icon={activity.icon} tone={activity.tone} size={42} />}
+              {activity && !photoPage && <Tile icon={activity.icon} tone={activity.tone} size={42} />}
               <div>
                 <h1>{title && tr(profile.lang, title)}</h1>
                 {note && <p>{tr(profile.lang, note)}</p>}
               </div>
             </div>
-            {tabs && <TopChips profile={profile} candies={rewards.candies} onChange={change} />}
+            {(tabs || photoPage) && (
+              <TopChips profile={profile} candies={rewards.candies} onChange={change}>
+                {photoPage && (
+                  <button className="round-btn profile-btn" onClick={() => show("welcome")} aria-label={tr(profile.lang, "settings")}>
+                    {profile.avatar}
+                  </button>
+                )}
+              </TopChips>
+            )}
           </header>
         )}
 
@@ -531,7 +542,7 @@ function Welcome({
 }
 
 /** The candies; on a wide screen also the level, the grade and the language. */
-function TopChips({ profile, candies, onChange }: { profile: Profile; candies: number; onChange: (p: Partial<Profile>) => void }) {
+function TopChips({ profile, candies, onChange, children }: { profile: Profile; candies: number; onChange: (p: Partial<Profile>) => void; children?: ReactNode }) {
   const { lang, grade } = profile;
   return (
     <div className="top-chips">
@@ -564,6 +575,7 @@ function TopChips({ profile, candies, onChange }: { profile: Profile; candies: n
           ))}
         </select>
       </label>
+      {children}
     </div>
   );
 }

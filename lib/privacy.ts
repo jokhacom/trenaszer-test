@@ -122,9 +122,9 @@ export const PRIVACY: Block[] = [
     h: { uz: "Nimani yig‘maymiz", ru: "Что мы не собираем", en: "What we do not collect" },
     p: [
       {
-        uz: "Joylashuv, kontaktlar, mikrofon yozuvlari, qurilma identifikatorlari, reklama identifikatori. Kamera faqat siz «Surat» tugmasini bosganingizda, telefonning o‘z oynasi orqali ochiladi.",
-        ru: "Местоположение, контакты, записи с микрофона, идентификаторы устройства и рекламный идентификатор. Камера открывается только когда вы нажимаете «Фото», через стандартное окно телефона.",
-        en: "Location, contacts, microphone recordings, device identifiers or the advertising ID. The camera opens only when you tap “Photo”, through the phone's own window.",
+        uz: "Joylashuv, kontaktlar, mikrofon yozuvlari, qurilma identifikatorlari, reklama identifikatori. Kamera faqat «Suratga olish» tugmasi bosilganda ochiladi. Video yozib olinmaydi va hech qayerga yuborilmaydi: faqat ramka ichidagi bitta surat yuboriladi.",
+        ru: "Местоположение, контакты, записи с микрофона, идентификаторы устройства и рекламный идентификатор. Камера открывается только по кнопке «Сфотографировать». Видео не записывается и никуда не отправляется: уходит только один снимок того, что внутри рамки.",
+        en: "Location, contacts, microphone recordings, device identifiers or the advertising ID. The camera opens only when you tap “Take a photo”. No video is recorded or sent: only one picture of what is inside the frame.",
       },
     ],
   },

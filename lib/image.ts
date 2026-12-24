@@ -4,7 +4,7 @@
 
 const MAX_SIDE = 1600;
 
-export async function shrinkPhoto(file: File): Promise<string> {
+export async function shrinkPhoto(file: Blob): Promise<string> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
@@ -15,4 +15,32 @@ export async function shrinkPhoto(file: File): Promise<string> {
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
   return canvas.toDataURL("image/jpeg", 0.8);
+}
+
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+// A little more than the frame shows, so that a letter on its edge is not cut.
+const FRAME_MARGIN = 0.04;
+
+/**
+ * The part of a camera picture that the child sees inside the frame.
+ * `view` is the preview on screen, filled by the picture as with CSS `object-fit: cover`;
+ * `frame` is in the same units, from the preview's corner.
+ */
+export function frameCrop(picture: { width: number; height: number }, view: { width: number; height: number }, frame: Box): Box {
+  const scale = Math.max(view.width / picture.width, view.height / picture.height);
+  const hiddenX = (picture.width * scale - view.width) / 2;
+  const hiddenY = (picture.height * scale - view.height) / 2;
+  const mx = frame.width * FRAME_MARGIN;
+  const my = frame.height * FRAME_MARGIN;
+  const left = Math.max(0, (frame.x - mx + hiddenX) / scale);
+  const top = Math.max(0, (frame.y - my + hiddenY) / scale);
+  const right = Math.min(picture.width, (frame.x + frame.width + mx + hiddenX) / scale);
+  const bottom = Math.min(picture.height, (frame.y + frame.height + my + hiddenY) / scale);
+  return { x: Math.round(left), y: Math.round(top), width: Math.round(right - left), height: Math.round(bottom - top) };
 }

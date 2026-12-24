@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useBackSteps } from "@/lib/back";
 import { tr, type Key } from "@/lib/i18n";
 import { shrinkPhoto } from "@/lib/image";
@@ -9,14 +9,19 @@ import { gapCount, isMatching } from "@/lib/drill";
 import { addToHistory, loadHistory, markSolved, type HistoryEntry } from "@/lib/history";
 import { recordPhotoTask, recordResult } from "@/lib/progress";
 import type { Drill as DrillData, Grade, Lang, Lesson, Topic } from "@/lib/types";
+import { CameraArt } from "./Art";
 import Books from "./Books";
+import Camera from "./Camera";
 import Drill from "./Drill";
+import Icon from "./Icon";
 import Ladder, { type Game } from "./Ladder";
 import ReportLesson from "./ReportLesson";
 import Mirodil from "./Mirodil";
 
 type Stage =
   | { s: "start" }
+  /** Without a photo: type the task, open an earlier one, or find it in a textbook. */
+  | { s: "other" }
   | { s: "busy"; what: "reading" | "thinking" }
   | { s: "pick" }
   | { s: "confirm"; text: string; gaps?: boolean }
@@ -58,12 +63,15 @@ export default function PhotoFlow({
   ai,
   onHome,
   onGame,
+  onStart,
 }: {
   lang: Lang;
   grade: Grade;
   ai: boolean;
   onHome: () => void;
   onGame?: (g: Game) => void;
+  /** Tells whether the first step, the photo button, is on screen. */
+  onStart?: (start: boolean) => void;
 }) {
   const t = (k: Key) => tr(lang, k);
   const [stage, setStage] = useState<Stage>({ s: "start" });
@@ -82,7 +90,11 @@ export default function PhotoFlow({
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   useEffect(() => setHistory(loadHistory()), [stage.s]);
   const [done, setDone] = useState<number[]>([]);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const [camera, setCamera] = useState(false);
+  const [over, setOver] = useState(false);
+  const galleryRef = useRef<HTMLInputElement>(null);
+  const phoneCameraRef = useRef<HTMLInputElement>(null);
+  useLayoutEffect(() => onStart?.(stage.s === "start"), [stage.s, onStart]);
   // The lesson for the first question starts building while the child is
   // still checking the text, so "Yes" usually opens it at once.
   const prefetch = useRef<{ text: string; result: Promise<PostResult> } | null>(null);
@@ -93,10 +105,22 @@ export default function PhotoFlow({
     setStage(next);
   }
 
-  /** Back to the first step: the photo button and "My tasks". */
+  /** Back to the first step: the photo button. */
   function restart() {
     setTrail([]);
     setStage({ s: "start" });
+  }
+
+  /** Back to the ways without a photo. */
+  function toOther() {
+    setTrail([{ s: "start" }]);
+    setStage({ s: "other" });
+  }
+
+  /** Our own camera with the frame; an old browser opens the phone's camera. */
+  function openCamera() {
+    if (typeof navigator.mediaDevices?.getUserMedia === "function") setCamera(true);
+    else phoneCameraRef.current?.click();
   }
 
   // From the lesson to the list of questions (or the text), from there to the photo button.
@@ -141,8 +165,9 @@ export default function PhotoFlow({
     setMessage(`${t("error")} (${t("errorCode")}: ${String(r.data.code ?? r.status)})`);
   }
 
-  async function onFile(file: File | undefined) {
+  async function onFile(file: Blob | undefined) {
     if (!file) return;
+    setCamera(false);
     setMessage(null);
     let dataUrl: string;
     try {
@@ -151,13 +176,13 @@ export default function PhotoFlow({
       setMessage(`${t("error")} (${t("errorCode")}: photo)`);
       return;
     }
-    setPhoto(dataUrl);
     prefetch.current = null;
     if (!ai) {
       setMessage(t("aiOff"));
-      restart();
+      toOther();
       return;
     }
+    setPhoto(dataUrl);
     // A new photo starts over, also when it is taken again from the "Is this it?" step.
     setTrail([{ s: "start" }]);
     setStage({ s: "busy", what: "reading" });
@@ -224,7 +249,8 @@ export default function PhotoFlow({
     showError(r);
     // If the photo had several questions, let the child pick another one.
     if (withPhoto && tasks.length > 1) toPick();
-    else restart();
+    else if (withPhoto) restart();
+    else toOther();
   }
 
   /** Opens a task from "My tasks": the saved lesson comes from the cloud, without the AI. */
@@ -244,7 +270,7 @@ export default function PhotoFlow({
       return setStage({ s: "lesson", lesson: r.data.lesson as Lesson, key });
     }
     showError(r);
-    restart();
+    toOther();
   }
 
   /** Back to the questions of the same photo. */
@@ -302,6 +328,83 @@ export default function PhotoFlow({
     );
   }
 
+  // The files and the camera, for the first step and for "Take another photo".
+  const picker = (
+    <>
+      {[galleryRef, phoneCameraRef].map((ref) => (
+        <input
+          key={ref === galleryRef ? "gallery" : "camera"}
+          ref={ref}
+          className="file-hidden"
+          type="file"
+          accept="image/*"
+          capture={ref === phoneCameraRef ? "environment" : undefined}
+          tabIndex={-1}
+          aria-hidden
+          onChange={(e) => {
+            onFile(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+      ))}
+      {camera && <Camera lang={lang} onPhoto={onFile} onClose={() => setCamera(false)} />}
+    </>
+  );
+
+  if (stage.s === "start") {
+    return (
+      <div className="photo-start">
+        {message && (
+          <div className="mirodil-row" role="status">
+            <Mirodil size={72} mood="think" />
+            <div className="bubble">{message}</div>
+          </div>
+        )}
+        <section
+          className={over ? "photo-drop over" : "photo-drop"}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setOver(true);
+          }}
+          onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setOver(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setOver(false);
+            onFile(e.dataTransfer.files[0]);
+          }}
+        >
+          <div className="photo-pic">
+            <CameraArt />
+            <h2>
+              <span className="phone-only">{t("photoTitle")}</span>
+              <span className="wide-only">{t("photoDrop")}</span>
+            </h2>
+          </div>
+          <div className="photo-ways">
+            <button className="btn btn-camera" onClick={openCamera}>
+              <Icon name="photo" size={30} /> {t("takePhoto")}
+            </button>
+            <button className="btn btn-outline" onClick={() => galleryRef.current?.click()}>
+              <Icon name="image" size={26} />
+              <span className="phone-only">{t("fromGallery")}</span>
+              <span className="wide-only">{t("chooseFile")}</span>
+            </button>
+          </div>
+        </section>
+        <button
+          className="link-btn"
+          onClick={() => {
+            setMessage(null);
+            forward({ s: "other" });
+          }}
+        >
+          {t("noPhoto")}
+        </button>
+        {picker}
+      </div>
+    );
+  }
+
   return (
     <div className="stack">
       <div className="mirodil-row">
@@ -313,7 +416,7 @@ export default function PhotoFlow({
               ? message ?? t(done.length > 0 ? "pickNext" : "pickMany")
               : stage.s === "confirm"
                 ? t("isThisIt")
-                : message ?? t("photoDesc")}
+                : message ?? t("noPhotoLead")}
         </div>
       </div>
 
@@ -366,7 +469,7 @@ export default function PhotoFlow({
             <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => buildLesson(stage.text, true, stage.gaps)} disabled={!stage.text.trim()}>
               ✅ {t("yes")}
             </button>
-            <button className="btn btn-light" style={{ flex: 1 }} onClick={() => fileRef.current?.click()}>
+            <button className="btn btn-light" style={{ flex: 1 }} onClick={openCamera}>
               📷 {t("retake")}
             </button>
           </div>
@@ -376,23 +479,10 @@ export default function PhotoFlow({
         </div>
       )}
 
-      <input
-        ref={fileRef}
-        className="file-hidden"
-        type="file"
-        accept="image/*"
-        capture="environment"
-        onChange={(e) => {
-          onFile(e.target.files?.[0]);
-          e.target.value = "";
-        }}
-      />
+      {picker}
 
-      {stage.s === "start" && (
+      {stage.s === "other" && (
         <div className="stack">
-          <button className="btn btn-pink btn-wide" style={{ minHeight: 84, fontSize: 24 }} onClick={() => fileRef.current?.click()}>
-            📷 {t("takePhoto")}
-          </button>
           <div className="card stack">
             <label htmlFor="typed" style={{ fontWeight: 600 }}>
               ✏️ {t("orType")}

@@ -139,3 +139,63 @@ export function Bar({ share, label }: { share: number; label?: boolean }) {
     </span>
   );
 }
+
+/** The photo screen: a camera in front of a photograph. */
+export function CameraArt() {
+  return (
+    <svg className="camera-art" viewBox="0 0 340 270" aria-hidden>
+      <defs>
+        <linearGradient id="cam-body" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#7d68b4" />
+          <stop offset="1" stopColor="#4a3780" />
+        </linearGradient>
+        <linearGradient id="cam-band" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#5a4692" />
+          <stop offset="1" stopColor="#3b2a6c" />
+        </linearGradient>
+        <linearGradient id="cam-lens" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#86d97c" />
+          <stop offset="1" stopColor="#43a53c" />
+        </linearGradient>
+        <radialGradient id="cam-glass" cx=".38" cy=".32" r=".8">
+          <stop offset="0" stopColor="#3f8f4a" />
+          <stop offset="1" stopColor="#123f2a" />
+        </radialGradient>
+        <linearGradient id="cam-sky" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#a9d3fb" />
+          <stop offset="1" stopColor="#e3f1ff" />
+        </linearGradient>
+        <clipPath id="cam-photo">
+          <rect x="48" y="38" width="144" height="128" rx="12" />
+        </clipPath>
+      </defs>
+      <ellipse cx="184" cy="246" rx="118" ry="13" fill="#7048ae" opacity=".13" />
+      <g transform="rotate(-9 120 110)">
+        <rect x="36" y="30" width="168" height="176" rx="22" fill="#7048ae" opacity=".12" />
+        <rect x="36" y="24" width="168" height="176" rx="22" fill="#fff" stroke="#e2d6f8" strokeWidth="2" />
+        <g clipPath="url(#cam-photo)">
+          <rect x="48" y="38" width="144" height="128" fill="url(#cam-sky)" />
+          <circle cx="82" cy="70" r="13" fill="#ffd765" />
+          <path d="M40 150l44-44 32 30 34-46 54 62v24H40z" fill="#8bbdf0" />
+          <path d="M40 158q40-28 78-6t84-8v34H40z" fill="#8fd486" />
+        </g>
+      </g>
+      <g transform="rotate(5 204 170)">
+        <path d="M160 92l8-14a12 12 0 0110-6h50a12 12 0 0110 6l8 14z" fill="#6a559f" />
+        <rect x="122" y="80" width="30" height="16" rx="7" fill="#f6b93b" />
+        <rect x="104" y="90" width="200" height="142" rx="30" fill="url(#cam-body)" />
+        <path d="M104 134h200v52H104z" fill="url(#cam-band)" />
+        <path d="M120 112a18 18 0 0118-14h72" fill="none" stroke="#b3a2dc" strokeWidth="5" strokeLinecap="round" opacity=".75" />
+        <rect x="262" y="104" width="26" height="18" rx="7" fill="#efe8ff" />
+        <circle cx="204" cy="162" r="58" fill="#efe8ff" />
+        <circle cx="204" cy="162" r="48" fill="url(#cam-lens)" />
+        <circle cx="204" cy="162" r="33" fill="url(#cam-glass)" />
+        <path d="M184 154a22 22 0 0116-14" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity=".85" />
+        <circle cx="217" cy="176" r="5" fill="#a9eca0" opacity=".7" />
+      </g>
+      <g fill="none" stroke="#f9bd2f" strokeWidth="9" strokeLinecap="round">
+        <path d="M256 50l7-20M281 63l17-14M293 86l21-4" />
+      </g>
+    </svg>
+  );
+}
