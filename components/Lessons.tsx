@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { gradeLabel, tr, type Key } from "@/lib/i18n";
-import { makeLesson, TOPIC_NAMES, TOPICS_BY_GRADE } from "@/lib/problems";
+import { makeLesson, TOPIC_NAMES, TOPICS_BY_GRADE, UNITS_BY_GRADE } from "@/lib/problems";
 import { subjectProgress, TOPIC_GOAL, topicShare, weakTopics, type Profile } from "@/lib/progress";
 import type { Lesson } from "@/lib/types";
 import { Bar, Tile, Trophy, type Tone } from "./Art";
 import Icon, { type IconName } from "./Icon";
 
-export type Activity = "topics" | "session" | "bar" | "bonds" | "times" | "read" | "english" | "photo";
+export type Activity = "topics" | "session" | "bar" | "bonds" | "times" | "read" | "english" | "world" | "photo";
 
 /** Every activity with its picture and colour. */
 export const ACTIVITIES: Record<Activity, { icon: IconName; tone: Tone; title: Key; text: Key }> = {
@@ -16,6 +16,7 @@ export const ACTIVITIES: Record<Activity, { icon: IconName; tone: Tone; title: K
   session: { icon: "timer", tone: "violet", title: "sessionTitle", text: "sessionDesc" },
   read: { icon: "book", tone: "blue", title: "subjReading", text: "readDesc" },
   english: { icon: "letters", tone: "amber", title: "subjEnglish", text: "englishDesc" },
+  world: { icon: "globe", tone: "pink", title: "subjWorld", text: "worldDesc" },
   photo: { icon: "photo", tone: "green", title: "photoShort", text: "photoDesc" },
   bar: { icon: "bar", tone: "pink", title: "barTitle", text: "barDesc" },
   bonds: { icon: "bonds", tone: "amber", title: "bondsTitle", text: "bondsDesc" },
@@ -31,6 +32,7 @@ export function SubjectCards({ profile, onOpen, small }: { profile: Profile; onO
   const cards: { id: Activity; note: string; share?: number }[] = [
     { id: "topics", note: fill(tr(lang, "topicsDone"), p.math.done, p.math.total), share: p.math.share },
     { id: "read", note: fill(tr(lang, "storiesDone"), p.reading.done, p.reading.total), share: p.reading.share },
+    { id: "world", note: fill(tr(lang, "topicsDone"), p.world.done, p.world.total), share: p.world.share },
     // For grades that have books.
     ...(p.english.total ? [{ id: "english" as const, note: fill(tr(lang, "englishDone"), p.english.done, p.english.total), share: p.english.share }] : []),
     // On the home screen the photo task has its own big card.
@@ -120,19 +122,24 @@ export function Topics({ profile, onOpen, onPractice }: { profile: Profile; onOp
       <div className="stack">
         <ActivityCard id="session" profile={profile} onOpen={onOpen} />
         <h2>{gradeLabel(lang, grade)}</h2>
-        {TOPICS_BY_GRADE[grade].map((t, i) => {
-          const share = topicShare(t);
-          return (
-            <button key={t} className="subject topic" onClick={() => onPractice(makeLesson(t, lang, grade))}>
-              <span className={`topic-n${share >= 1 ? " done" : ""}`}>{share >= 1 ? <Icon name="check" size={26} /> : i + 1}</span>
-              <span className="list-words">
-                <b>{TOPIC_NAMES[t][lang]}</b>
-                <Bar share={share} label />
-              </span>
-              <Icon name="next" />
-            </button>
-          );
-        })}
+        {UNITS_BY_GRADE[grade].map((u) => (
+          <section key={u.title.en} className="stack unit">
+            <h3>{u.title[lang]}</h3>
+            {u.topics.map((t) => {
+              const share = topicShare(t);
+              return (
+                <button key={t} className="subject topic" onClick={() => onPractice(makeLesson(t, lang, grade))}>
+                  <span className={`topic-n${share >= 1 ? " done" : ""}`}>{share >= 1 ? <Icon name="check" size={26} /> : TOPICS_BY_GRADE[grade].indexOf(t) + 1}</span>
+                  <span className="list-words">
+                    <b>{TOPIC_NAMES[t][lang]}</b>
+                    <Bar share={share} label />
+                  </span>
+                  <Icon name="next" />
+                </button>
+              );
+            })}
+          </section>
+        ))}
         <p className="muted small-note">{tr(lang, "topicGoal").replace("{n}", String(TOPIC_GOAL))}</p>
       </div>
       <aside className="prize">

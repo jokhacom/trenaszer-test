@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { tr } from "@/lib/i18n";
 import { makeLesson, TOPIC_NAMES } from "@/lib/problems";
-import { activeDays, englishBooks, loadPhotoStat, loadProgress, loadReading, strongTopics, weakTopics } from "@/lib/progress";
+import { activeDays, englishBooks, loadPhotoStat, loadProgress, loadReading, strongTopics, weakTopics, worldTopics } from "@/lib/progress";
 import type { Grade, Lang, Lesson, Topic } from "@/lib/types";
 import { feltHard } from "@/lib/reflect";
 import Mirodil from "./Mirodil";
@@ -16,6 +16,7 @@ interface Report {
   days: number;
   stories: number;
   english: number;
+  world: number;
   /** Topics the child calls hard after solving (self-assessment). */
   feelsHard: Topic[];
 }
@@ -34,6 +35,7 @@ function build(grade: Grade): Report {
     days: activeDays(7),
     stories: loadReading().stories,
     english: Object.keys(englishBooks()).length,
+    world: Object.keys(worldTopics()).length,
     feelsHard: feltHard().filter((x): x is Topic => x in TOPIC_NAMES),
   };
 }
@@ -52,7 +54,7 @@ export default function ParentReport({
   const [r, setR] = useState<Report | null>(null);
   useEffect(() => setR(build(grade)), [grade]);
   if (!r) return null;
-  const empty = r.self + r.helped + r.stories + r.english === 0;
+  const empty = r.self + r.helped + r.stories + r.english + r.world === 0;
   const names = (ts: Topic[]) => ts.map((x) => TOPIC_NAMES[x][lang]).join(", ");
 
   return (
@@ -82,6 +84,11 @@ export default function ParentReport({
               {r.english > 0 && (
                 <li>
                   {t("parentEnglish")}: <b>{r.english}</b>
+                </li>
+              )}
+              {r.world > 0 && (
+                <li>
+                  {t("parentWorld")}: <b>{r.world}</b>
                 </li>
               )}
             </ul>

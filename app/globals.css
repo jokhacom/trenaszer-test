@@ -641,7 +641,7 @@ h2 {
 }
 
 .subjects.small {
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 }
 
 .subject.topic {
@@ -1673,7 +1673,8 @@ textarea.answer-input {
     font-size: 26px;
   }
   .bar-line {
-    grid-template-columns: 70px 1fr;
+    grid-template-columns: 76px minmax(0, 1fr);
+    font-size: 15px;
   }
   .btn {
     font-size: 19px;
@@ -1841,6 +1842,230 @@ textarea.answer-input {
   background: linear-gradient(135deg, transparent 45%, #c0262d 45%, #c0262d 55%, transparent 55%);
 }
 
+/* Fractions in a text: one number over the other */
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 0.12em;
+  font-size: 0.8em;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+}
+
+.frac span:first-child {
+  border-bottom: 2px solid currentColor;
+  padding: 0 0.22em;
+}
+
+/* Number bond, number line */
+.vis-bond,
+.vis-line {
+  display: flex;
+  justify-content: center;
+}
+
+.vis-bond svg {
+  width: min(230px, 100%);
+  height: auto;
+}
+
+.vis-line svg {
+  width: min(360px, 100%);
+  height: auto;
+}
+
+.vis-bond text,
+.vis-line text {
+  font-size: 26px;
+  font-weight: 600;
+  fill: var(--ink);
+  text-anchor: middle;
+}
+
+.vis-line text {
+  font-size: 18px;
+}
+
+.vis-line .mark {
+  fill: var(--accent);
+}
+
+.vis-bond line,
+.vis-line line {
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.vis-line circle {
+  fill: var(--accent);
+}
+
+.vis-bond circle {
+  stroke: var(--ink);
+  stroke-width: 3;
+  fill: #dfe7f1;
+}
+
+.vis-bond .whole circle {
+  fill: #f4dfd9;
+}
+
+.vis-bond .ask circle {
+  fill: var(--soft-yellow);
+  stroke: var(--blue);
+  stroke-dasharray: 7 5;
+}
+
+/* Place-value discs: they shrink with the bubble, five places fit on a small phone. */
+.vis:has(> .places) {
+  container-type: inline-size;
+}
+
+.places {
+  display: grid;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.places > * {
+  padding: 5px 1px;
+  text-align: center;
+}
+
+.places > * + * {
+  border-left: 1px solid var(--line);
+}
+
+.place-head {
+  font-size: min(13px, 7cqw);
+  font-weight: 600;
+  background: #f1ecfb;
+}
+
+.place-discs {
+  display: grid;
+  grid-template-columns: repeat(3, min(13px, 4.4cqw));
+  gap: min(4px, 1.4cqw);
+  justify-content: center;
+  align-content: start;
+  min-height: 58px;
+}
+
+.place-discs i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: 1px solid rgb(0 0 0 / 0.25);
+}
+
+.place-discs.p1 i {
+  background: var(--blue);
+}
+
+.place-discs.p2 i {
+  background: var(--accent);
+}
+
+.place-discs.p3 i {
+  background: var(--green);
+}
+
+.place-discs.p4 i {
+  background: var(--violet);
+}
+
+.place-digit {
+  font-size: 28px;
+  border-top: 1px solid var(--line);
+}
+
+/* Numbers in a row */
+.vis-seq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.seq-item {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.seq-item small {
+  padding-bottom: 10px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.seq-item b {
+  min-width: 42px;
+  padding: 6px 9px;
+  text-align: center;
+  font-size: 21px;
+  white-space: nowrap;
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+
+.seq-item b.ask {
+  border: 3px dashed var(--blue);
+}
+
+/* Fraction strips */
+.vis-strips {
+  display: grid;
+  gap: 10px;
+}
+
+.strip-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.strip-label {
+  flex: none;
+  width: 34px;
+  text-align: center;
+  font-size: 20px;
+}
+
+.strip {
+  flex: 1;
+  display: flex;
+  height: 38px;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.strip i {
+  flex: 1;
+}
+
+.strip i + i {
+  border-left: 2px solid var(--ink);
+}
+
+.strip i.on {
+  background: var(--accent);
+}
+
+.unit h3 {
+  margin: 8px 0 0;
+}
+
 /* Column method */
 .vis-column {
   display: flex;
@@ -1941,6 +2166,11 @@ textarea.answer-input {
   font-weight: 600;
   white-space: nowrap;
   overflow-x: auto;
+}
+
+.equation.long {
+  white-space: normal;
+  font-size: 22px;
 }
 
 .slide-nav {
@@ -4226,5 +4456,90 @@ button.chip:active,
 
   .photo-card-words b {
     font-size: 24px;
+  }
+}
+
+/* The world around us */
+.world-cover {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.world-cover > span {
+  font-size: 92px;
+  line-height: 1.15;
+}
+
+.world-cover > b {
+  font-size: 26px;
+}
+
+.world-option {
+  justify-content: flex-start;
+  text-align: left;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.world-look {
+  display: grid;
+  gap: 10px;
+}
+
+.world-look > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+}
+
+.world-look p {
+  flex: 1;
+  margin: 0;
+}
+
+.world-look span {
+  font-size: 44px;
+  line-height: 1.15;
+}
+
+.world-groups.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.world-groups .option {
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 6px;
+  font-size: 18px;
+}
+
+.world-groups .option span {
+  font-size: 44px;
+}
+
+/* Four subjects in one row, each name in one line, also "Atrofimizdagi olam". */
+@media (min-width: 1200px) {
+  .home-subjects .subject {
+    gap: 10px;
+    padding-inline: 12px;
+  }
+
+  .home-subjects .subject .list-words b {
+    font-size: clamp(14px, 1.18vw, 18px);
+    white-space: nowrap;
+  }
+
+  .home-subjects .subject .tile {
+    width: 44px !important;
+    height: 44px !important;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1199px) {
+  .home-subjects .subjects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

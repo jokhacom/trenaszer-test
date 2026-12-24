@@ -3,7 +3,9 @@
 
 import type React from "react";
 import type { BlockRow, Lang, Visual as V } from "@/lib/types";
+import { fmt } from "@/lib/words";
 import BarDiagram from "./BarDiagram";
+import MathText from "./MathText";
 
 export default function Visual({ v, lang }: { v: V; lang: Lang }) {
   switch (v.kind) {
@@ -31,6 +33,16 @@ export default function Visual({ v, lang }: { v: V; lang: Lang }) {
       );
     case "objects":
       return <Objects emoji={v.emoji} counts={v.counts} crossed={v.crossed ?? 0} />;
+    case "bond":
+      return <Bond whole={v.whole} parts={v.parts} />;
+    case "places":
+      return <Places n={v.n} digits={v.digits} lang={lang} />;
+    case "seq":
+      return <Seq items={v.items} gap={v.gap} />;
+    case "fraction":
+      return <Strips rows={v.rows} total={v.total} />;
+    case "line":
+      return <NumberLine {...v} />;
     case "bar":
       return <BarDiagram spec={v.spec} lang={lang} />;
   }
@@ -157,6 +169,123 @@ function Objects({ emoji, counts, crossed }: { emoji: string; counts: number[]; 
           })}
         </div>
       ))}
+    </div>
+  );
+}
+
+const orAsk = (n: number | null) => (n === null ? "?" : fmt(n));
+
+/** The whole on top, its parts below. */
+function Bond({ whole, parts }: { whole: number | null; parts: (number | null)[] }) {
+  const xs = parts.map((_, i) => 130 + (i - (parts.length - 1) / 2) * 110);
+  return (
+    <div className="vis vis-bond">
+      <svg viewBox="0 0 260 150" role="img" aria-label={`${orAsk(whole)} = ${parts.map(orAsk).join(" + ")}`}>
+        {xs.map((x, i) => (
+          <line key={i} x1="130" y1="40" x2={x} y2="112" />
+        ))}
+        {[{ x: 130, y: 36, n: whole }, ...parts.map((n, i) => ({ x: xs[i], y: 112, n }))].map((c, i) => (
+          <g key={i} className={c.n === null ? "ask" : i === 0 ? "whole" : "part"}>
+            <circle cx={c.x} cy={c.y} r="32" />
+            <text x={c.x} y={c.y + 9}>
+              {orAsk(c.n)}
+            </text>
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+const PLACE_HEADS: Record<Lang, string[]> = {
+  uz: ["birl.", "o‘nl.", "yuzl.", "ming", "o‘n ming"],
+  ru: ["ед.", "дес.", "сот.", "тыс.", "дес. тыс."],
+  en: ["ones", "tens", "hund.", "thou.", "ten th."],
+};
+
+/** Place-value discs: as many in a column as its digit says. */
+function Places({ n, digits, lang }: { n: number; digits?: boolean; lang: Lang }) {
+  const ds = String(n).split("").map(Number);
+  return (
+    <div className="vis">
+      <div className="places" style={{ gridTemplateColumns: `repeat(${ds.length}, minmax(0, 1fr))` }}>
+        {ds.map((_, i) => (
+          <span key={`h${i}`} className="place-head">
+            {PLACE_HEADS[lang][ds.length - 1 - i]}
+          </span>
+        ))}
+        {ds.map((d, i) => (
+          <span key={`d${i}`} className={`place-discs p${ds.length - 1 - i}`}>
+            {Array.from({ length: d }, (_, k) => (
+              <i key={k} />
+            ))}
+          </span>
+        ))}
+        {digits &&
+          ds.map((d, i) => (
+            <b key={`n${i}`} className="place-digit">
+              {d}
+            </b>
+          ))}
+      </div>
+    </div>
+  );
+}
+
+function Seq({ items, gap }: { items: (number | null)[]; gap?: string }) {
+  return (
+    <div className="vis vis-seq">
+      {items.map((n, i) => (
+        <span key={i} className="seq-item">
+          {gap && i > 0 && <small>{gap}</small>}
+          <b className={n === null ? "ask" : undefined}>{orAsk(n)}</b>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function Strips({ rows, total }: { rows: { parts: number; shaded: number; label?: string }[]; total?: string }) {
+  const labels = rows.some((r) => r.label);
+  return (
+    <div className="vis vis-strips">
+      {total && <div className="brace">{total}</div>}
+      {rows.map((r, i) => (
+        <div key={i} className="strip-row">
+          {labels && (
+            <b className="strip-label">
+              <MathText>{r.label ?? ""}</MathText>
+            </b>
+          )}
+          <span className="strip">
+            {Array.from({ length: r.parts }, (_, k) => (
+              <i key={k} className={k < r.shaded ? "on" : undefined} />
+            ))}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function NumberLine({ from, to, mark, ends }: { from: number; to: number; mark: number; ends?: boolean }) {
+  const x = (n: number) => 40 + ((n - from) / (to - from)) * 220;
+  // The number over the mark stays inside the picture.
+  const label = Math.min(Math.max(x(mark), 44), 256);
+  return (
+    <div className="vis vis-line">
+      <svg viewBox="0 0 300 96" role="img" aria-label={`${ends ? fmt(from) : "?"} … ${fmt(mark)} … ${ends ? fmt(to) : "?"}`}>
+        <line x1="24" y1="54" x2="276" y2="54" />
+        {Array.from({ length: 11 }, (_, i) => (
+          <line key={i} x1={40 + i * 22} x2={40 + i * 22} y1={i % 5 === 0 ? 42 : 48} y2={i % 5 === 0 ? 66 : 60} />
+        ))}
+        <circle cx={x(mark)} cy="54" r="7" />
+        <text x={label} y="28" className="mark">
+          {fmt(mark)}
+        </text>
+        <text x="42" y="88">{ends ? fmt(from) : "?"}</text>
+        <text x="258" y="88">{ends ? fmt(to) : "?"}</text>
+      </svg>
     </div>
   );
 }
