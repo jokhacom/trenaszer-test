@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { tr } from "@/lib/i18n";
 import { speak } from "@/lib/speech";
-import { splitEquation } from "@/lib/equation";
+import { keepTogether, splitEquation } from "@/lib/equation";
 import { slideText } from "@/lib/slides";
 import type { Frame, Lang } from "@/lib/types";
 import Listen from "./Listen";
@@ -16,7 +16,7 @@ export default function Slides({ frames, lang, autoSpeak }: { frames: Frame[]; l
   const text = slideText(f.text);
   const last = i === frames.length - 1;
   // The equation goes on its own line, in big print, so "300 + 50 = 350" is never split.
-  const { words, equation } = splitEquation(text);
+  const { words, equations } = splitEquation(text);
 
   useEffect(() => {
     if (autoSpeak) speak(text, lang);
@@ -24,8 +24,12 @@ export default function Slides({ frames, lang, autoSpeak }: { frames: Frame[]; l
 
   return (
     <div className="slides">
-      {words && <div style={{ fontWeight: 600 }}>{words}</div>}
-      {equation && <div className="equation">{equation}</div>}
+      {words && <div style={{ fontWeight: 600 }}>{keepTogether(words)}</div>}
+      {equations.map((eq) => (
+        <div key={eq} className="equation">
+          {eq}
+        </div>
+      ))}
       {f.visual && <Visual v={f.visual} lang={lang} />}
       <div className="slide-nav">
         <button className="btn btn-light btn-small" onClick={() => setI(i - 1)} disabled={i === 0} aria-label={tr(lang, "back")}>

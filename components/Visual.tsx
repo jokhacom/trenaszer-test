@@ -8,7 +8,7 @@ import BarDiagram from "./BarDiagram";
 export default function Visual({ v, lang }: { v: V; lang: Lang }) {
   switch (v.kind) {
     case "tenframe":
-      return <TenFrames a={v.a} b={v.b} move={v.move ?? 0} />;
+      return <TenFrames a={v.a} b={v.b} move={v.move ?? 0} bond={v.bond} />;
     case "blocks":
       return (
         <div className="vis vis-blocks">
@@ -36,12 +36,31 @@ export default function Visual({ v, lang }: { v: V; lang: Lang }) {
   }
 }
 
-function TenFrames({ a, b, move }: { a: number; b: number; move: number }) {
+/** "9 + 2" with 2 split into 1 and 1 under it, as in the textbook; the ring shows which two numbers make ten. */
+function SplitSum({ a, b, ring }: { a: number; b: number; ring: boolean }) {
+  const k = 10 - a;
+  return (
+    <svg className="split-sum" viewBox="0 0 220 124" role="img" aria-label={`${a} + ${b}, ${b} = ${k} + ${b - k}${ring ? `, ${a} + ${k} = 10` : ""}`}>
+      {ring && <ellipse cx="86" cy="60" rx="62" ry="23" transform="rotate(53 86 60)" />}
+      <line x1="142" y1="44" x2="122" y2="74" />
+      <line x1="158" y1="44" x2="178" y2="74" />
+      <text x="60" y="37" className="one">{a}</text>
+      <text x="105" y="36">+</text>
+      <text x="150" y="37" className="two">{b}</text>
+      <text x="112" y="104" className="two">{k}</text>
+      <text x="188" y="104" className="two">{b - k}</text>
+      {ring && <text x="36" y="104">10</text>}
+    </svg>
+  );
+}
+
+function TenFrames({ a, b, move, bond }: { a: number; b: number; move: number; bond?: "split" | "ten" }) {
   // First frame: a dots plus the moved ones. Second frame: what is left of b.
   const first = Array.from({ length: 10 }, (_, i) => (i < a ? "dot" : i < a + move ? "dot moved" : ""));
   const second = Array.from({ length: 10 }, (_, i) => (i < b - move ? "dot two" : i < b ? "ghost" : ""));
   return (
     <div className="vis vis-frames" aria-label={`${a} + ${b}`}>
+      {bond && <SplitSum a={a} b={b} ring={bond === "ten"} />}
       {[first, second].map((cells, f) => (
         <div key={f} className="tenframe">
           {cells.map((c, i) => (
