@@ -500,6 +500,24 @@ const S = {
   englishOther: { uz: "Boshqa kitob", ru: "Другая книжка", en: "Another book" },
   parentEnglish: { uz: "Ingliz tilidagi kitoblar", ru: "Книжек на английском", en: "English books read" },
 
+  // The world around us (the topics are in lib/world.ts)
+  worldDesc: { uz: "Taxmin qil, kuzat, tushuntir", ru: "Угадай, рассмотри, объясни", en: "Guess, look, explain" },
+  worldPick: { uz: "Bugun nimani o‘rganamiz?", ru: "Что исследуем сегодня?", en: "What shall we explore today?" },
+  worldLearned: { uz: "O‘rganilgan", ru: "Пройдена", en: "Done" },
+  wPartGuess: { uz: "Taxmin", ru: "Догадка", en: "Guess" },
+  wPartLook: { uz: "Kuzatamiz", ru: "Смотрим", en: "Look" },
+  wPartSort: { uz: "Ajratamiz", ru: "Сортируем", en: "Sort" },
+  wPartExplain: { uz: "Tushuntiramiz", ru: "Объясняем", en: "Explain" },
+  wPartFound: { uz: "Xulosa", ru: "Вывод", en: "Find out" },
+  worldGuess: { uz: "Bu hozircha taxmin: xato bo‘lsa ham mayli. Oxirida tekshiramiz.", ru: "Это пока догадка, ошибиться можно. В конце проверим.", en: "This is just a guess, it can be wrong. We'll check at the end." },
+  worldLook: { uz: "Diqqat bilan ko‘r va o‘qi. Bu keyin yordam beradi.", ru: "Рассмотри и прочитай. Это поможет дальше.", en: "Look closely and read. It will help you later." },
+  worldYourGuess: { uz: "Boshidagi taxmining:", ru: "Твоя догадка в начале:", en: "Your guess at the start:" },
+  worldNow: { uz: "Endi nima deb o‘ylaysan?", ru: "А что думаешь теперь?", en: "What do you think now?" },
+  worldFinished: { uz: "Tadqiqot tugadi! Barakalla!", ru: "Исследование закончено! Молодец!", en: "Exploration finished! Well done!" },
+  worldTry: { uz: "O‘zing sinab ko‘r", ru: "Попробуй в жизни", en: "Try it for real" },
+  worldOther: { uz: "Boshqa mavzu", ru: "Другая тема", en: "Another topic" },
+  parentWorld: { uz: "Atrofimizdagi olam mavzulari", ru: "Тем окружающего мира", en: "World around us topics" },
+
   // Parent report
   parentTitle: { uz: "Ota-onalar uchun", ru: "Для родителей", en: "For parents" },
   cloudTitle: { uz: "☁️ Natijalarni saqlash", ru: "☁️ Сохранять прогресс", en: "☁️ Save progress" },

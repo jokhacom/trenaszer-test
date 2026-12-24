@@ -20,6 +20,7 @@ export const SYNCED_KEYS = [
   "mirodil:stories",
   "mirodil:daily",
   "mirodil:english",
+  "mirodil:world",
 ] as const;
 
 export type Snapshot = Partial<Record<(typeof SYNCED_KEYS)[number], unknown>>;
@@ -70,7 +71,7 @@ export function merge(local: Snapshot, remote: Snapshot): Snapshot {
     if (Object.keys(joined).length) out[key] = joined;
   }
 
-  for (const key of ["mirodil:reading", "mirodil:photo", "mirodil:english"] as const) {
+  for (const key of ["mirodil:reading", "mirodil:photo", "mirodil:english", "mirodil:world"] as const) {
     const m = maxCounts(local[key], remote[key]);
     if (m) out[key] = m;
   }

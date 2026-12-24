@@ -7,6 +7,7 @@ import { TOPICS_BY_GRADE } from "./problems";
 import { award, candiesFor } from "./rewards";
 import { storiesFor } from "./stories";
 import type { Grade, Lang, Topic } from "./types";
+import { worldFor } from "./world";
 
 export interface Profile {
   lang: Lang;
@@ -115,20 +116,26 @@ export function recordReading(storyId: string, firstTry: number, questions: numb
 
 const ENGLISH_KEY = "mirodil:english";
 
-/** English books finished: by the book's id, the most answers right on the first try. */
-export function englishBooks(): Record<string, number> {
-  const all = read<Record<string, number>>(ENGLISH_KEY);
+const WORLD_KEY = "mirodil:world";
+
+/** Finished lessons by their ids, with the most answers right on the first try. */
+function finished(key: string): Record<string, number> {
+  const all = read<Record<string, number>>(key);
   return all && typeof all === "object" && !Array.isArray(all) ? all : {};
 }
+export const englishBooks = () => finished(ENGLISH_KEY);
+export const worldTopics = () => finished(WORLD_KEY);
 
-export function recordEnglish(id: string, firstTry: number) {
-  const all = englishBooks();
-  write(ENGLISH_KEY, { ...all, [id]: Math.max(all[id] ?? 0, firstTry) });
-  countToday("english");
+function recordFinished(key: string, what: "english" | "world", id: string, firstTry: number) {
+  const all = finished(key);
+  write(key, { ...all, [id]: Math.max(all[id] ?? 0, firstTry) });
+  countToday(what);
   markToday();
-  // A candy for the book, and one for every three answers found on the first try.
+  // A candy for the lesson, and one for every three answers found on the first try.
   award(1 + Math.floor(firstTry / 3));
 }
+export const recordEnglish = (id: string, firstTry: number) => recordFinished(ENGLISH_KEY, "english", id, firstTry);
+export const recordWorld = (id: string, firstTry: number) => recordFinished(WORLD_KEY, "world", id, firstTry);
 
 const PHOTO_KEY = "mirodil:photo";
 
@@ -148,8 +155,8 @@ export function recordPhotoTask(solved: boolean, maxLevel: number) {
 /** Tasks solved by the child alone, in maths and from photos. */
 export const tasksSolved = () => [...Object.values(loadProgress()), loadPhotoStat()].reduce((n, s) => n + (s?.selfSolved ?? 0), 0);
 
-/** Tasks solved by the child, stories and English books read, in all the time. */
-export const solvedCount = () => tasksSolved() + loadReading().stories + Object.keys(englishBooks()).length;
+/** Tasks solved by the child, stories and English books read, topics of the world explored, in all the time. */
+export const solvedCount = () => tasksSolved() + loadReading().stories + Object.keys(englishBooks()).length + Object.keys(worldTopics()).length;
 
 /** Tasks of one topic solved by the child alone that make the topic learned. */
 export const TOPIC_GOAL = 5;
@@ -163,21 +170,25 @@ export interface SubjectProgress {
   share: number;
 }
 
-/** Topics of the grade learned in maths, stories and English books of the grade read. */
-export function subjectProgress(grade: Grade): { math: SubjectProgress; reading: SubjectProgress; english: SubjectProgress; all: number } {
+/** Topics of the grade learned in maths, stories and English books read, topics of the world explored. */
+export function subjectProgress(grade: Grade): { math: SubjectProgress; reading: SubjectProgress; english: SubjectProgress; world: SubjectProgress; all: number } {
   const shares = TOPICS_BY_GRADE[grade].map(topicShare);
   const have = storiesRead();
   const stories = storiesFor(grade);
   const read = stories.filter((s) => have.includes(s.id)).length;
   const books = englishFor(grade);
-  const finished = englishBooks();
-  const english = books.filter((b) => b.id in finished).length;
+  const booksDone = englishBooks();
+  const english = books.filter((b) => b.id in booksDone).length;
+  const topics = worldFor(grade);
+  const topicsDone = worldTopics();
+  const world = topics.filter((x) => x.id in topicsDone).length;
   const sum = shares.reduce((a, b) => a + b, 0);
   return {
     math: { done: shares.filter((x) => x >= 1).length, total: shares.length, share: sum / Math.max(shares.length, 1) },
     reading: { done: read, total: stories.length, share: read / Math.max(stories.length, 1) },
     english: { done: english, total: books.length, share: english / Math.max(books.length, 1) },
-    all: (sum + read + english) / Math.max(shares.length + stories.length + books.length, 1),
+    world: { done: world, total: topics.length, share: world / Math.max(topics.length, 1) },
+    all: (sum + read + english + world) / Math.max(shares.length + stories.length + books.length + topics.length, 1),
   };
 }
 
