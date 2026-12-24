@@ -582,13 +582,13 @@ function Home({ profile, candies, onOpen, onAlbum }: { profile: Profile; candies
   return (
     <div className="home">
       <div className="mirodil-row hero">
-        <div className="hero-words">
+        <Mirodil size={158} mood="wave" />
+        <div className="bubble">
           <h1>
             {tr(lang, "hi")} <span aria-hidden>👋</span>
           </h1>
           <p>{tr(lang, "hiMore")}</p>
         </div>
-        <Mirodil size={158} mood="wave" />
       </div>
 
       <section className="card atlas-card">

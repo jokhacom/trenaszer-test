@@ -58,6 +58,28 @@ def ribbon(name, w, h, bands):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}"><defs>{defs}</defs>{body}</svg>\n'
 
 
+def post():
+    """The left post of the loom with the ends of both beams; mirrored it is the right one."""
+    beam = "".join(
+        f'<rect x="1.500" y="{y}" width="40" height="13" rx="6" fill="url(#b)" stroke="#843507" stroke-width="1.600"/>'
+        f'<path d="M6 {y + 3.6}h5M31 {y + 3.6}h5" stroke="#ffd9a3" stroke-width="1.800" stroke-linecap="round"/>'
+        for y in (10.5, 80.5)
+    )
+    ties = "".join(
+        f'<path d="M9.500 {y + 1}l17 11M26.500 {y + 1}l-17 11" stroke="#f7d9a0" stroke-width="3" stroke-linecap="round"/>'
+        f'<path d="M9.500 {y + 1}l17 11M26.500 {y + 1}l-17 11" stroke="#b5611f" stroke-width=".7" stroke-linecap="round" stroke-dasharray="1.500 1.500"/>'
+        for y in (10.5, 80.5)
+    )
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 104"><defs>'
+        '<linearGradient id="b" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f3b26a"/><stop offset=".5" stop-color="#dd8b3c"/><stop offset="1" stop-color="#b5611f"/></linearGradient>'
+        '<linearGradient id="p"><stop offset="0" stop-color="#c36b28"/><stop offset=".4" stop-color="#efa455"/><stop offset="1" stop-color="#a9551a"/></linearGradient></defs>'
+        f'{beam}<path d="M11 6q0-5 7-5t7 5l1 46-1 46q0 5-7 5t-7-5l-1-46z" fill="url(#p)" stroke="#843507" stroke-width="1.600"/>'
+        '<path d="M15 32q2 10 0 20M20.500 48q-2 12 0 24" fill="none" stroke="#95470c" stroke-width="1" stroke-linecap="round" opacity=".7"/>'
+        f'{ties}</svg>\n'
+    )
+
+
 top = ribbon(
     "t", 360, 120,
     [
@@ -77,5 +99,6 @@ bottom = ribbon(
     ],
 )
 OUT.joinpath("loom-cloth.svg").write_text(cloth())
+OUT.joinpath("loom-post.svg").write_text(post())
 OUT.joinpath("ribbon-top.svg").write_text(top)
 OUT.joinpath("ribbon-bottom.svg").write_text(bottom)
