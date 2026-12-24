@@ -18,6 +18,3 @@ export function markWeakDevice() {
 export function fullMotion(): boolean {
   return document.documentElement.dataset.motion !== "lite" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
-
-/** How long the candies fly to the counter; the number grows when they land. */
-export const CANDY_FLIGHT_MS = 1000;

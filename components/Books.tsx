@@ -221,11 +221,11 @@ export default function Books({ lang, grade, onFound }: { lang: Lang; grade: Gra
               find();
             }}
           >
-            <label className="stack" style={{ flex: 1, gap: 4, fontWeight: 800 }}>
+            <label className="stack" style={{ flex: 1, gap: 4, fontWeight: 600 }}>
               {t("bookPage")}
               <input className="answer-input" inputMode="numeric" value={page} onChange={(e) => setPage(e.target.value)} maxLength={8} />
             </label>
-            <label className="stack" style={{ flex: 1, gap: 4, fontWeight: 800 }}>
+            <label className="stack" style={{ flex: 1, gap: 4, fontWeight: 600 }}>
               {t("bookNumber")}
               <input className="answer-input" inputMode="numeric" value={number} onChange={(e) => setNumber(e.target.value)} maxLength={8} />
             </label>
@@ -236,7 +236,7 @@ export default function Books({ lang, grade, onFound }: { lang: Lang; grade: Gra
         </>
       ) : (
         <>
-          <span style={{ fontWeight: 800 }}>{books.length ? t("bookPick") : t("bookNone")}</span>
+          <span style={{ fontWeight: 600 }}>{books.length ? t("bookPick") : t("bookNone")}</span>
           {books.map((b) => (
             <button
               key={b.id}
@@ -320,11 +320,11 @@ function AddBook({
       {waiting}
       {message && <div className="bubble">{message}</div>}
       <input type="file" accept="application/pdf,.pdf" onChange={(e) => pick(e.target.files?.[0])} />
-      <label className="stack" style={{ gap: 4, fontWeight: 800 }}>
+      <label className="stack" style={{ gap: 4, fontWeight: 600 }}>
         {t("bookName")}
         <input className="answer-input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
       </label>
-      <label className="stack" style={{ gap: 4, fontWeight: 800 }}>
+      <label className="stack" style={{ gap: 4, fontWeight: 600 }}>
         {t("bookSubject")}
         <select className="answer-input" value={subject} onChange={(e) => setSubject(e.target.value as Subject)}>
           {(Object.keys(SUBJECT_KEYS) as Subject[]).map((s) => (

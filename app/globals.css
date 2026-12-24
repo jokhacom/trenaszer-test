@@ -1,22 +1,23 @@
 :root {
-  /* Warm light palette with khan-atlas and Samarkand-tile accents. */
-  --bg: #fff7ea;
+  /* Milk white and graphite, one violet accent, and the muted colours of the atlas. */
+  --bg: #faf9f6;
   --card: #ffffff;
-  --ink: #2b2340;
-  --muted: #6e6585;
-  --line: #eadfcb;
-  --magenta: #d81b6a;
-  --yellow: #f6b71a;
-  --blue: #1e6bd6;
-  --green: #2e9e5b;
-  --turq: #12a3a3;
-  --soft-blue: #e8f0fd;
-  --soft-green: #e6f6ec;
-  --soft-pink: #fde8f0;
-  --soft-yellow: #fff2cc;
-  --radius: 24px;
-  --shadow: 0 6px 0 rgba(43, 35, 64, 0.08), 0 12px 28px rgba(43, 35, 64, 0.08);
-  --atlas: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23f6b71a'/%3E%3Cpath d='M16 0l14 16-4 0 4 16-14 16-14-16 4-16-4 0z' fill='%23d81b6a'/%3E%3Cpath d='M16 12l7 10-7 10-7-10z' fill='%231e6bd6'/%3E%3Cpath d='M48 32l14 16-4 0 4 16-14 16-14-16 4-16-4 0z' fill='%2312a3a3'/%3E%3Cpath d='M48 -32l14 16-4 0 4 16-14 16-14-16 4-16-4 0z' fill='%2312a3a3'/%3E%3Cpath d='M48 12l5 6-5 6-5-6z' fill='%23fff'/%3E%3Cpath d='M48 44l7 10-7 10-7-10z' fill='%23d81b6a'/%3E%3C/svg%3E");
+  --ink: #282522;
+  --muted: #6f6b65;
+  --line: #ebe5dc;
+  --accent: #7655a6;
+  --terracotta: #a85a4b;
+  --yellow: #d6ac58;
+  --blue: #526d91;
+  --green: #4d7a50;
+  --turq: #4b8488;
+  --soft-blue: #e8edf4;
+  --soft-green: #e9f2e7;
+  --soft-pink: #f1ecf8;
+  --soft-yellow: #f8efd9;
+  --radius: 26px;
+  --shadow: 0 2px 10px rgba(70, 52, 30, 0.06);
+  --atlas: url("/atlas/cloth.webp");
 }
 
 * {
@@ -31,7 +32,7 @@ body {
 }
 
 body {
-  font-family: var(--font-nunito), system-ui, sans-serif;
+  font-family: var(--font-main), system-ui, sans-serif;
   font-size: 20px;
   line-height: 1.4;
   -webkit-tap-highlight-color: transparent;
@@ -51,14 +52,30 @@ button {
 
 .atlas-band {
   height: 14px;
-  background: var(--atlas);
-  background-size: 32px 32px;
+  background: var(--atlas) 0 -40px / 238px 108px;
+}
+
+/* The blurred silk across the top of every screen. It never moves. */
+.silk {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: min(48vw, 230px);
+  pointer-events: none;
+  background: url("/atlas/ribbon.webp") 0 0 / 100% 100% no-repeat;
+}
+
+/* Under a title bar there is less of it, so that it never lies behind the words of a screen. */
+.silk.low {
+  height: min(30vw, 130px);
+  opacity: 0.8;
 }
 
 .shell {
   max-width: 760px;
   margin: 0 auto;
-  /* Above the sky, which stands earlier in the page. */
+  /* Above the silk, which stands earlier in the page. */
   position: relative;
   /* Room at the bottom for the round voice-mode button. */
   padding: 16px 16px 88px;
@@ -72,29 +89,113 @@ button {
   margin-bottom: 16px;
 }
 
-/* One step back, on every screen but the first. */
-.back-btn {
-  margin-bottom: 14px;
-}
-
 .brand {
-  display: flex;
-  text-align: left;
-  align-items: center;
-  gap: 10px;
-  font-weight: 900;
-  font-size: 28px;
-  background: none;
-  border: none;
-  padding: 0;
+  font-weight: 600;
+  font-size: 38px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-shadow: 0 0 12px #fff, 0 0 24px #fff;
 }
 
-.brand small {
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--muted);
-  display: block;
-  line-height: 1.2;
+.top-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 22px;
+  text-align: center;
+}
+
+.round-btn,
+.round-space {
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
+
+.round-btn {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.icon {
+  flex: none;
+}
+
+.lang-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.lang-pill select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.lang-pill:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The sections of the app, always at the bottom of the first screens. */
+.tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  border: 1px solid var(--line);
+  border-bottom: none;
+  border-radius: 24px 24px 0 0;
+  background: var(--card);
+  box-shadow: 0 -2px 14px rgba(70, 52, 30, 0.07);
+}
+
+.tabs button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 58px;
+  padding: 6px 0;
+  border: none;
+  border-radius: 18px;
+  background: none;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.tabs button.on {
+  background: var(--soft-pink);
+  color: var(--accent);
+}
+
+.shell.with-nav {
+  padding-bottom: 170px;
 }
 
 .chip {
@@ -103,11 +204,11 @@ button {
   flex: none;
   align-items: center;
   gap: 6px;
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
   background: var(--card);
   border-radius: 999px;
   padding: 8px 14px;
-  font-weight: 800;
+  font-weight: 600;
   font-size: 16px;
 }
 
@@ -116,7 +217,7 @@ button {
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 20px;
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
 }
 
 .stack {
@@ -141,12 +242,12 @@ h3 {
 
 h1 {
   font-size: 30px;
-  font-weight: 900;
+  font-weight: 600;
 }
 
 h2 {
   font-size: 24px;
-  font-weight: 900;
+  font-weight: 600;
 }
 
 .muted {
@@ -155,151 +256,203 @@ h2 {
 
 /* Big kid-sized buttons */
 .btn {
-  min-height: 60px;
-  border-radius: 20px;
+  min-height: 58px;
+  border-radius: 999px;
   border: none;
-  padding: 12px 22px;
-  font-weight: 900;
-  font-size: 21px;
+  padding: 12px 24px;
+  font-weight: 600;
+  font-size: 20px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
-  transition: transform 0.35s cubic-bezier(0.3, 2.2, 0.5, 1), box-shadow 0.12s ease;
+  transition: transform 0.14s ease-out;
 }
 
 .btn:active {
-  transform: translateY(4px);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+  transform: scale(0.98);
 }
 
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: default;
 }
 
 .btn-primary {
-  background: var(--green);
-  color: #fff;
-}
-
-.btn-blue {
-  background: var(--blue);
+  background: var(--accent);
   color: #fff;
 }
 
 .btn-pink {
-  background: var(--magenta);
+  background: var(--terracotta);
   color: #fff;
 }
 
 .btn-light {
   background: var(--card);
   color: var(--ink);
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
 }
 
 .btn-wide {
   width: 100%;
 }
 
-/* Home tiles */
-.tiles {
+/* Home: Mirodil, his words, and the loom with the atlas of knowledge */
+.hero.mirodil-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: 12px 10px;
 }
 
-.tile {
-  position: relative;
-  text-align: left;
-  border: 3px solid transparent;
-  border-radius: var(--radius);
-  padding: 20px;
-  min-height: 150px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 8px;
-  box-shadow: var(--shadow);
-  overflow: hidden;
-  padding-right: 40px;
+.hero > .mirodil {
+  grid-row: 1 / 3;
+  align-self: center;
 }
 
-.tile .emoji {
-  font-size: 46px;
-  line-height: 1;
+.hero .bubble {
+  text-align: center;
+  font-size: 17px;
+  line-height: 1.35;
 }
 
-.tile b {
-  font-size: 23px;
-  font-weight: 900;
+.hero .bubble b {
   display: block;
+  font-weight: 600;
 }
 
-.tile span {
-  color: var(--muted);
-  font-weight: 700;
+.hero .bubble::before {
+  bottom: 32px;
+}
+
+.atlas-card {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 14px 12px;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.atlas-card > b {
   font-size: 17px;
 }
 
-.tile::after {
-  content: "";
+.atlas-card .level-track {
+  width: 100%;
+  height: 10px;
+}
+
+.big-loom {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 230px;
+  aspect-ratio: 382 / 272;
+  background: url("/atlas/loom.webp") 0 0 / 100% 100%;
+}
+
+.big-loom > span {
   position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  width: 18px;
-  background: var(--atlas);
-  background-size: 32px 32px;
-  opacity: 0.9;
+  left: 10.47%;
+  top: 35.3%;
+  width: 79.84%;
+  height: 43.4%;
+  background: url("/atlas/loom-cloth.webp") 0 0 / 100% 100%;
+  transition: clip-path 0.9s ease-in-out;
 }
 
-.tile-photo {
-  background: var(--soft-pink);
-  border-color: #f6c2d6;
+.atlas-album {
+  display: grid;
+  grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
 }
 
-.tile-session {
-  background: var(--soft-green);
-  border-color: #bfe6cd;
+.spools {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
 }
 
-.tile-bar {
-  background: var(--soft-blue);
-  border-color: #c3d6f7;
+.spool-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  padding: 12px 2px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.2;
 }
 
-.tile-read {
-  background: var(--soft-yellow);
-  border-color: #f3dc94;
+.spool {
+  position: relative;
+  flex: none;
+  display: block;
+  max-width: 100%;
 }
 
-.tile-times {
-  background: #e3f6f6;
-  border-color: #b6e3e3;
+.spool > svg {
+  display: block;
+}
+
+.spool-icon {
+  position: absolute;
+  inset: 6% 0 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+
+/* A wide card of a list: an activity, a story */
+.list-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  min-height: 72px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  text-align: left;
+  font-weight: 500;
+}
+
+.list-words {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.list-words b {
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.list-words .muted {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.lesson-group {
+  gap: 10px;
 }
 
 .reflect .row {
   gap: 8px;
-}
-
-.tile-bonds {
-  background: #f0e9ff;
-  border-color: #d6c8f5;
-}
-
-.badge {
-  position: absolute;
-  top: 12px;
-  right: 28px;
-  background: var(--ink);
-  color: #fff;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 800;
-  padding: 4px 10px;
 }
 
 /* Mirodil speech */
@@ -312,7 +465,7 @@ h2 {
 .bubble {
   position: relative;
   background: var(--card);
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: 22px;
   padding: 14px 16px;
   box-shadow: var(--shadow);
@@ -329,18 +482,16 @@ h2 {
   width: 18px;
   height: 18px;
   background: var(--card);
-  border-left: 2px solid var(--line);
-  border-bottom: 2px solid var(--line);
+  border-left: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   transform: rotate(45deg);
 }
 
 .bubble-title {
   display: block;
   font-size: 15px;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--magenta);
+  font-weight: 600;
+  color: var(--accent);
   margin-bottom: 4px;
 }
 
@@ -349,8 +500,8 @@ h2 {
   max-width: 70%;
   flex: none;
   background: var(--soft-blue);
-  border-color: #c3d6f7;
-  font-weight: 800;
+  border-color: #cfdae7;
+  font-weight: 600;
 }
 
 .bubble-kid::before {
@@ -367,7 +518,7 @@ h2 {
   padding: 10px 14px;
   background: var(--soft-yellow);
   border-radius: 14px;
-  font-weight: 800;
+  font-weight: 600;
   list-style: none;
 }
 
@@ -375,18 +526,75 @@ h2 {
   margin-top: 4px;
 }
 
+/* A lesson: Mirodil looks over the card with the task */
+.lesson-top {
+  margin-bottom: -16px;
+}
+
+.lesson-top .bubble {
+  margin-bottom: 30px;
+  text-align: center;
+}
+
 .task-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
   background: var(--card);
   border-radius: var(--radius);
-  border: 3px solid var(--ink);
-  padding: 18px 20px;
+  border: 1px solid var(--line);
+  padding: 20px;
   box-shadow: var(--shadow);
+}
+
+.task-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.task-head .task-text {
+  flex: 1;
+  min-width: 0;
 }
 
 .task-text {
   font-size: 28px;
-  font-weight: 900;
+  font-weight: 600;
   line-height: 1.3;
+}
+
+.task-text.short {
+  font-size: 38px;
+  text-align: center;
+  padding: 10px 0;
+}
+
+.chat.empty {
+  display: none;
+}
+
+.action-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.action-row .btn {
+  flex: 1;
+  min-height: 64px;
+}
+
+.hint-btn {
+  width: 64px;
+  height: 64px;
+  color: #b07d1e;
+}
+
+.dont-know {
+  justify-self: center;
+  min-height: 48px;
 }
 
 .task-text.long {
@@ -394,7 +602,7 @@ h2 {
 }
 
 .listen {
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
   background: var(--card);
   border-radius: 999px;
   min-width: 48px;
@@ -405,7 +613,7 @@ h2 {
   justify-content: center;
   gap: 6px;
   padding: 0 12px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .listen:disabled {
@@ -427,7 +635,7 @@ h2 {
   border: 3px solid var(--line);
   padding: 8px 18px;
   font-size: 30px;
-  font-weight: 900;
+  font-weight: 600;
   background: #fff;
 }
 
@@ -438,7 +646,7 @@ h2 {
 
 textarea.answer-input {
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   min-height: 110px;
   resize: vertical;
 }
@@ -454,24 +662,117 @@ textarea.answer-input {
   gap: 12px;
 }
 
-.progress {
+/* An answer card: chosen, right */
+.option {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 66px;
+  padding: 10px 14px;
+  border: 2px solid #dcd6cd;
+  border-radius: 22px;
+  background: var(--card);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
 }
 
-.progress i {
+.option.on {
+  border-color: var(--accent);
+  background: var(--soft-pink);
+}
+
+.option:disabled {
+  color: var(--muted);
+}
+
+.option.right {
+  border-color: var(--green);
+  background: var(--soft-green);
+  color: var(--ink);
+  animation: pop 0.25s ease-out;
+}
+
+.option.right .icon {
+  color: var(--green);
+}
+
+@keyframes pop {
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+/* The narrow loom of a lesson: wood around bare threads, the atlas grows from the left. */
+.loom-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.loom {
+  --wood: linear-gradient(#d39a5c, #a8672f);
+  position: relative;
   flex: 1;
-  height: 14px;
-  border-radius: 999px;
-  background: var(--line);
+  min-width: 0;
+  height: 72px;
+  padding: 13px 16px;
+  background:
+    var(--wood) 0 6px / 100% 9px no-repeat,
+    var(--wood) 0 calc(100% - 6px) / 100% 9px no-repeat;
+  border-radius: 5px;
 }
 
-.progress i.done {
-  background: var(--green);
+.loom::before,
+.loom::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 13px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #a8672f, #d39a5c 45%, #a8672f);
 }
 
-.progress i.now {
-  background: var(--yellow);
+.loom::after {
+  left: auto;
+  right: 4px;
+}
+
+.loom-threads {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, #efe2cb 0 2px, #fdf9f1 2px 7px);
+}
+
+.loom-cloth {
+  display: block;
+  width: var(--woven);
+  height: 100%;
+  background: var(--atlas) 0 0 / 220px 100px;
+  transition: width 0.9s ease-in-out;
+}
+
+.loom-count {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  min-width: 68px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.loom-count b {
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .pick-grid {
@@ -486,11 +787,11 @@ textarea.answer-input {
   border: 3px solid var(--line);
   background: var(--card);
   font-size: 22px;
-  font-weight: 900;
+  font-weight: 600;
 }
 
 .pick.on {
-  border-color: var(--magenta);
+  border-color: var(--accent);
   background: var(--soft-pink);
 }
 
@@ -511,7 +812,7 @@ textarea.answer-input {
   grid-template-columns: 90px 1fr;
   align-items: center;
   gap: 8px;
-  font-weight: 800;
+  font-weight: 600;
   font-size: 16px;
 }
 
@@ -528,7 +829,7 @@ textarea.answer-input {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 900;
+  font-weight: 600;
   font-size: 18px;
   min-width: 40px;
 }
@@ -549,11 +850,11 @@ textarea.answer-input {
 }
 
 .seg-a {
-  background: #ffd9e8;
+  background: #f4dfd9;
 }
 
 .seg-b {
-  background: #d7e6ff;
+  background: #dfe7f1;
 }
 
 .seg-gone {
@@ -567,7 +868,7 @@ textarea.answer-input {
 
 .brace {
   text-align: center;
-  font-weight: 900;
+  font-weight: 600;
   font-size: 16px;
   border-top: 3px solid var(--ink);
   border-radius: 10px 10px 0 0;
@@ -615,37 +916,13 @@ textarea.answer-input {
   height: 40px;
   border-radius: 50%;
   border: 5px solid var(--line);
-  border-top-color: var(--magenta);
+  border-top-color: var(--accent);
   animation: spin 0.9s linear infinite;
 }
 
 @keyframes spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-/* Celebration */
-.confetti {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 50;
-}
-
-.confetti i {
-  position: absolute;
-  top: -20px;
-  width: 12px;
-  height: 18px;
-  border-radius: 3px;
-  animation: fall 1.8s ease-in forwards;
-}
-
-@keyframes fall {
-  to {
-    transform: translateY(110vh) rotate(540deg);
   }
 }
 
@@ -680,19 +957,15 @@ textarea.answer-input {
 }
 
 .mirodil-talk::after {
-  content: "🔊";
+  content: "";
   position: absolute;
   right: -6px;
   bottom: 2px;
   width: 26px;
   height: 26px;
-  display: grid;
-  place-items: center;
   border-radius: 50%;
-  background: #fff;
-  border: 2px solid var(--line);
-  font-size: 13px;
-  line-height: 1;
+  border: 1px solid var(--line);
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237655a6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4.5 4.5 0 010 6'/%3E%3C/svg%3E") center / 16px no-repeat;
 }
 
 .mirodil-talk:focus-visible {
@@ -702,9 +975,6 @@ textarea.answer-input {
 
 
 @media (prefers-reduced-motion: reduce) {
-  .confetti {
-    display: none;
-  }
   .spinner {
     animation: none;
   }
@@ -714,8 +984,11 @@ textarea.answer-input {
   body {
     font-size: 18px;
   }
-  .brand small {
-    display: none;
+  .pick {
+    font-size: 19px;
+  }
+  .spool-card {
+    font-size: 12.5px;
   }
   .task-text {
     font-size: 24px;
@@ -772,7 +1045,7 @@ textarea.answer-input {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--magenta);
+  background: var(--accent);
   display: block;
 }
 
@@ -831,7 +1104,7 @@ textarea.answer-input {
 }
 
 .ones.ring {
-  border: 3px dashed var(--magenta);
+  border: 3px dashed var(--accent);
   border-radius: 10px;
 }
 
@@ -871,7 +1144,7 @@ textarea.answer-input {
 .col-grid {
   display: grid;
   font-size: 34px;
-  font-weight: 900;
+  font-weight: 600;
   line-height: 1.25;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -884,7 +1157,7 @@ textarea.answer-input {
 
 .col-carry {
   font-size: 18px;
-  color: var(--magenta);
+  color: var(--accent);
   line-height: 1;
   height: 18px;
 }
@@ -903,7 +1176,7 @@ textarea.answer-input {
 
 .struck {
   text-decoration: line-through;
-  text-decoration-color: var(--magenta);
+  text-decoration-color: var(--accent);
   text-decoration-thickness: 3px;
 }
 
@@ -932,7 +1205,7 @@ textarea.answer-input {
   padding: 6px 8px;
   border-radius: 14px;
   background: #fff;
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
   font-size: 24px;
 }
 
@@ -948,7 +1221,7 @@ textarea.answer-input {
   left: 4px;
   top: -2px;
   color: #c0262d;
-  font-weight: 900;
+  font-weight: 600;
 }
 
 /* Example slides */
@@ -959,7 +1232,7 @@ textarea.answer-input {
 .equation {
   margin: 8px 0;
   font-size: 26px;
-  font-weight: 900;
+  font-weight: 600;
   white-space: nowrap;
   overflow-x: auto;
 }
@@ -1002,7 +1275,7 @@ textarea.answer-input {
 }
 
 .slide-dots i.on {
-  background: var(--magenta);
+  background: var(--accent);
 }
 
 .btn-small {
@@ -1016,7 +1289,7 @@ textarea.answer-input {
   margin: 0;
   font-size: 22px;
   line-height: 1.6;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .story-mark {
@@ -1037,7 +1310,7 @@ textarea.answer-input {
   background: none;
   border: none;
   color: var(--blue);
-  font-weight: 800;
+  font-weight: 600;
   text-decoration: underline;
   padding: 8px 0;
 }
@@ -1045,7 +1318,7 @@ textarea.answer-input {
 /* "Delete account": quiet link, then a red confirm box */
 .link-danger {
   color: #b3261e;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .del-confirm {
@@ -1056,7 +1329,7 @@ textarea.answer-input {
 
 .report-link {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
 }
 
@@ -1101,7 +1374,7 @@ div.level-card {
 .level-track i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--yellow), var(--magenta));
+  background: #7da380;
   border-radius: 999px;
   transition: width 0.6s ease;
 }
@@ -1128,7 +1401,7 @@ div.level-card {
 
 .sticker.locked {
   font-size: 22px;
-  font-weight: 900;
+  font-weight: 600;
   color: var(--muted);
   background: var(--bg);
   border: 2px dashed var(--line);
@@ -1145,11 +1418,11 @@ div.level-card {
   align-items: center;
   gap: 2px;
   padding: 12px 22px;
-  border-radius: 999px;
+  border-radius: 28px;
   background: var(--ink);
   color: #fff;
   font-size: 24px;
-  font-weight: 900;
+  font-weight: 600;
   box-shadow: var(--shadow);
   animation: toast-in 0.35s ease both;
   max-width: calc(100vw - 32px);
@@ -1158,7 +1431,7 @@ div.level-card {
 
 .toast small {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .toast-candy {
@@ -1173,7 +1446,7 @@ div.level-card {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(43, 35, 64, 0.45);
+  background: rgba(35, 26, 16, 0.45);
 }
 
 .pop-card {
@@ -1192,16 +1465,6 @@ div.level-card {
 .sticker-big {
   font-size: 96px;
   line-height: 1;
-  animation: sticker-bounce 1.2s ease-in-out infinite;
-}
-
-/* A sticker Mirodil sends with praise. */
-.sticker-pop {
-  display: inline-block;
-  font-size: 56px;
-  line-height: 1;
-  margin-top: 6px;
-  animation: pop-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 
 /* Pictures appear one piece after another, like a short cartoon. */
@@ -1233,18 +1496,10 @@ div.level-card {
   }
 }
 
-@keyframes sticker-bounce {
-  50% {
-    transform: translateY(-10px) rotate(-4deg);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .toast,
   .toast-candy,
   .pop-card,
-  .sticker-big,
-  .sticker-pop,
   .vis .obj,
   .vis .group,
   .vis .cell i,
@@ -1273,7 +1528,7 @@ div.level-card {
 }
 
 .bond-house text {
-  font: 900 26px var(--font, inherit);
+  font: 600 26px var(--font, inherit);
   fill: var(--ink);
 }
 
@@ -1307,18 +1562,11 @@ div.level-card {
 }
 
 .bond-dots i.on {
-  background: var(--magenta);
-}
-
-/* On a narrow phone the top bar keeps the avatar, candies and flag only. */
-@media (max-width: 440px) {
-  .chip-grade {
-    display: none;
-  }
+  background: var(--accent);
 }
 
 .chip.chip-on {
-  border-color: var(--magenta);
+  border-color: var(--accent);
   background: var(--soft-pink);
 }
 
@@ -1326,11 +1574,8 @@ div.level-card {
    For parents: calm and clear, bright accents, the national style in the
    atlas band, the suzani rosette and the section underlines. */
 .lp {
-  --ink: #23164f;
-  --muted: #5f5880;
-  --line: #ece4f2;
   color: var(--ink);
-  background: #fffaf3;
+  background: #fff;
   overflow-x: hidden;
 }
 
@@ -1355,7 +1600,7 @@ div.level-card {
   align-items: center;
   gap: 8px;
   font-size: 26px;
-  font-weight: 900;
+  font-weight: 600;
   color: var(--ink);
   text-decoration: none;
 }
@@ -1382,23 +1627,23 @@ div.level-card {
   padding: 6px 12px;
   font: inherit;
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--muted);
   cursor: pointer;
 }
 
 .lp-lang.on {
   background: var(--soft-pink);
-  color: var(--magenta);
+  color: var(--accent);
 }
 
 .lp-top-login {
   padding: 9px 18px;
   border-radius: 999px;
-  border: 2px solid var(--magenta);
-  color: var(--magenta);
+  border: 2px solid var(--accent);
+  color: var(--accent);
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -1417,9 +1662,9 @@ div.level-card {
   padding: 6px 14px;
   border-radius: 999px;
   background: var(--soft-pink);
-  color: var(--magenta);
+  color: var(--accent);
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 600;
 }
 
 .lp-hero h1 {
@@ -1430,8 +1675,8 @@ div.level-card {
 }
 
 .lp-mark {
-  color: var(--magenta);
-  background: linear-gradient(transparent 68%, #ffe08a 68%);
+  color: var(--accent);
+  background: linear-gradient(transparent 68%, #f3e3bd 68%);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -1459,23 +1704,23 @@ div.level-card {
   min-height: 60px;
   padding: 0 28px;
   border-radius: 18px;
-  background: var(--magenta);
+  background: var(--accent);
   color: #fff;
   font-size: 20px;
-  font-weight: 900;
+  font-weight: 600;
   text-decoration: none;
-  box-shadow: 0 10px 24px rgba(216, 27, 106, 0.28);
+  box-shadow: 0 10px 24px rgba(118, 85, 166, 0.28);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .lp-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 28px rgba(216, 27, 106, 0.34);
+  box-shadow: 0 14px 28px rgba(118, 85, 166, 0.34);
 }
 
 .lp-btn-light {
   background: #fff;
-  color: var(--magenta);
+  color: var(--accent);
   box-shadow: 0 10px 24px rgba(35, 22, 79, 0.25);
 }
 
@@ -1492,7 +1737,7 @@ div.level-card {
   flex-wrap: wrap;
   gap: 8px 22px;
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .lp-trust i {
@@ -1563,7 +1808,7 @@ div.level-card {
   max-width: 85%;
   padding: 10px 14px;
   border-radius: 18px;
-  font-weight: 700;
+  font-weight: 600;
   animation: pop-in 0.4s ease both;
 }
 
@@ -1590,7 +1835,7 @@ div.level-card {
   border-radius: 16px;
   background: #fff;
   border: 2px solid var(--yellow);
-  font-weight: 900;
+  font-weight: 600;
 }
 
 .lp-dots {
@@ -1608,7 +1853,7 @@ div.level-card {
 }
 
 .lp-dots i.a {
-  background: var(--magenta);
+  background: var(--accent);
 }
 
 .lp-dots i.b {
@@ -1638,7 +1883,7 @@ div.level-card {
   height: 6px;
   margin: 14px auto 0;
   border-radius: 6px;
-  background: linear-gradient(90deg, var(--magenta) 0 33%, var(--yellow) 33% 66%, var(--blue) 66%);
+  background: linear-gradient(90deg, var(--accent) 0 33%, var(--yellow) 33% 66%, var(--blue) 66%);
 }
 
 .lp-small {
@@ -1678,7 +1923,7 @@ div.level-card {
 }
 
 .lp-compare-head span {
-  font-weight: 900;
+  font-weight: 600;
   color: var(--muted);
 }
 
@@ -1696,7 +1941,7 @@ div.level-card {
 }
 
 .lp-good {
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .lp-compare-row i {
@@ -1708,7 +1953,7 @@ div.level-card {
   border-radius: 50%;
   font-style: normal;
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 600;
 }
 
 .lp-bad i {
@@ -1768,7 +2013,7 @@ div.level-card {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--magenta);
+  background: var(--accent);
   color: #fff;
   font-size: 15px;
 }
@@ -1867,7 +2112,7 @@ div.level-card {
   gap: 12px;
   padding: 18px 0;
   font-size: 19px;
-  font-weight: 900;
+  font-weight: 600;
   cursor: pointer;
   list-style: none;
 }
@@ -1885,7 +2130,7 @@ div.level-card {
   height: 28px;
   border-radius: 50%;
   background: var(--soft-pink);
-  color: var(--magenta);
+  color: var(--accent);
   transition: transform 0.2s ease;
 }
 
@@ -1907,10 +2152,11 @@ div.level-card {
   border-radius: 32px;
   text-align: center;
   color: #fff;
+  /* A violet panel in a frame of atlas. */
   background:
-    linear-gradient(135deg, rgba(216, 27, 106, 0.94), rgba(30, 107, 214, 0.94)),
-    var(--atlas);
-  background-size: auto, 32px 32px;
+    linear-gradient(var(--accent) 0 0) padding-box,
+    var(--atlas) 0 0 / 238px 108px border-box;
+  border: 14px solid transparent;
 }
 
 @media (min-width: 1152px) {
@@ -2017,12 +2263,24 @@ div.level-card {
 }
 
 @media (max-width: 380px) {
-  .topbar,
-  .brand {
-    gap: 6px;
+  .hero .bubble,
+  .atlas-card > b {
+    font-size: 15px;
   }
-  .topbar .chip {
-    padding: 8px 11px;
+  .hero .bubble {
+    padding: 10px;
+  }
+  .spool-card {
+    font-size: 12px;
+  }
+  .top-title {
+    font-size: 19px;
+  }
+  .task-card {
+    padding: 14px;
+  }
+  .chat .mirodil-row {
+    gap: 8px;
   }
 }
 
@@ -2070,7 +2328,7 @@ div.level-card {
   gap: 12px;
   color: var(--muted);
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .pw-or::before,
@@ -2083,24 +2341,52 @@ div.level-card {
 /* Voice mode: one round button, always in the same corner */
 .vm-toggle {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
+  right: 14px;
+  bottom: 14px;
   z-index: 50;
-  width: 56px;
-  height: 56px;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
-  border: 3px solid #fff;
-  background: var(--blue);
-  color: #fff;
-  font-size: 26px;
-  line-height: 1;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--accent);
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(35, 22, 79, 0.25);
+  box-shadow: 0 3px 12px rgba(70, 52, 30, 0.16);
+}
+
+/* It stands above the sections of the app. */
+body:has(.tabs) .vm-toggle {
+  bottom: calc(92px + env(safe-area-inset-bottom));
+}
+
+/* On the home screen it stands in the top row, so that it never covers a spool. */
+body:has(.home) .vm-toggle {
+  position: absolute;
+  top: 15px;
+  right: max(16px, calc(50% - 364px));
+  bottom: auto;
+}
+
+body:has(.home) .lang-pill {
+  margin-right: 58px;
+}
+
+@media (max-width: 380px) {
+  body:has(.home) .brand {
+    font-size: 32px;
+  }
+
+  body:has(.home) .lang-pill {
+    padding: 0 12px;
+    gap: 6px;
+  }
 }
 
 .vm-toggle.on {
-  background: var(--magenta);
-  animation: vm-pulse 2s ease-in-out infinite;
+  background: var(--accent);
+  color: #fff;
 }
 
 .vm-toggle:focus-visible {
@@ -2113,18 +2399,6 @@ div.level-card {
   outline: 3px solid var(--yellow);
   outline-offset: 3px;
   border-radius: 8px;
-}
-
-@keyframes vm-pulse {
-  50% {
-    box-shadow: 0 0 0 10px rgba(216, 27, 106, 0.18), 0 8px 20px rgba(35, 22, 79, 0.25);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vm-toggle.on {
-    animation: none;
-  }
 }
 
 /* The privacy policy page (/privacy). */
@@ -2151,233 +2425,71 @@ div.level-card {
   color: inherit;
 }
 
-/* ---------- A light background and soft motion ----------
-   Only transform and opacity move, so phones draw it cheaply. While a child
-   solves a task nothing in the background moves. */
-.sky {
-  position: absolute;
-  top: 14px;
-  left: 0;
-  right: 0;
-  height: 330px;
-  overflow: hidden;
-  background: #d3f0ef;
-  pointer-events: none;
-}
-
-.sky-sun {
-  position: absolute;
-  top: 74px;
-  right: 9%;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: #ffd769;
-}
-
-.sky-city {
-  position: absolute;
-  inset: auto 0 20px;
-  height: 150px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 150'%3E%3Cg fill='%23a9dcdb'%3E%3Cpath d='M-10 150v-85h22v-24q18-34 36 0v24h26v85zM86 150v-106h14v-8h12v8h14v106zM244 150v-75h24v-28q24-42 48 0v28h20v75zM346 150v-119h12v-8h12v8h12v119z'/%3E%3C/g%3E%3Cg fill='%2384cbca'%3E%3Cpath d='M27 8h6v14h-6zM289 10h6v18h-6zM90 50h32v6h-32zM350 37h28v6h-28zM150 150v-63h60v63z'/%3E%3C/g%3E%3Cpath d='M165 150v-39q15-18 30 0v39z' fill='%23d3f0ef'/%3E%3C/svg%3E") center bottom / 390px 150px repeat-x;
-}
-
-.sky-hill {
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 100%;
-  height: 60px;
-}
-
-.sky-cloud {
-  position: absolute;
-  width: 110px;
-  animation: drift 18s ease-in-out infinite;
-}
-
-.sky-cloud.a {
-  top: 76px;
-  left: -3%;
-}
-
-.sky-cloud.b {
-  top: 112px;
-  right: 3%;
-  width: 84px;
-  animation-duration: 24s;
-  animation-delay: -9s;
-}
-
-.sky-cloud.c {
-  top: 58px;
-  left: 56%;
-  width: 66px;
-  opacity: 0.85;
-  animation-duration: 30s;
-  animation-delay: -16s;
-}
-
-.sky-kite {
-  position: absolute;
-  top: 72px;
-  left: 44%;
-  width: 34px;
-  animation: sway 7s ease-in-out infinite;
-}
-
-@keyframes drift {
-  0%,
-  100% {
-    transform: translateX(-14px);
-  }
-  50% {
-    transform: translateX(34px);
-  }
-}
-
-@keyframes sway {
-  0%,
-  100% {
-    transform: rotate(8deg);
-  }
-  50% {
-    transform: translateY(-12px) rotate(-6deg);
-  }
-}
-
-/* Room for the sky above the greeting. */
-.home > .mirodil-row:first-child {
-  padding-top: 34px;
-}
-
-.home > .mirodil-row:first-child .bubble {
-  margin-bottom: 22px;
-}
-
-/* A new screen, tile or message slides in; nothing is left transformed after it,
-   because a transformed parent would break the fixed confetti inside. */
+/* ---------- Motion ----------
+   Calm and short, only as an answer to the child: a tap, a new screen, a
+   woven row. While a child solves a task nothing moves. */
 .screen,
-.home .tile {
-  animation: slide-in 0.4s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
-}
-
 .chat > .mirodil-row,
 .chat > .bubble {
-  animation: slide-in 0.3s ease-out backwards;
+  animation: appear 0.22s ease-out backwards;
 }
 
-.home .tile:nth-child(2) {
-  animation-delay: 0.05s;
-}
-
-.home .tile:nth-child(3) {
-  animation-delay: 0.1s;
-}
-
-.home .tile:nth-child(n + 4) {
-  animation-delay: 0.15s;
-}
-
-@keyframes slide-in {
+/* Nothing is left transformed after it, because a transformed parent would hold the fixed parts inside. */
+@keyframes appear {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(8px);
   }
 }
 
-/* Springy answers to a tap. */
-.tile,
+.spool-card,
+.list-card,
 .pick,
 .chip,
+.round-btn,
 .level-card,
+.atlas-card,
 .listen,
 .mirodil-talk {
-  transition: transform 0.35s cubic-bezier(0.3, 2.2, 0.5, 1);
+  transition: transform 0.14s ease-out;
 }
 
-.tile:active,
+.spool-card:active,
+.list-card:active,
 .pick:active,
 button.chip:active,
+.round-btn:active,
 button.level-card:active,
+.atlas-card:active,
 .listen:active,
 .mirodil-talk:active {
-  transform: scale(0.95);
+  transform: scale(0.97);
 }
 
-@media (hover: hover) {
-  .tile:hover {
-    transform: translateY(-4px);
-  }
-  .tile:hover:active {
-    transform: scale(0.95);
-  }
-}
-
-/* Candies fly from the "+3 🍬" note to the counter (RewardPop). */
-.candy-flight i {
-  position: fixed;
-  left: 50%;
-  bottom: 34px;
-  z-index: 55;
-  margin-left: -16px;
-  font-size: 32px;
-  font-style: normal;
-  line-height: 1;
-  opacity: 0;
-  pointer-events: none;
-  animation: candy-fly 1s cubic-bezier(0.5, -0.2, 0.6, 1);
-}
-
-@keyframes candy-fly {
-  0% {
-    opacity: 0;
-    transform: scale(0.3);
-  }
-  25% {
-    opacity: 1;
-    transform: translate(-40px, -90px) scale(1.4);
-  }
-  90% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--dx), var(--dy)) scale(0.6);
-  }
-}
-
-.candy-bump {
-  display: inline-block;
-  animation: candy-bump 0.5s ease-out;
-}
-
-@keyframes candy-bump {
-  50% {
-    transform: scale(1.6) rotate(-16deg);
-  }
-}
-
-/* A weak phone (lib/motion.ts): nothing moves by itself. */
-[data-motion="lite"] :is(.sky-cloud, .sky-kite, .screen, .home .tile) {
+/* A weak phone (lib/motion.ts): screens change at once. */
+[data-motion="lite"] .screen {
   animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sky-cloud,
-  .sky-kite,
   .screen,
-  .home .tile,
   .chat > .mirodil-row,
   .chat > .bubble,
-  .candy-bump {
+  .option.right {
     animation: none;
   }
   .btn,
-  .tile,
+  .option,
+  .big-loom > span,
+  .loom-cloth,
+  .level-track i,
+  .spool-card,
+  .list-card,
   .pick,
   .chip,
+  .round-btn,
   .level-card,
+  .atlas-card,
   .listen,
   .mirodil-talk {
     transition: none;

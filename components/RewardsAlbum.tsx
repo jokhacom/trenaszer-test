@@ -1,5 +1,6 @@
 "use client";
 
+import { CLOTH_ROWS, clothOf, rowsWoven } from "@/lib/atlas";
 import { tr } from "@/lib/i18n";
 import {
   CANDIES_PER_STICKER,
@@ -13,6 +14,7 @@ import {
   type Rewards,
 } from "@/lib/rewards";
 import type { Lang } from "@/lib/types";
+import { BigLoom } from "./Loom";
 
 /** Progress to the next level, shown on the home screen and in the album. */
 export function LevelBar({ lang, rewards, onOpen }: { lang: Lang; rewards: Rewards; onOpen?: () => void }) {
@@ -49,11 +51,19 @@ export function LevelBar({ lang, rewards, onOpen }: { lang: Lang; rewards: Rewar
 }
 
 /** The album: levels with their avatars, and every sticker (locked ones as "?"). */
-export default function RewardsAlbum({ lang, rewards, onHome }: { lang: Lang; rewards: Rewards; onHome: () => void }) {
+export default function RewardsAlbum({ lang, rewards }: { lang: Lang; rewards: Rewards }) {
   const have = stickersFor(rewards.candies).length;
+  const cloth = clothOf(rowsWoven());
   return (
     <div className="stack">
-      <h1>🏆 {tr(lang, "rewardsTitle")}</h1>
+      <div className="card atlas-album">
+        <BigLoom share={cloth.rows / CLOTH_ROWS} />
+        <div>
+          <h2>{tr(lang, "atlasTitle")}</h2>
+          {tr(lang, "atlasRows")}: {cloth.rows} / {CLOTH_ROWS}
+          {cloth.finished > 0 && <div className="muted">{tr(lang, "atlasFinished").replace("{n}", String(cloth.finished))}</div>}
+        </div>
+      </div>
       <LevelBar lang={lang} rewards={rewards} />
       <p className="muted" style={{ margin: 0 }}>
         {tr(lang, "howEarn")}
@@ -90,10 +100,6 @@ export default function RewardsAlbum({ lang, rewards, onHome }: { lang: Lang; re
           ))}
         </div>
       </section>
-
-      <button className="btn btn-light" onClick={onHome}>
-        ← {tr(lang, "home")}
-      </button>
     </div>
   );
 }

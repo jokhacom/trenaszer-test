@@ -6,9 +6,9 @@ import { GENTLE_WRONG, PRAISE, tr, type Key } from "@/lib/i18n";
 import { vary } from "@/lib/ladder";
 import { speak, stopSpeaking } from "@/lib/speech";
 import type { Drill as DrillData, Grade, Lang } from "@/lib/types";
-import Celebrate from "./Celebrate";
 import Listen from "./Listen";
 import type { Mood } from "@/lib/mirodil";
+import Loom from "./Loom";
 import Mirodil from "./Mirodil";
 import Slides from "./Slides";
 
@@ -125,10 +125,9 @@ export default function Drill({
 
   return (
     <div className="stack">
-      {phase === "done" && left === 0 && <Celebrate />}
       <div className="task-card">
         <div className="row" style={{ justifyContent: "space-between", marginBottom: 6 }}>
-          <span className="muted" style={{ fontWeight: 800 }}>
+          <span className="muted" style={{ fontWeight: 600 }}>
             {tr(lang, "yourTask")}
           </span>
           <Listen text={drill.task} lang={lang} label />
@@ -154,13 +153,9 @@ export default function Drill({
 
       {phase === "play" && item && (
         <>
-          <div className="progress" aria-label={t("drillProgress", { i: Math.min(solved.length + 1, n), n })}>
-            {drill.items.map((_, i) => (
-              <i key={i} className={solved.includes(i) ? "done" : i === current ? "now" : ""} />
-            ))}
-          </div>
+          <Loom done={solved.length} total={n} label={t("drillProgress", { i: Math.min(solved.length + 1, n), n })} />
           <div className="task-card" style={{ textAlign: "center" }}>
-            <div className="muted" style={{ fontWeight: 800 }}>
+            <div className="muted" style={{ fontWeight: 600 }}>
               {t("drillProgress", { i: Math.min(solved.length + 1, n), n })} · {tr(lang, drill.kind === "match" ? "drillPair" : "drillPick")}
             </div>
             <div className="task-text" style={{ margin: "8px 0" }}>
@@ -176,8 +171,7 @@ export default function Drill({
             {item.options.map((o, i) => (
               <button
                 key={`${current}-${i}`}
-                className={`btn ${solved.includes(current) && i === item.answer ? "btn-primary" : "btn-blue"}`}
-                style={{ minHeight: 64, fontSize: 22 }}
+                className={`option${solved.includes(current) && i === item.answer ? " right" : ""}`}
                 onClick={() => choose(i)}
               >
                 {o}
@@ -201,11 +195,11 @@ export default function Drill({
           {!solved.includes(current) && (
             <div className="row">
               <button className="btn btn-light" style={{ flex: 1 }} onClick={() => setShowRule(!showRule)}>
-                📏 {tr(lang, "drillShowRule")}
+                {tr(lang, "drillShowRule")}
               </button>
               {(wrong[current] ?? 0) >= 2 && (
                 <button className="btn btn-light" style={{ flex: 1 }} onClick={skip}>
-                  ⏭️ {tr(lang, "drillLater")}
+                  {tr(lang, "drillLater")}
                 </button>
               )}
             </div>

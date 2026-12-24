@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { tr } from "@/lib/i18n";
 import { forReading, speak, stopSpeaking } from "@/lib/speech";
 import { LANGS, type Lang } from "@/lib/types";
+import Icon from "./Icon";
 
 const KEY = "mirodil:voiceMode";
 // Short pauses: reading starts when the mouse rests, not while it moves across.
@@ -134,7 +135,7 @@ export default function VoiceMode() {
       aria-label={tr(lang, "voiceMode")}
       title={tr(lang, "voiceMode")}
     >
-      <span aria-hidden>{on ? "🔊" : "🔈"}</span>
+      <Icon name="sound" />
     </button>
   );
 }

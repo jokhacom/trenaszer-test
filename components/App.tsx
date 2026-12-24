@@ -2,11 +2,11 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { BackLevel, goBack, useBackSteps } from "@/lib/back";
-import { gradeLabel, LANG_NAMES, tr } from "@/lib/i18n";
+import { catchUp, CLOTH_ROWS, clothOf, rowsWoven } from "@/lib/atlas";
+import { gradeLabel, LANG_NAMES, tr, type Key } from "@/lib/i18n";
 import { makeLesson, TOPIC_NAMES } from "@/lib/problems";
 import { loadSession, startAutoSave, syncNow, takeLoginFromLink } from "@/lib/cloud";
-import { loadProfile, recordResult, saveProfile, weakTopics, type Profile } from "@/lib/progress";
-import { CANDY_FLIGHT_MS, fullMotion } from "@/lib/motion";
+import { loadProfile, recordResult, saveProfile, solvedCount, weakTopics, type Profile } from "@/lib/progress";
 import { avatarsFor, loadRewards, onAward, type Rewards } from "@/lib/rewards";
 import { stopSpeaking } from "@/lib/speech";
 import { LANGS, type Grade, type Lang, type Lesson } from "@/lib/types";
@@ -22,14 +22,32 @@ import ReadTogether from "./ReadTogether";
 import Session from "./Session";
 import Mirodil from "./Mirodil";
 import CloudCard from "./CloudCard";
-import Sky from "./Sky";
+import Icon, { type IconName } from "./Icon";
+import { BigLoom } from "./Loom";
+import Spool, { THREADS } from "./Spool";
 import RewardPop from "./RewardPop";
-import RewardsAlbum, { LevelBar } from "./RewardsAlbum";
+import RewardsAlbum from "./RewardsAlbum";
 
-type Screen = "welcome" | "home" | "photo" | "session" | "bar" | "practice" | "read" | "parents" | "rewards" | "bonds" | "times";
+type Screen = "welcome" | "home" | "lessons" | "photo" | "session" | "bar" | "practice" | "read" | "parents" | "rewards" | "bonds" | "times";
 
 /** Screens that keep the child's place while another one (a game, the rewards, the settings) is open over them. */
 const KEEP: Screen[] = ["photo", "session", "practice", "read", "bar", "bonds", "times"];
+
+/** The sections of the bar at the bottom. */
+const TABS: { screen: Screen; icon: IconName; label: Key }[] = [
+  { screen: "home", icon: "home", label: "navHome" },
+  { screen: "lessons", icon: "book", label: "navLessons" },
+  { screen: "rewards", icon: "star", label: "navRewards" },
+  { screen: "parents", icon: "people", label: "navParents" },
+];
+
+const TITLES: Partial<Record<Screen, Key>> = {
+  welcome: "settings",
+  lessons: "navLessons",
+  rewards: "navRewards",
+  parents: "parentTitle",
+  practice: "subjMath",
+};
 
 const AVATARS = ["🦁", "🐯", "🐼", "🦊", "🐰", "🦉", "🐢", "🐱"];
 const FLAGS: Record<Lang, string> = { uz: "🇺🇿", ru: "🇷🇺", en: "🇬🇧" };
@@ -67,36 +85,15 @@ export default function App() {
   const [loginLang, setLoginLang] = useState<Lang | undefined>(undefined);
   const [rewards, setRewards] = useState<Rewards>({ candies: 0 });
 
-  // How many times candies landed in the counter: each landing makes it jump.
-  const [landed, setLanded] = useState(0);
-
-  // Candies on the top bar follow every award; the number grows when the flying candies land (RewardPop).
   useEffect(() => {
     setRewards(loadRewards());
-    const timers = new Set<ReturnType<typeof setTimeout>>();
-    const stop = onAward((a) => {
-      const flying = !a.stickers.length && !a.level && fullMotion();
-      const timer = setTimeout(
-        () => {
-          timers.delete(timer);
-          setRewards(loadRewards());
-          setLanded((n) => n + 1);
-        },
-        flying ? CANDY_FLIGHT_MS : 0,
-      );
-      timers.add(timer);
-    });
-    return () => {
-      stop();
-      timers.forEach(clearTimeout);
-    };
+    return onAward(() => setRewards(loadRewards()));
   }, []);
 
   useEffect(() => {
     const p = loadProfile();
-    if (p) {
-      setProfile(p);
-    }
+    if (p) setProfile(p);
+    catchUp(solvedCount());
     // Without a profile (a new phone, a new site address) the first screen is
     // the parent login, when it is set up: the family's tasks come back at once.
     // A short limit: without a profile the first screen waits for this answer.
@@ -144,6 +141,7 @@ export default function App() {
     syncNow().then((r) => {
       const synced = loadProfile();
       if (synced) setProfile(synced);
+      catchUp(solvedCount());
       setRewards(loadRewards());
       if (login === "recovery") {
         // Logged in by the reset letter: the parents' screen asks for the new password.
@@ -187,6 +185,11 @@ export default function App() {
     stopSpeaking();
     setOpen((xs) => (xs.includes(s) ? xs.slice(0, xs.indexOf(s) + 1) : [...xs, s]));
   };
+  // A section of the bottom bar opens over the home screen, in place of all others.
+  const openTab = (s: Screen) => {
+    stopSpeaking();
+    setOpen(s === "home" ? [] : [s]);
+  };
   const showPractice = (lesson: Lesson) => {
     setPractice(lesson);
     show("practice");
@@ -205,13 +208,15 @@ export default function App() {
       case "bonds":
         return <BondsGame lang={lang} grade={grade} onHome={home} />;
       case "rewards":
-        return <RewardsAlbum lang={lang} rewards={rewards} onHome={home} />;
+        return <RewardsAlbum lang={lang} rewards={rewards} />;
+      case "lessons":
+        return <Lessons profile={p} onOpen={show} onPractice={showPractice} />;
       case "photo":
         return <PhotoFlow lang={lang} grade={grade} ai={ai} onHome={home} onGame={openGame} />;
       case "session":
         return <Session lang={lang} grade={grade} onHome={home} onGame={openGame} />;
       case "read":
-        return <ReadTogether lang={lang} grade={grade} onHome={home} />;
+        return <ReadTogether lang={lang} grade={grade} />;
       case "parents":
         return (
           <ParentReport
@@ -221,42 +226,39 @@ export default function App() {
             notice={notice}
             askPassword={newPassword}
             onLoggedIn={() => afterLogin("ok")}
-            onHome={home}
             onPractice={showPractice}
           />
         );
       case "bar":
-        return (
-          <div className="stack">
-            <h1>🧩 {tr(lang, "barTitle")}</h1>
-            <BarGame lang={lang} grade={grade} />
-            <button className="btn btn-light" onClick={home}>
-              ← {tr(lang, "home")}
-            </button>
-          </div>
-        );
+        return <BarGame lang={lang} grade={grade} />;
       case "practice":
         return (
           practice && (
-            <div className="stack">
-              <Ladder
-                key={practice.id}
-                lesson={practice}
-                grade={grade}
-                onGame={openGame}
-                onDone={(r) => practice.topic !== "other" && recordResult(practice.topic, r.solved, r.maxLevel)}
-                onNext={() => practice.topic !== "other" && setPractice(makeLesson(practice.topic, lang, grade))}
-              />
-              <button className="btn btn-light" onClick={home}>
-                ← {tr(lang, "home")}
-              </button>
-            </div>
+            <Ladder
+              key={practice.id}
+              lesson={practice}
+              grade={grade}
+              onGame={openGame}
+              onDone={(r) => practice.topic !== "other" && recordResult(practice.topic, r.solved, r.maxLevel)}
+              onNext={() => practice.topic !== "other" && setPractice(makeLesson(practice.topic, lang, grade))}
+            />
           )
         );
       default:
         return null;
     }
   }
+
+  const tabs = !!profile && !mustLogin && TABS.some((x) => x.screen === screen);
+  const thing = screen === "practice" ? THINGS.find((x) => x.screen === "session") : THINGS.find((x) => x.screen === screen);
+  const title = TITLES[screen] ?? (screen === "session" ? "subjMath" : screen === "read" ? "subjReading" : thing?.title);
+  const setLang = (lang: Lang) => {
+    if (!profile) return;
+    stopSpeaking();
+    const p = { ...profile, lang };
+    saveProfile(p);
+    setProfile(p);
+  };
 
   const welcome = (
     <Welcome
@@ -273,29 +275,29 @@ export default function App() {
 
   return (
     <>
-      <div className="atlas-band" />
-      {(screen === "home" || screen === "welcome" || mustLogin) && <Sky />}
-      <main className="shell">
-        {profile && !mustLogin && screen !== "welcome" && (
+      <div className={`silk${!profile || mustLogin || screen === "home" ? "" : " low"}`} aria-hidden />
+      <main className={`shell${tabs ? " with-nav" : ""}`}>
+        {!profile || mustLogin || screen === "home" ? (
           <header className="topbar">
-            <button className="brand" onClick={home} aria-label={tr(profile.lang, "home")}>
-              <Mirodil size={44} />
-              <span>
-                {tr(profile.lang, "appName")}
-                <small>{tr(profile.lang, "tagline")}</small>
-              </span>
+            <span className="brand">Mirodil</span>
+            {profile && !mustLogin && <LangPill lang={profile.lang} onPick={setLang} />}
+          </header>
+        ) : (
+          <header className="topbar">
+            <button className="round-btn" onClick={goBack} aria-label={tr(profile.lang, "back")}>
+              <Icon name="back" />
             </button>
-            <div className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
-              <button className="chip" onClick={() => show("rewards")} aria-label={tr(profile.lang, "rewardsTitle")}>
-                <span key={landed} className={landed ? "candy-bump" : undefined} data-candies>
-                  🍬
-                </span>{" "}
-                {rewards.candies}
+            <h1 className="top-title">
+              {thing && <Spool color={thing.color} size={34} />}
+              {title && tr(profile.lang, title)}
+            </h1>
+            {screen === "welcome" ? (
+              <span className="round-space" />
+            ) : (
+              <button className="round-btn" onClick={() => show("welcome")} aria-label={tr(profile.lang, "settings")}>
+                <Icon name="gear" />
               </button>
-              <button className="chip" onClick={() => show("welcome")} aria-label={tr(profile.lang, "settings")}>
-                {profile.avatar} <span className="chip-grade">{gradeLabel(profile.lang, profile.grade)} ·</span> {FLAGS[profile.lang]}
-              </button>
-            </div>
+            )}
           </header>
         )}
 
@@ -337,13 +339,7 @@ export default function App() {
 
         {!mustLogin && !profile && welcome}
 
-        {!mustLogin && profile && screen === "home" && <Home profile={profile} rewards={rewards} onOpen={show} onPractice={showPractice} />}
-
-        {!mustLogin && profile && open.length > 0 && (
-          <button className="btn btn-light btn-small back-btn" onClick={goBack}>
-            ← {tr(profile.lang, "back")}
-          </button>
-        )}
+        {!mustLogin && profile && screen === "home" && <Home profile={profile} onOpen={show} onTab={openTab} />}
 
         {!mustLogin &&
           profile &&
@@ -353,6 +349,16 @@ export default function App() {
             </Layer>
           ))}
       </main>
+      {tabs && profile && (
+        <nav className="tabs">
+          {TABS.map((x) => (
+            <button key={x.screen} className={x.screen === screen ? "on" : undefined} aria-current={x.screen === screen ? "page" : undefined} onClick={() => openTab(x.screen)}>
+              <Icon name={x.icon} size={26} />
+              {tr(profile.lang, x.label)}
+            </button>
+          ))}
+        </nav>
+      )}
       {profile && (
         // Above every screen: "back" first closes the reward card.
         <BackLevel.Provider value={100}>
@@ -428,91 +434,116 @@ function Welcome({
       </section>
 
       <button className="btn btn-primary btn-wide" style={{ minHeight: 76, fontSize: 26 }} onClick={() => onStart({ lang, avatar, grade })}>
-        {tr(lang, "start")} 🚀
+        {tr(lang, "start")}
       </button>
     </div>
   );
 }
 
-function Home({
-  profile,
-  rewards,
-  onOpen,
-  onPractice,
-}: {
-  profile: Profile;
-  rewards: Rewards;
-  onOpen: (s: Screen) => void;
-  onPractice: (l: Lesson) => void;
-}) {
-  const { lang, grade, avatar } = profile;
-  const [weak, setWeak] = useState<ReturnType<typeof weakTopics>>([]);
-  useEffect(() => setWeak(weakTopics(grade)), [grade]);
+/** Everything a child can do, each with the colour of its thread. */
+const THINGS: { screen: Screen; icon: IconName; color: string; title: Key; text: Key; subject: Key }[] = [
+  { screen: "session", icon: "timer", color: THREADS.violet, title: "sessionTitle", text: "sessionDesc", subject: "subjMath" },
+  { screen: "bar", icon: "bar", color: THREADS.terracotta, title: "barTitle", text: "barDesc", subject: "subjMath" },
+  { screen: "bonds", icon: "bonds", color: THREADS.saffron, title: "bondsTitle", text: "bondsDesc", subject: "subjMath" },
+  { screen: "times", icon: "times", color: THREADS.turquoise, title: "timesTitle", text: "timesDesc", subject: "subjMath" },
+  { screen: "read", icon: "book", color: THREADS.indigo, title: "readTitle", text: "readDesc", subject: "subjReading" },
+  { screen: "photo", icon: "photo", color: THREADS.jade, title: "photoTitle", text: "photoDesc", subject: "anySubject" },
+];
+
+/** The four spools of the home screen; the games are in the lessons section. */
+const SPOOLS: { screen: Screen; icon: IconName; color: string; label: Key }[] = [
+  { screen: "session", icon: "math", color: THREADS.violet, label: "subjMath" },
+  { screen: "read", icon: "book", color: THREADS.indigo, label: "subjReading" },
+  { screen: "photo", icon: "photo", color: THREADS.jade, label: "photoShort" },
+  { screen: "lessons", icon: "games", color: THREADS.saffron, label: "games" },
+];
+
+function LangPill({ lang, onPick }: { lang: Lang; onPick: (l: Lang) => void }) {
+  return (
+    <label className="lang-pill">
+      <Icon name="globe" size={22} />
+      {lang.toUpperCase()}
+      <Icon name="down" size={18} />
+      <select value={lang} onChange={(e) => onPick(e.target.value as Lang)} aria-label={tr(lang, "chooseLang")}>
+        {LANGS.map((l) => (
+          <option key={l} value={l}>
+            {LANG_NAMES[l]}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function Home({ profile, onOpen, onTab }: { profile: Profile; onOpen: (s: Screen) => void; onTab: (s: Screen) => void }) {
+  const { lang } = profile;
+  const cloth = clothOf(rowsWoven());
 
   return (
     <div className="stack home">
-      <div className="mirodil-row">
-        <Mirodil size={120} mood="wave" />
+      <div className="mirodil-row hero">
+        <Mirodil size={148} mood="wave" />
         <div className="bubble">
-          <b>
-            {avatar} {tr(lang, "homeHello")}
-          </b>
+          <b>{tr(lang, "greet")}</b> {tr(lang, "greetMore")}
         </div>
+        <button className="card atlas-card" onClick={() => onTab("rewards")}>
+          <b>{tr(lang, "atlasTitle")}</b>
+          <BigLoom share={cloth.rows / CLOTH_ROWS} />
+          <span>
+            {tr(lang, "atlasRows")}:{" "}
+            <b>
+              {cloth.rows} / {CLOTH_ROWS}
+            </b>
+          </span>
+          <span className="level-track" aria-hidden>
+            <i style={{ width: `${(cloth.rows / CLOTH_ROWS) * 100}%` }} />
+          </span>
+        </button>
       </div>
 
-      <LevelBar lang={lang} rewards={rewards} onOpen={() => onOpen("rewards")} />
-
-      <div className="tiles">
-        <button className="tile tile-photo" onClick={() => onOpen("photo")}>
-          <span className="emoji">📷</span>
-          <div>
-            <b>{tr(lang, "photoTitle")}</b>
-            <span>{tr(lang, "photoDesc")}</span>
-          </div>
-        </button>
-        <button className="tile tile-session" onClick={() => onOpen("session")}>
-          <span className="emoji">⏱️</span>
-          <div>
-            <b>{tr(lang, "sessionTitle")}</b>
-            <span>{tr(lang, "sessionDesc")}</span>
-          </div>
-        </button>
-        <button className="tile tile-bar" onClick={() => onOpen("bar")}>
-          <span className="emoji">🧩</span>
-          <div>
-            <b>{tr(lang, "barTitle")}</b>
-            <span>{tr(lang, "barDesc")}</span>
-          </div>
-        </button>
-        <button className="tile tile-bonds" onClick={() => onOpen("bonds")}>
-          <span className="emoji">🏠</span>
-          <div>
-            <b>{tr(lang, "bondsTitle")}</b>
-            <span>{tr(lang, "bondsDesc")}</span>
-          </div>
-        </button>
-        {/* Multiplication starts in grade 2. */}
-        {grade > 1 && (
-          <button className="tile tile-times" onClick={() => onOpen("times")}>
-            <span className="emoji">✖️</span>
-            <div>
-              <b>{tr(lang, "timesTitle")}</b>
-              <span>{tr(lang, "timesDesc")}</span>
-            </div>
+      <h2>{tr(lang, "pickActivity")}</h2>
+      <div className="spools">
+        {SPOOLS.map((x) => (
+          <button key={x.screen} className="spool-card" onClick={() => (x.screen === "lessons" ? onTab : onOpen)(x.screen)}>
+            <Spool icon={x.icon} color={x.color} />
+            {tr(lang, x.label)}
           </button>
-        )}
-        <button className="tile tile-read" onClick={() => onOpen("read")}>
-          <span className="emoji">📖</span>
-          <div>
-            <b>{tr(lang, "readTitle")}</b>
-            <span>{tr(lang, "readDesc")}</span>
-          </div>
-        </button>
+        ))}
       </div>
+    </div>
+  );
+}
+
+/** Every activity, by subject, and the topics worth another look. */
+function Lessons({ profile, onOpen, onPractice }: { profile: Profile; onOpen: (s: Screen) => void; onPractice: (l: Lesson) => void }) {
+  const { lang, grade } = profile;
+  const weak = weakTopics(grade);
+  // Multiplication starts in grade 2.
+  const things = THINGS.filter((x) => x.screen !== "times" || grade > 1);
+
+  return (
+    <div className="stack">
+      {[...new Set(things.map((x) => x.subject))].map((subject) => (
+        <section key={subject} className="stack lesson-group">
+          <h2>{tr(lang, subject)}</h2>
+          {things
+            .filter((x) => x.subject === subject)
+            .map((x) => (
+              <button key={x.screen} className="list-card" onClick={() => onOpen(x.screen)}>
+                <Spool icon={x.icon} color={x.color} size={54} />
+                <span className="list-words">
+                  <b>{tr(lang, x.title)}</b>
+                  <span className="muted">{tr(lang, x.text)}</span>
+                </span>
+                <Icon name="next" />
+              </button>
+            ))}
+        </section>
+      ))}
 
       {weak.length > 0 && (
         <section className="card stack">
-          <h2>🔁 {tr(lang, "repeatTitle")}</h2>
+          <h2>{tr(lang, "repeatTitle")}</h2>
           <div className="row">
             {weak.map((t) => (
               <button key={t} className="btn btn-light" onClick={() => onPractice(makeLesson(t, lang, grade))}>
@@ -522,11 +553,6 @@ function Home({
           </div>
         </section>
       )}
-
-
-      <button className="link-btn" onClick={() => onOpen("parents")}>
-        👨‍👩‍👧 {tr(lang, "parentTitle")}
-      </button>
     </div>
   );
 }

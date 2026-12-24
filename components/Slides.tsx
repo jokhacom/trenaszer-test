@@ -24,7 +24,7 @@ export default function Slides({ frames, lang, autoSpeak }: { frames: Frame[]; l
 
   return (
     <div className="slides">
-      {words && <div style={{ fontWeight: 800 }}>{words}</div>}
+      {words && <div style={{ fontWeight: 600 }}>{words}</div>}
       {equation && <div className="equation">{equation}</div>}
       {f.visual && <Visual v={f.visual} lang={lang} />}
       <div className="slide-nav">
@@ -40,12 +40,12 @@ export default function Slides({ frames, lang, autoSpeak }: { frames: Frame[]; l
         {last ? (
           <span style={{ width: 64 }} />
         ) : (
-          <button className="btn btn-blue btn-small" onClick={() => setI(i + 1)}>
+          <button className="btn btn-primary btn-small" onClick={() => setI(i + 1)}>
             {tr(lang, "next")} →
           </button>
         )}
       </div>
-      {last && <p style={{ margin: "10px 0 0", fontWeight: 900, color: "var(--green)" }}>{tr(lang, "exampleNow")}</p>}
+      {last && <p style={{ margin: "10px 0 0", fontWeight: 600, color: "var(--green)" }}>{tr(lang, "exampleNow")}</p>}
     </div>
   );
 }

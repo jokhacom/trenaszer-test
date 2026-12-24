@@ -8,9 +8,9 @@ import { markToday } from "@/lib/progress";
 import { award } from "@/lib/rewards";
 import type { Grade, Lang } from "@/lib/types";
 import { fmt } from "@/lib/words";
-import Celebrate from "./Celebrate";
 import Listen from "./Listen";
 import type { Mood } from "@/lib/mirodil";
+import Loom from "./Loom";
 import Mirodil from "./Mirodil";
 import Visual from "./Visual";
 
@@ -56,7 +56,7 @@ export default function BondsGame({ lang, grade, onHome }: { lang: Lang; grade: 
   const [firstTry, setFirstTry] = useState(0);
   const [done, setDone] = useState(false);
   const [finished, setFinished] = useState(false);
-  const [note, setNote] = useState<{ text: string; good?: boolean; sticker?: string } | null>(null);
+  const [note, setNote] = useState<{ text: string; good?: boolean } | null>(null);
   const [mood, setMood] = useState<Mood>("happy");
   const seed = useRef(0);
 
@@ -76,7 +76,7 @@ export default function BondsGame({ lang, grade, onHome }: { lang: Lang; grade: 
       setDone(true);
       setMood("cheer");
       if (wrong === 0) setFirstTry((x) => x + 1);
-      setNote({ text: vary(PRAISE[lang], seed.current++), good: true, sticker: vary(["🎉", "🌟", "👏", "🏠", "💪"], seed.current++) });
+      setNote({ text: vary(PRAISE[lang], seed.current++), good: true });
       return;
     }
     setWrong(wrong + 1);
@@ -103,7 +103,6 @@ export default function BondsGame({ lang, grade, onHome }: { lang: Lang; grade: 
   if (finished) {
     return (
       <div className="stack">
-        <Celebrate />
         <div className="mirodil-row">
           <Mirodil size={80} mood={firstTry === ROUNDS ? "cheer" : "praise"} />
           <div className="bubble bubble-good">
@@ -119,7 +118,7 @@ export default function BondsGame({ lang, grade, onHome }: { lang: Lang; grade: 
             next();
           }}
         >
-          🔁 {t("again")}
+          {t("again")}
         </button>
         <button className="btn btn-light" onClick={onHome}>
           ← {t("home")}
@@ -132,21 +131,16 @@ export default function BondsGame({ lang, grade, onHome }: { lang: Lang; grade: 
 
   return (
     <div className="stack">
-      <h1>🏠 {t("bondsTitle")}</h1>
-      <div className="progress" aria-label={t("bondsRound").replace("{i}", String(round + 1)).replace("{n}", String(ROUNDS))}>
-        {Array.from({ length: ROUNDS }, (_, i) => (
-          <i key={i} className={i < round ? "done" : i === round ? "now" : ""} />
-        ))}
-      </div>
+      <Loom done={round} total={ROUNDS} label={t("bondsRound").replace("{i}", String(round + 1)).replace("{n}", String(ROUNDS))} />
       <div className="task-card" style={{ textAlign: "center" }}>
         <div className="row" style={{ justifyContent: "space-between" }}>
-          <span className="muted" style={{ fontWeight: 800 }}>
+          <span className="muted" style={{ fontWeight: 600 }}>
             {t("bondsRound").replace("{i}", String(round + 1)).replace("{n}", String(ROUNDS))}
           </span>
           <Listen text={`${t("bondsRule")} ${t("bondsAsk")}`} lang={lang} hideIfUnavailable />
         </div>
         <House bond={bond} done={done} />
-        <div style={{ fontWeight: 800 }}>{t("bondsAsk")}</div>
+        <div style={{ fontWeight: 600 }}>{t("bondsAsk")}</div>
         {round === 0 && !done && (
           <p className="muted" style={{ margin: "6px 0 0", fontSize: 16 }}>
             {t("bondsRule")}
@@ -173,7 +167,7 @@ export default function BondsGame({ lang, grade, onHome }: { lang: Lang; grade: 
       </div>
       <div className="options">
         {choices.map((n) => (
-          <button key={n} className="btn btn-blue" style={{ minHeight: 64, fontSize: 24 }} onClick={() => choose(n)} disabled={done}>
+          <button key={n} className="option" onClick={() => choose(n)} disabled={done}>
             {fmt(n)}
           </button>
         ))}
@@ -183,24 +177,14 @@ export default function BondsGame({ lang, grade, onHome }: { lang: Lang; grade: 
           <Mirodil size={56} mood={mood} />
           <div className={`bubble${note.good ? " bubble-good" : ""}`} style={{ whiteSpace: "pre-line" }}>
             {note.text}
-            {note.sticker && (
-              <div>
-                <span className="sticker-pop" aria-hidden>
-                  {note.sticker}
-                </span>
-              </div>
-            )}
           </div>
         </div>
       )}
       {done && (
         <button className="btn btn-primary btn-wide" onClick={next}>
-          {round + 1 >= ROUNDS ? "🏁" : t("next")} →
+          {t("next")} →
         </button>
       )}
-      <button className="btn btn-light" onClick={onHome}>
-        ← {t("home")}
-      </button>
     </div>
   );
 }

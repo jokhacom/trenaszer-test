@@ -6,6 +6,7 @@
 // guessing; never take anything away; no streaks that punish a missed day.
 // Solving alone earns the most, but finishing with help still earns.
 
+import { weaveRow } from "./atlas";
 import type { Lang } from "./types";
 
 const KEY = "mirodil:rewards";
@@ -124,6 +125,7 @@ export function award(candies: number, today = new Date().toISOString().slice(0,
   const added = candies + (dayBonus ? 2 : 0);
   const after: Rewards = { candies: before.candies + added, bonusDay: today };
   write(after);
+  weaveRow();
   const oldStickers = stickersFor(before.candies).length;
   const newLevel = levelOf(after.candies);
   const a: Award = {

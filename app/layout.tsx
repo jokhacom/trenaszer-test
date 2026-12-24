@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito } from "next/font/google";
+import { Rubik } from "next/font/google";
 import "./globals.css";
 import VoiceMode from "@/components/VoiceMode";
 import ServiceWorker from "@/components/ServiceWorker";
 import Motion from "@/components/Motion";
 
-const nunito = Nunito({
+const rubik = Rubik({
   subsets: ["latin", "latin-ext", "cyrillic"],
-  weight: ["400", "700", "800", "900"],
-  variable: "--font-nunito",
+  weight: ["400", "500", "600"],
+  variable: "--font-main",
 });
 
 export const metadata: Metadata = {
@@ -28,12 +28,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#fff7ea",
+  themeColor: "#faf9f6",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="uz" className={nunito.variable}>
+    <html lang="uz" className={rubik.variable}>
       <body>
         {children}
         <VoiceMode />
