@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { useBackSteps } from "@/lib/back";
 import { GENTLE_WRONG, PRAISE, tr, type Key } from "@/lib/i18n";
 import { vary } from "@/lib/ladder";
-import { speak, stopSpeaking } from "@/lib/speech";
+import { stopSpeaking } from "@/lib/speech";
 import { playAgain, playDone, playRight } from "@/lib/sound";
-import type { Drill as DrillData, Grade, Lang } from "@/lib/types";
+import type { Drill as DrillData, Lang } from "@/lib/types";
 import Listen from "./Listen";
 import type { Mood } from "@/lib/mirodil";
 import Steps from "./Steps";
@@ -28,13 +28,11 @@ export interface DrillResult {
  */
 export default function Drill({
   drill,
-  grade,
   onDone,
   onNext,
   nextLabel,
 }: {
   drill: DrillData;
-  grade: Grade;
   onDone: (r: DrillResult) => void;
   onNext?: () => void;
   nextLabel?: string;
@@ -62,12 +60,8 @@ export default function Drill({
   const left = n - solved.length;
 
   useEffect(() => () => stopSpeaking(), []);
-  // First-graders often can't read yet: the rule and each word are read aloud.
-  useEffect(() => {
-    if (grade !== 1) return;
-    if (phase === "rule") speak(drill.rule, lang);
-    else if (phase === "play" && item) speak(item.prompt, lang);
-  }, [phase, current, grade, lang, drill.rule, item]);
+  // The voice of the last word does not run into the next one.
+  useEffect(() => stopSpeaking, [phase, current]);
 
   // From the game back to the rule. The words already found stay found.
   useBackSteps(2, phase === "play" ? 1 : 0, () => setPhase("rule"));
@@ -146,7 +140,7 @@ export default function Drill({
             <div className="bubble">
               <span className="bubble-title">{tr(lang, "drillRule")}</span>
               {drill.rule}
-              {drill.example.length > 0 && <Slides frames={drill.example} lang={lang} autoSpeak={grade === 1} />}
+              {drill.example.length > 0 && <Slides frames={drill.example} lang={lang} />}
             </div>
           </div>
           <button className="btn btn-primary btn-wide" style={{ minHeight: 68 }} onClick={() => setPhase("play")}>
@@ -163,7 +157,7 @@ export default function Drill({
               {t("drillProgress", { i: Math.min(solved.length + 1, n), n })} · {tr(lang, drill.kind === "match" ? "drillPair" : "drillPick")}
             </div>
             <div className="task-text" style={{ margin: "8px 0" }}>
-              {item.prompt}
+              {item.prompt} <Listen text={item.prompt} lang={lang} hideIfUnavailable />
             </div>
             {item.context && (
               <div className="muted" style={{ fontSize: 17 }}>
