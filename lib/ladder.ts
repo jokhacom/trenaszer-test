@@ -39,7 +39,8 @@ const STUCK = [
 const apostrophes = (s: string) => s.replace(/['‘’`ʼʻ]/g, "'");
 
 export function classifyInput(raw: string): Input {
-  const s = apostrophes(raw.trim().toLowerCase());
+  // "12 345" typed with a space between thousands is one number.
+  const s = apostrophes(raw.trim().toLowerCase()).replace(/(\d)\s(?=\d{3}(?!\d))/g, "$1");
   if (!s) return { kind: "empty" };
   const m = s.match(/^[^\d-]*(-?\d+(?:[.,]\d+)?)[^\d]*$/);
   if (m) return { kind: "number", value: Number(m[1].replace(",", ".")) };

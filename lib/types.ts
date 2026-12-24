@@ -23,7 +23,15 @@ export type Topic =
   | "wordLess"
   | "mult"
   | "div"
-  | "mult2d";
+  | "mult2d"
+  | "sub10"
+  | "addBig"
+  | "subBig"
+  | "multBig"
+  | "divBig"
+  | "wordTimes"
+  | "wordShare"
+  | "wordTwo";
 
 /** One interactive step: the child answers with a number or picks an option. */
 export interface Step {
@@ -54,8 +62,8 @@ export interface BlockRow {
  */
 export type Visual =
   | { kind: "blocks"; rows: BlockRow[] }
-  /** Column method. `result` uses "?" for empty boxes, `carry` is the small digit over the tens. */
-  | { kind: "column"; a: number; b: number; op: "+" | "−" | "×"; result?: string; carry?: string }
+  /** Column method. `result` uses "?" for empty boxes, `carry` is the small digit over the tens, `marks` one sign per place (space = none). */
+  | { kind: "column"; a: number; b: number; op: "+" | "−" | "×"; result?: string; carry?: string; marks?: string }
   /** Ten frames for "make 10": a dots, b dots, `move` dots moved into the first frame. */
   | { kind: "tenframe"; a: number; b: number; move?: number }
   | { kind: "groups"; groups: number; each: number; emoji: string }

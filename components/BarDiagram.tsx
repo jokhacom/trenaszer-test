@@ -3,23 +3,25 @@
 
 import { tr } from "@/lib/i18n";
 import type { BarSpec, Lang } from "@/lib/types";
-
-/** 6709 → "6 709", as in school textbooks. */
-export function fmt(n: number): string {
-  return Math.abs(n) >= 1000 ? n.toLocaleString("ru-RU").replace(/\s/g, "\u00a0") : String(n);
-}
+import { fmt } from "@/lib/words";
 
 export default function BarDiagram({ spec, lang, kind = spec.kind }: { spec: BarSpec; lang: Lang; kind?: BarSpec["kind"] }) {
   const { a: a0, b: b0, nameA, nameB } = spec;
   const max = kind === "total" || kind === "more" ? a0 + b0 : a0;
-  const w = (x: number) => `${Math.max((x / max) * 100, 14)}%`;
   const a = fmt(a0);
   const b = fmt(b0);
+  // Two pieces share the whole bar. A small one stays wide enough for its number ("+4 600").
+  const least = (s: string) => (s.length >= 5 ? 30 : 14);
+  const share = Math.min(Math.max((b0 / max) * 100, least(b)), 100 - least(a));
+  const wB = `${share}%`;
+  const wA = `${100 - share}%`;
 
   if (kind === "times" || kind === "share") {
     // b equal pieces: "a, b times" (whole unknown) or "a split into b parts" (one part unknown).
     const n = Math.min(Math.max(b0, 2), 10);
     const piece = `${100 / n}%`;
+    // "4 500" in one of six pieces: smaller letters, or only in the line below when even they don't fit.
+    const letter = kind === "times" ? Math.min(17, (210 / n - 6) / (0.6 * a.length)) : 17;
     return (
       <div className="bars">
         <div className="bar-line">
@@ -30,8 +32,8 @@ export default function BarDiagram({ spec, lang, kind = spec.kind }: { spec: Bar
           <span>{kind === "times" ? nameA : ""}</span>
           <div className="bar-track">
             {Array.from({ length: n }, (_, i) => (
-              <div key={i} className={`seg ${kind === "share" && i === 0 ? "seg-q" : "seg-a"} seg-piece`} style={{ width: piece }}>
-                {kind === "times" ? (i === 0 ? a : "") : i === 0 ? "?" : ""}
+              <div key={i} className={`seg ${kind === "share" && i === 0 ? "seg-q" : "seg-a"} seg-piece`} style={{ width: piece, fontSize: letter }}>
+                {kind === "times" ? (i === 0 && letter >= 9 ? a : "") : i === 0 ? "?" : ""}
               </div>
             ))}
           </div>
@@ -56,15 +58,15 @@ export default function BarDiagram({ spec, lang, kind = spec.kind }: { spec: Bar
         <div className="bar-line">
           <span />
           <div className="bar-track">
-            <div className="seg seg-a" style={{ width: w(a0) }}>{a}</div>
-            <div className="seg seg-b" style={{ width: w(b0) }}>{b}</div>
+            <div className="seg seg-a" style={{ width: wA }}>{a}</div>
+            <div className="seg seg-b" style={{ width: wB }}>{b}</div>
           </div>
         </div>
         <div className="bar-line muted">
           <span />
           <div className="bar-track" style={{ height: "auto" }}>
-            <div style={{ width: w(a0), textAlign: "center" }}>{nameA}</div>
-            <div style={{ width: w(b0), textAlign: "center" }}>{nameB}</div>
+            <div style={{ width: wA, textAlign: "center" }}>{nameA}</div>
+            <div style={{ width: wB, textAlign: "center" }}>{nameB}</div>
           </div>
         </div>
       </div>
@@ -73,7 +75,6 @@ export default function BarDiagram({ spec, lang, kind = spec.kind }: { spec: Bar
 
   if (kind === "part") {
     // The whole is known, one part is known, the other part is "?".
-    const rest = Math.max(a0 - b0, 1);
     return (
       <div className="bars">
         <div className="bar-line">
@@ -83,8 +84,8 @@ export default function BarDiagram({ spec, lang, kind = spec.kind }: { spec: Bar
         <div className="bar-line">
           <span />
           <div className="bar-track">
-            <div className="seg seg-a" style={{ width: w(b0) }}>{b}</div>
-            <div className="seg seg-q" style={{ width: w(rest) }}>?</div>
+            <div className="seg seg-a" style={{ width: wB }}>{b}</div>
+            <div className="seg seg-q" style={{ width: wA }}>?</div>
           </div>
         </div>
       </div>
@@ -92,7 +93,6 @@ export default function BarDiagram({ spec, lang, kind = spec.kind }: { spec: Bar
   }
 
   if (kind === "remain") {
-    const rest = Math.max(a0 - b0, 1);
     return (
       <div className="bars">
         <div className="bar-line">
@@ -102,8 +102,8 @@ export default function BarDiagram({ spec, lang, kind = spec.kind }: { spec: Bar
         <div className="bar-line">
           <span />
           <div className="bar-track">
-            <div className="seg seg-q" style={{ width: w(rest) }}>? {tr(lang, "left")}</div>
-            <div className="seg seg-gone" style={{ width: w(b0) }}>{b}</div>
+            <div className="seg seg-q" style={{ width: wA }}>? {tr(lang, "left")}</div>
+            <div className="seg seg-gone" style={{ width: wB }}>{b}</div>
           </div>
         </div>
       </div>
@@ -116,18 +116,18 @@ export default function BarDiagram({ spec, lang, kind = spec.kind }: { spec: Bar
         <div className="bar-line">
           <span>{nameA}</span>
           <div className="bar-track">
-            <div className="seg seg-a" style={{ width: w(a0) }}>{a}</div>
+            <div className="seg seg-a" style={{ width: wA }}>{a}</div>
           </div>
         </div>
         <div className="bar-line">
           <span />
-          <div className="brace" style={{ width: w(a0 + b0) }}>?</div>
+          <div className="brace" style={{ width: "100%" }}>?</div>
         </div>
         <div className="bar-line">
           <span>{nameB}</span>
           <div className="bar-track">
-            <div className="seg seg-q" style={{ width: w(a0) }} />
-            <div className="seg seg-b" style={{ width: w(b0) }}>+{b}</div>
+            <div className="seg seg-q" style={{ width: wA }} />
+            <div className="seg seg-b" style={{ width: wB }}>+{b}</div>
           </div>
         </div>
       </div>
@@ -135,20 +135,19 @@ export default function BarDiagram({ spec, lang, kind = spec.kind }: { spec: Bar
   }
 
   // less
-  const rest = Math.max(a0 - b0, 1);
   return (
     <div className="bars">
       <div className="bar-line">
         <span>{nameA}</span>
         <div className="bar-track">
-          <div className="seg seg-a" style={{ width: w(a0) }}>{a}</div>
+          <div className="seg seg-a" style={{ width: "100%" }}>{a}</div>
         </div>
       </div>
       <div className="bar-line">
         <span>{nameB}</span>
         <div className="bar-track">
-          <div className="seg seg-q" style={{ width: w(rest) }}>?</div>
-          <div className="seg seg-gone" style={{ width: w(b0) }}>−{b}</div>
+          <div className="seg seg-q" style={{ width: wA }}>?</div>
+          <div className="seg seg-gone" style={{ width: wB }}>−{b}</div>
         </div>
       </div>
     </div>

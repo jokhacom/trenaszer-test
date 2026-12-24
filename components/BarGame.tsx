@@ -6,14 +6,28 @@ import { classifyInput, sameNumber, vary } from "@/lib/ladder";
 import { makeBarProblem } from "@/lib/problems";
 import { recordResult } from "@/lib/progress";
 import type { BarSpec, Grade, Lang, Topic } from "@/lib/types";
+import { fmt } from "@/lib/words";
 import BarDiagram from "./BarDiagram";
 import Celebrate from "./Celebrate";
 import Listen from "./Listen";
 import Mirodil from "./Mirodil";
 
-const KINDS: BarSpec["kind"][] = ["total", "remain", "more", "less"];
-const ADD = 1;
-const SUB = 2;
+type Kind = BarSpec["kind"];
+/** The pictures to choose from: the usual mix-ups are "5 more" with "5 times as many". */
+const CHOICES: Partial<Record<Kind, Kind[]>> = {
+  total: ["remain", "more", "less"],
+  remain: ["total", "more", "less"],
+  more: ["total", "remain", "less"],
+  less: ["total", "remain", "more"],
+  times: ["share", "more", "less"],
+  share: ["times", "more", "remain"],
+};
+const OPS = [
+  { sign: "+", kinds: ["total", "more"], name: { uz: "qo‘shish", ru: "сложить", en: "add" } },
+  { sign: "−", kinds: ["remain", "less"], name: { uz: "ayirish", ru: "вычесть", en: "subtract" } },
+  { sign: "×", kinds: ["times"], name: { uz: "ko‘paytirish", ru: "умножить", en: "multiply" } },
+  { sign: ":", kinds: ["share"], name: { uz: "bo‘lish", ru: "разделить", en: "divide" } },
+];
 
 function shuffle<T>(xs: T[]): T[] {
   return [...xs].sort(() => Math.random() - 0.5);
@@ -23,7 +37,7 @@ export default function BarGame({ lang, grade }: { lang: Lang; grade: Grade }) {
   const [round, setRound] = useState(0);
   const lesson = useMemo(() => makeBarProblem(lang, grade), [lang, grade, round]);
   const bar = lesson.bar!;
-  const choices = useMemo(() => shuffle([bar.kind, ...shuffle(KINDS.filter((k) => k !== bar.kind)).slice(0, 2)]), [bar.kind, round]);
+  const choices = useMemo(() => shuffle([bar.kind, ...shuffle(CHOICES[bar.kind] ?? []).slice(0, 2)]), [bar.kind, round]);
 
   const [stage, setStage] = useState<"pick" | "op" | "calc" | "done">("pick");
   const [wrongPicks, setWrongPicks] = useState<BarSpec["kind"][]>([]);
@@ -31,8 +45,9 @@ export default function BarGame({ lang, grade }: { lang: Lang; grade: Grade }) {
   const [mistakes, setMistakes] = useState(0);
   const [input, setInput] = useState("");
 
-  const needOp = bar.kind === "total" || bar.kind === "more" ? ADD : SUB;
-  const sign = needOp === ADD ? "+" : "−";
+  const sign = OPS.find((o) => o.kinds.includes(bar.kind))!.sign;
+  // Multiplying and dividing join the choice from grade 3.
+  const ops = grade >= 3 ? OPS : OPS.slice(0, 2);
 
   function next() {
     setRound((r) => r + 1);
@@ -54,8 +69,8 @@ export default function BarGame({ lang, grade }: { lang: Lang; grade: Grade }) {
     }
   }
 
-  function pickOp(v: number) {
-    if (v === needOp) {
+  function pickOp(v: string) {
+    if (v === sign) {
       setStage("calc");
       setNote(tr(lang, "barStep3"));
     } else {
@@ -118,12 +133,11 @@ export default function BarGame({ lang, grade }: { lang: Lang; grade: Grade }) {
 
       {stage === "op" && (
         <div className="options">
-          <button className="btn btn-blue" onClick={() => pickOp(ADD)}>
-            + {lang === "uz" ? "qo‘shish" : lang === "ru" ? "сложить" : "add"}
-          </button>
-          <button className="btn btn-blue" onClick={() => pickOp(SUB)}>
-            − {lang === "uz" ? "ayirish" : lang === "ru" ? "вычесть" : "subtract"}
-          </button>
+          {ops.map((o) => (
+            <button key={o.sign} className="btn btn-blue" onClick={() => pickOp(o.sign)}>
+              {o.sign} {o.name[lang]}
+            </button>
+          ))}
         </div>
       )}
 
@@ -136,7 +150,7 @@ export default function BarGame({ lang, grade }: { lang: Lang; grade: Grade }) {
           }}
         >
           <div className="task-text" style={{ textAlign: "center" }}>
-            {bar.a} {sign} {bar.b} = ?
+            {fmt(bar.a)} {sign} {fmt(bar.b)} = ?
           </div>
           <div className="answer-row">
             <input

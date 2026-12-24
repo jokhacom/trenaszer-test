@@ -1,5 +1,6 @@
 // Times tables game (Singapore syllabus: tables of 2, 3, 4, 5, 10 in P2 and
-// 6, 7, 8, 9 in P3; multiplying within 40 in P1). Facts the child missed come
+// 6, 7, 8, 9 in P3; multiplying within 40 in P1). Grade 4 knows the tables and
+// uses them with round numbers: 60 × 7, 4200 : 6. Facts the child missed come
 // back at the end of the round and at the start of the next one.
 
 import type { Grade } from "./types";
@@ -29,14 +30,25 @@ export function makeFact(grade: Grade, tables: number[], r: Rng = Math.random): 
   const b = tables[Math.floor(r() * tables.length)];
   const max = grade === 1 ? Math.min(4, Math.floor(40 / b)) : 10;
   const a = 1 + Math.floor(r() * max);
+  if (grade === 4) {
+    const round = (2 + Math.floor(r() * 8)) * (r() < 0.6 ? 10 : 100);
+    return { a: round, b, op: r() < 0.4 ? "div" : "mul" };
+  }
   const op = grade >= 2 && r() < 0.3 ? "div" : "mul";
   return { a, b, op };
 }
 
+/** The size of round numbers in a fact: 100 in 600 × 7, 10 in 60 × 7, 1 in 6 × 7. */
+export const scaleOf = (f: Fact) => (f.a >= 200 ? 100 : f.a >= 20 ? 10 : 1);
+
+/** Whether a fact missed earlier (maybe in another grade) still suits this grade. */
+export const suitsGrade = (f: Fact, grade: Grade) => (grade === 4) === scaleOf(f) > 1 && (grade >= 2 || (f.op === "mul" && f.a * f.b <= 40));
+
 /** Three choices: the answer and the facts next to it (one group more or less), which are the usual slips. */
 export function choicesFor(f: Fact, r: Rng = Math.random): number[] {
   const ans = answerOf(f);
-  const near = (f.op === "mul" ? [ans - f.b, ans + f.b, ans - 1, ans + 1] : [ans - 1, ans + 1, ans + 2]).filter(
+  const k = scaleOf(f);
+  const near = (f.op === "mul" ? [ans - f.b * k, ans + f.b * k, ans - k, ans + k] : [ans - k, ans + k, ans + 2 * k]).filter(
     (n) => n > 0 && n !== ans,
   );
   const picked: number[] = [];

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { STORIES } from "../lib/stories";
-import { LANGS } from "../lib/types";
+import { STORIES, storiesFor } from "../lib/stories";
+import { LANGS, type Grade } from "../lib/types";
 
 describe("read-together stories", () => {
   for (const story of STORIES) {
@@ -21,4 +21,10 @@ describe("read-together stories", () => {
       }
     });
   }
+
+  it("every grade has its own stories, longer from grade to grade", () => {
+    const words = (g: Grade) => storiesFor(g).map((s) => s.text.ru.sentences.join(" ").split(/\s+/).length);
+    for (const g of [1, 2, 3, 4] as Grade[]) expect(storiesFor(g).length).toBeGreaterThanOrEqual(3);
+    for (const g of [1, 2, 3] as Grade[]) expect(Math.max(...words(g))).toBeLessThan(Math.min(...words((g + 1) as Grade)));
+  });
 });

@@ -66,6 +66,8 @@ export function canSpeak(lang: Lang): boolean {
 /** Text as a person reads it: pictures and marks (✓ → 📧 🇺🇿) dropped, math signs (+ − × =) kept. */
 export function forReading(text: string): string {
   return text
+    // "12 345" is one number, not two.
+    .replace(/(\d)\u00a0(?=\d{3})/g, "$1")
     .replace(/[\p{Extended_Pictographic}\p{So}\u{2190}-\u{21FF}\u{1F1E6}-\u{1F1FF}\u{FE0F}\u{20E3}\u{200D}]/gu, "")
     .replace(/\s+/g, " ")
     .trim();

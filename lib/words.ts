@@ -2,6 +2,11 @@ import type { Lang } from "./types";
 
 export type Tr = Record<Lang, string>;
 
+/** 6709 → "6 709", as in school textbooks. */
+export function fmt(n: number): string {
+  return Math.abs(n) >= 1000 ? n.toLocaleString("ru-RU").replace(/\s/g, "\u00a0") : String(n);
+}
+
 /** Russian plural form: [1 яблоко, 2 яблока, 5 яблок]. */
 export function ruPlural(n: number, forms: [string, string, string]): string {
   const n10 = n % 10;
@@ -42,6 +47,8 @@ export interface Item {
   uzAcc: string;
   ru: [string, string, string];
   en: [string, string];
+  /** Money is not counted with «ta»: «500 so‘m», «necha so‘m». */
+  money?: boolean;
 }
 
 export const ITEMS: Item[] = [
@@ -53,9 +60,40 @@ export const ITEMS: Item[] = [
   { emoji: "🍬", uz: "konfet", uzAcc: "konfetni", ru: ["конфета", "конфеты", "конфет"], en: ["candy", "candies"] },
 ];
 
+/** Things a child can have hundreds of (grade 3). */
+export const COLLECTIONS: Item[] = [
+  { emoji: "🏷️", uz: "marka", uzAcc: "markani", ru: ["марка", "марки", "марок"], en: ["stamp", "stamps"] },
+  { emoji: "⭐", uz: "stiker", uzAcc: "stikerni", ru: ["наклейка", "наклейки", "наклеек"], en: ["sticker", "stickers"] },
+  { emoji: "🔵", uz: "munchoq", uzAcc: "munchoqni", ru: ["бусина", "бусины", "бусин"], en: ["bead", "beads"] },
+];
+
+/** Things to buy (grade 4). */
+export const GOODS: Item[] = [
+  { emoji: "📓", uz: "daftar", uzAcc: "daftarni", ru: ["тетрадь", "тетради", "тетрадей"], en: ["notebook", "notebooks"] },
+  { emoji: "🖊️", uz: "ruchka", uzAcc: "ruchkani", ru: ["ручка", "ручки", "ручек"], en: ["pen", "pens"] },
+  { emoji: "🧃", uz: "sharbat", uzAcc: "sharbatni", ru: ["сок", "сока", "соков"], en: ["juice", "juices"] },
+  { emoji: "🖌️", uz: "mo‘yqalam", uzAcc: "mo‘yqalamni", ru: ["кисточка", "кисточки", "кисточек"], en: ["paintbrush", "paintbrushes"] },
+];
+
+export const MONEY: Item = { emoji: "💰", uz: "so‘m", uzAcc: "so‘mni", ru: ["сум", "сума", "сумов"], en: ["so‘m", "so‘m"], money: true };
+
+/** Uzbek question: «nechta olma», but «necha so‘m». */
+export const howMany = (item: Item) => (item.money ? `necha ${item.uz}` : `nechta ${item.uz}`);
+
+/** The difference in «на 5 больше»: money keeps its name, «на 1 200 сумов больше». */
+export function byMuch(lang: Lang, n: number, item: Item): string {
+  if (item.money) return count(lang, n, item);
+  return lang === "uz" ? `${n} ta` : `${n}`;
+}
+
+/** Russian accusative: «отдал 21 книгу». */
+export function countAcc(n: number, item: Item): string {
+  return count("ru", n, item).replace(/а$/, (a) => (ruPlural(n, ["1", "2", "5"]) === "1" ? "у" : a));
+}
+
 /** «12 яблок» / «12 ta olma» / «12 apples». */
 export function count(lang: Lang, n: number, item: Item): string {
-  if (lang === "uz") return `${n} ta ${item.uz}`;
-  if (lang === "ru") return `${n} ${ruPlural(n, item.ru)}`;
-  return `${n} ${enPlural(n, item.en)}`;
+  if (lang === "uz") return `${fmt(n)}${item.money ? "" : " ta"} ${item.uz}`;
+  if (lang === "ru") return `${fmt(n)} ${ruPlural(n, item.ru)}`;
+  return `${fmt(n)} ${enPlural(n, item.en)}`;
 }

@@ -6,7 +6,7 @@
 
 import { parseSimpleExample } from "./expression";
 import type { BarSpec, Frame, Grade, Lang, Lesson, Step, Topic, Visual } from "./types";
-import { count, enPlural, ITEMS, PEOPLE, ruPlural, type Item, type Person, type Tr } from "./words";
+import { byMuch, COLLECTIONS, count, countAcc, enPlural, fmt, GOODS, howMany, ITEMS, MONEY, PEOPLE, ruPlural, type Item, type Person, type Tr } from "./words";
 
 export type Rng = () => number;
 
@@ -250,12 +250,20 @@ function genWord(r: Rng, lo: [number, number], hi: [number, number]): Word {
   return { a: int(r, lo[0], lo[1]), b: int(r, hi[0], hi[1]), A, B, item: pick(r, ITEMS) };
 }
 
+/** Grade 3, within 1000: things people really collect by the hundred. */
+const genCollection = (r: Rng): Word => ({ ...genWord(r, [210, 680], [25, 190]), item: pick(r, COLLECTIONS) });
+/** Grade 4, thousands: money. */
+const genMoney = (r: Rng): Word => {
+  const w = genWord(r, [60, 450], [12, 55]);
+  return { ...w, a: w.a * 100, b: w.b * 100, item: MONEY };
+};
+
 const gen = (l: Lang, p: Person) => (l === "ru" ? p.ruGen : l === "uz" ? p.uz : p.en);
 const nm = (l: Lang, p: Person) => p[l];
 const many = (l: Lang, item: Item) => (l === "uz" ? item.uz : l === "ru" ? item.ru[2] : item.en[1]);
 
 function wordSolved(l: Lang, task: string, sign: "+" | "−", a: number, b: number, res: number, item: Item, why: Tr): string[] {
-  return [`${similarTask(l)}: ${task}`, t(l, why), `${a} ${sign} ${b} = ${res}`, `${answerWord(l)}: ${count(l, res, item)}.`];
+  return [`${similarTask(l)}: ${task}`, t(l, why), `${fmt(a)} ${sign} ${fmt(b)} = ${fmt(res)}`, `${answerWord(l)}: ${count(l, res, item)}.`];
 }
 
 const wordTotal: Spec<Word> = {
@@ -308,7 +316,7 @@ const wordRemain: Spec<Word> = {
   task: (p, l) =>
     t(l, {
       uz: `${p.A.uz}da ${count(l, p.a, p.item)} bor edi. U ${p.b} ta ${p.item.uzAcc} do‘stiga berdi. Nechta ${p.item.uz} qoldi?`,
-      ru: `У ${p.A.ruGen} было ${count(l, p.a, p.item)}. ${p.A.female ? "Она отдала" : "Он отдал"} другу ${count(l, p.b, p.item)}. Сколько ${p.item.ru[2]} осталось?`,
+      ru: `У ${p.A.ruGen} было ${count(l, p.a, p.item)}. ${p.A.female ? "Она отдала" : "Он отдал"} другу ${countAcc(p.b, p.item)}. Сколько ${p.item.ru[2]} осталось?`,
       en: `${p.A.en} had ${count(l, p.a, p.item)}. ${p.A.female ? "She" : "He"} gave ${count(l, p.b, p.item)} to a friend. How many ${p.item.en[1]} are left?`,
     }),
   hint: (p, l) =>
@@ -342,19 +350,19 @@ const wordRemain: Spec<Word> = {
 
 const wordMore: Spec<Word> = {
   topic: "wordMore",
-  gen: (r, g) => (g <= 2 ? genWord(r, [11, 50], [3, 19]) : g === 3 ? genWord(r, [20, 80], [5, 19]) : genWord(r, [100, 500], [20, 150])),
+  gen: (r, g) => (g <= 2 ? genWord(r, [11, 50], [3, 19]) : g === 3 ? genCollection(r) : genMoney(r)),
   answer: (p) => p.a + p.b,
   task: (p, l) =>
     t(l, {
-      uz: `${p.A.uz}da ${count(l, p.a, p.item)} bor, ${p.B.uz}da esa ${p.b} ta ko‘p. ${p.B.uz}da nechta ${p.item.uz} bor?`,
-      ru: `У ${p.A.ruGen} ${count(l, p.a, p.item)}, а у ${p.B.ruGen} на ${p.b} больше. Сколько ${p.item.ru[2]} у ${p.B.ruGen}?`,
-      en: `${p.A.en} has ${count(l, p.a, p.item)}. ${p.B.en} has ${p.b} more. How many ${p.item.en[1]} does ${p.B.en} have?`,
+      uz: `${p.A.uz}da ${count(l, p.a, p.item)} bor, ${p.B.uz}da esa ${byMuch(l, p.b, p.item)} ko‘p. ${p.B.uz}da ${howMany(p.item)} bor?`,
+      ru: `У ${p.A.ruGen} ${count(l, p.a, p.item)}, а у ${p.B.ruGen} на ${byMuch(l, p.b, p.item)} больше. Сколько ${p.item.ru[2]} у ${p.B.ruGen}?`,
+      en: `${p.A.en} has ${count(l, p.a, p.item)}. ${p.B.en} has ${byMuch(l, p.b, p.item)} more. How many ${p.item.en[1]} does ${p.B.en} have?`,
     }),
   hint: (p, l) =>
     t(l, {
-      uz: `«${p.b} ta ko‘p» — demak, ${p.A.uz}dagicha va yana ${p.b} ta.`,
-      ru: `«На ${p.b} больше» — значит, столько же, сколько у ${p.A.ruGen}, и ещё ${p.b}.`,
-      en: `"${p.b} more" means as many as ${p.A.en} has, and ${p.b} more.`,
+      uz: `«${byMuch(l, p.b, p.item)} ko‘p» — demak, ${p.A.uz}dagicha va yana ${byMuch(l, p.b, p.item)}.`,
+      ru: `«На ${fmt(p.b)} больше» — значит, столько же, сколько у ${p.A.ruGen}, и ещё ${fmt(p.b)}.`,
+      en: `"${fmt(p.b)} more" means as many as ${p.A.en} has, and ${fmt(p.b)} more.`,
     }),
   question: (_p, l) => ({
     prompt: t(l, { uz: "Qaysi amal kerak?", ru: "Какое действие нужно?", en: "Which operation do we need?" }),
@@ -362,9 +370,9 @@ const wordMore: Spec<Word> = {
     options: opOptions(l),
   }),
   together: (p, l) => [
-    { prompt: t(l, { uz: `${p.A.uz}da nechta ${p.item.uz} bor?`, ru: `Сколько ${p.item.ru[2]} у ${p.A.ruGen}?`, en: `How many ${p.item.en[1]} does ${p.A.en} have?` }), expect: p.a },
-    { prompt: t(l, { uz: `${p.B.uz}da nechta ko‘p?`, ru: `На сколько больше у ${p.B.ruGen}?`, en: `How many more does ${p.B.en} have?` }), expect: p.b },
-    { prompt: t(l, { uz: `Qo‘shamiz: ${p.a} + ${p.b} = ?`, ru: `Складываем: ${p.a} + ${p.b} = ?`, en: `Add: ${p.a} + ${p.b} = ?` }), expect: p.a + p.b },
+    { prompt: t(l, { uz: `${p.A.uz}da ${howMany(p.item)} bor?`, ru: `Сколько ${p.item.ru[2]} у ${p.A.ruGen}?`, en: `How many ${p.item.en[1]} does ${p.A.en} have?` }), expect: p.a },
+    { prompt: t(l, { uz: `${p.B.uz}da qancha ko‘p?`, ru: `На сколько больше у ${p.B.ruGen}?`, en: `How many more does ${p.B.en} have?` }), expect: p.b },
+    { prompt: t(l, { uz: `Qo‘shamiz: ${fmt(p.a)} + ${fmt(p.b)} = ?`, ru: `Складываем: ${fmt(p.a)} + ${fmt(p.b)} = ?`, en: `Add: ${fmt(p.a)} + ${fmt(p.b)} = ?` }), expect: p.a + p.b },
   ],
   solved: (p, l) =>
     wordSolved(l, wordMore.task(p, l), "+", p.a, p.b, p.a + p.b, p.item, {
@@ -377,21 +385,21 @@ const wordMore: Spec<Word> = {
 
 const wordLess: Spec<Word> = {
   topic: "wordLess",
-  gen: (r, g) => (g <= 2 ? genWord(r, [20, 60], [3, 15]) : g === 3 ? genWord(r, [30, 90], [5, 25]) : genWord(r, [150, 600], [20, 120])),
+  gen: (r, g) => (g <= 2 ? genWord(r, [20, 60], [3, 15]) : g === 3 ? genCollection(r) : genMoney(r)),
   // The hint shows b, so the answer a − b must differ from it.
   valid: (p) => p.a - p.b >= 2 && p.a - p.b !== p.b,
   answer: (p) => p.a - p.b,
   task: (p, l) =>
     t(l, {
-      uz: `${p.A.uz}da ${count(l, p.a, p.item)} bor, ${p.B.uz}da esa ${p.b} ta kam. ${p.B.uz}da nechta ${p.item.uz} bor?`,
-      ru: `У ${p.A.ruGen} ${count(l, p.a, p.item)}, а у ${p.B.ruGen} на ${p.b} меньше. Сколько ${p.item.ru[2]} у ${p.B.ruGen}?`,
-      en: `${p.A.en} has ${count(l, p.a, p.item)}. ${p.B.en} has ${p.b} fewer. How many ${p.item.en[1]} does ${p.B.en} have?`,
+      uz: `${p.A.uz}da ${count(l, p.a, p.item)} bor, ${p.B.uz}da esa ${byMuch(l, p.b, p.item)} kam. ${p.B.uz}da ${howMany(p.item)} bor?`,
+      ru: `У ${p.A.ruGen} ${count(l, p.a, p.item)}, а у ${p.B.ruGen} на ${byMuch(l, p.b, p.item)} меньше. Сколько ${p.item.ru[2]} у ${p.B.ruGen}?`,
+      en: `${p.A.en} has ${count(l, p.a, p.item)}. ${p.B.en} has ${byMuch(l, p.b, p.item)} ${p.item.money ? "less" : "fewer"}. How many ${p.item.en[1]} does ${p.B.en} have?`,
     }),
   hint: (p, l) =>
     t(l, {
-      uz: `«${p.b} ta kam» — demak, ${p.A.uz}dagidan ${p.b} tasi kam.`,
-      ru: `«На ${p.b} меньше» — значит, столько же, сколько у ${p.A.ruGen}, но без ${p.b}.`,
-      en: `"${p.b} fewer" means as many as ${p.A.en} has, but without ${p.b}.`,
+      uz: `«${byMuch(l, p.b, p.item)} kam» — demak, ${p.A.uz}dagidan ${byMuch(l, p.b, p.item)} kam.`,
+      ru: `«На ${fmt(p.b)} меньше» — значит, столько же, сколько у ${p.A.ruGen}, но без ${fmt(p.b)}.`,
+      en: `"${fmt(p.b)} fewer" means as many as ${p.A.en} has, but without ${fmt(p.b)}.`,
     }),
   question: (_p, l) => ({
     prompt: t(l, { uz: "Qaysi amal kerak?", ru: "Какое действие нужно?", en: "Which operation do we need?" }),
@@ -399,9 +407,9 @@ const wordLess: Spec<Word> = {
     options: opOptions(l),
   }),
   together: (p, l) => [
-    { prompt: t(l, { uz: `${p.A.uz}da nechta ${p.item.uz} bor?`, ru: `Сколько ${p.item.ru[2]} у ${p.A.ruGen}?`, en: `How many ${p.item.en[1]} does ${p.A.en} have?` }), expect: p.a },
-    { prompt: t(l, { uz: `${p.B.uz}da nechta kam?`, ru: `На сколько меньше у ${p.B.ruGen}?`, en: `How many fewer does ${p.B.en} have?` }), expect: p.b },
-    { prompt: t(l, { uz: `Ayiramiz: ${p.a} − ${p.b} = ?`, ru: `Вычитаем: ${p.a} − ${p.b} = ?`, en: `Subtract: ${p.a} − ${p.b} = ?` }), expect: p.a - p.b },
+    { prompt: t(l, { uz: `${p.A.uz}da ${howMany(p.item)} bor?`, ru: `Сколько ${p.item.ru[2]} у ${p.A.ruGen}?`, en: `How many ${p.item.en[1]} does ${p.A.en} have?` }), expect: p.a },
+    { prompt: t(l, { uz: `${p.B.uz}da qancha kam?`, ru: `На сколько меньше у ${p.B.ruGen}?`, en: `How many fewer does ${p.B.en} have?` }), expect: p.b },
+    { prompt: t(l, { uz: `Ayiramiz: ${fmt(p.a)} − ${fmt(p.b)} = ?`, ru: `Вычитаем: ${fmt(p.a)} − ${fmt(p.b)} = ?`, en: `Subtract: ${fmt(p.a)} − ${fmt(p.b)} = ?` }), expect: p.a - p.b },
   ],
   solved: (p, l) =>
     wordSolved(l, wordLess.task(p, l), "−", p.a, p.b, p.a - p.b, p.item, {
@@ -418,7 +426,7 @@ const sumOf = (x: number, times: number) => Array.from({ length: times }, () => 
 
 const mult: Spec<AB> = {
   topic: "mult",
-  gen: (r, g) => (g <= 2 ? { a: int(r, 2, 5), b: int(r, 2, 5) } : { a: int(r, 2, 9), b: int(r, 2, 9) }),
+  gen: (r, g) => (g <= 2 ? { a: int(r, 2, 5), b: int(r, 2, 5) } : { a: int(r, 6, 9), b: int(r, 3, 9) }),
   valid: (p) => p.a >= 2 && p.b >= 2 && p.a <= 10 && p.b <= 10,
   answer: (p) => p.a * p.b,
   task: (p) => `${p.a} × ${p.b} = ?`,
@@ -544,6 +552,471 @@ const mult2d: Spec<AB> = {
   },
 };
 
+
+// ---------- 13 − 5: subtracting through ten (grade 1) ----------
+
+const sub10: Spec<AB> = {
+  topic: "sub10",
+  gen(r) {
+    const u = int(r, 1, 8);
+    return { a: 10 + u, b: int(r, u + 1, 9) };
+  },
+  answer: (p) => p.a - p.b,
+  task: (p) => `${p.a} − ${p.b} = ?`,
+  hint: (p, l) =>
+    t(l, {
+      uz: `Avval 10 gacha ayir: ${p.a} − ? = 10. Keyin qolganini ayir.`,
+      ru: `Сначала вычти до 10: ${p.a} − ? = 10. Потом вычти остальное.`,
+      en: `First go down to 10: ${p.a} − ? = 10. Then take away the rest.`,
+    }),
+  // The number taken first must not be the answer itself.
+  valid: (p) => p.a - 10 !== p.a - p.b,
+  question: (p, l) => ({
+    prompt: t(l, {
+      uz: `${p.a} − ? = 10. So‘roq belgisi o‘rnida qaysi son turadi?`,
+      ru: `${p.a} − ? = 10. Какое число вместо знака вопроса?`,
+      en: `${p.a} − ? = 10. Which number goes in place of the question mark?`,
+    }),
+    expect: p.a - 10,
+  }),
+  together(p, l) {
+    const u = p.a - 10;
+    const rest = p.b - u;
+    return [
+      { prompt: t(l, { uz: `Avval 10 gacha ayiramiz: ${p.a} − ? = 10`, ru: `Сначала вычтем до 10: ${p.a} − ? = 10`, en: `First go down to 10: ${p.a} − ? = 10` }), expect: u },
+      { prompt: t(l, { uz: `${u} tasini ayirdik. Yana qancha ayirish kerak? ${p.b} − ${u} = ?`, ru: `Мы вычли ${u}. Сколько ещё нужно вычесть? ${p.b} − ${u} = ?`, en: `We took away ${u}. How many more to take away? ${p.b} − ${u} = ?` }), expect: rest },
+      { prompt: t(l, { uz: `Endi oson: 10 − ${rest} = ?`, ru: `Теперь легко: 10 − ${rest} = ?`, en: `Now it's easy: 10 − ${rest} = ?` }), expect: p.a - p.b },
+    ];
+  },
+  solved(p, l) {
+    const u = p.a - 10;
+    const rest = p.b - u;
+    return [`${similar(l)}: ${p.a} − ${p.b}`, `${p.a} − ${u} = 10`, `${p.b} − ${u} = ${rest}`, `10 − ${rest} = ${10 - rest}`, `${answerWord(l)}: ${p.a} − ${p.b} = ${10 - rest}`];
+  },
+  own: (p) => ({ kind: "objects", emoji: "⭐", counts: [10, p.a - 10] }),
+  frames(p, l) {
+    const u = p.a - 10;
+    const rest = p.b - u;
+    const visual = (crossed: number): Visual => ({ kind: "objects", emoji: "⭐", counts: [10, u], crossed });
+    return [
+      { text: t(l, { uz: `${p.a} − ${p.b}. Chizamiz: 10 ta va yana ${u} ta.`, ru: `${p.a} − ${p.b}. Нарисуем: 10 и ещё ${u}.`, en: `${p.a} − ${p.b}. Let's draw 10 and ${u} more.` }), visual: visual(0) },
+      { text: t(l, { uz: `Avval ${u} tasini olib tashlaymiz. 10 ta qoldi.`, ru: `Сначала уберём ${u}. Осталось 10.`, en: `First take away ${u}. 10 are left.` }), visual: visual(u) },
+      { text: t(l, { uz: `Yana ${rest} tasini olib tashlaymiz. 10 − ${rest} = ${10 - rest}`, ru: `Уберём ещё ${rest}. 10 − ${rest} = ${10 - rest}`, en: `Take away ${rest} more. 10 − ${rest} = ${10 - rest}` }), visual: visual(p.b) },
+      { text: `${p.a} − ${p.b} = ${10 - rest}` },
+    ];
+  },
+};
+
+// ---------- 345 + 278, 34 512 + 21 739: the column method, digit by digit (grades 3 and 4) ----------
+
+const PLACES: Tr[] = [
+  { uz: "Birliklar", ru: "Единицы", en: "Ones" },
+  { uz: "O‘nliklar", ru: "Десятки", en: "Tens" },
+  { uz: "Yuzliklar", ru: "Сотни", en: "Hundreds" },
+  { uz: "Mingliklar", ru: "Тысячи", en: "Thousands" },
+  { uz: "O‘n mingliklar", ru: "Десятки тысяч", en: "Ten thousands" },
+];
+
+/** Digits from the ones up: 345 → [5, 4, 3]. */
+const digitsUp = (n: number) => String(n).split("").reverse().map(Number);
+const fromDigitsUp = (ds: number[]) => Number([...ds].reverse().join(""));
+
+interface ColumnStep {
+  /** The digits of the task in this place, after borrowing. */
+  x: number;
+  y: number;
+  /** 1 when a ten came over from the place before (added) or was borrowed from here (subtracted). */
+  moved: number;
+  /** True when this place borrows from the next one. */
+  borrows: boolean;
+  /** What the child gets in this place, e.g. 13. */
+  value: number;
+  /** The digit written under the line, e.g. 3. */
+  digit: number;
+}
+
+function columnSteps(p: AB, op: "+" | "−"): ColumnStep[] {
+  const xs = digitsUp(p.a);
+  const ys = digitsUp(p.b);
+  let moved = 0;
+  return xs.map((d, i) => {
+    const y = ys[i];
+    const cur = moved;
+    if (op === "+") {
+      const value = d + y + cur;
+      moved = value >= 10 ? 1 : 0;
+      return { x: d, y, moved: cur, borrows: false, value, digit: value % 10 };
+    }
+    const left = d - cur;
+    const borrows = left < y;
+    moved = borrows ? 1 : 0;
+    const x = borrows ? left + 10 : left;
+    return { x, y, moved: cur, borrows, value: x - y, digit: x - y };
+  });
+}
+
+/** The column with the places before `upTo` filled in and the rest empty. */
+function columnVisual(p: AB, op: "+" | "−", upTo: number): Visual {
+  const steps = columnSteps(p, op);
+  const down = steps.map((_, i) => steps.length - 1 - i);
+  return {
+    kind: "column",
+    a: p.a,
+    b: p.b,
+    op,
+    result: down.map((i) => (i < upTo ? String(steps[i].digit) : "?")).join(""),
+    // A small 1 over the next place when adding, a dot over the place a ten was borrowed from.
+    marks: down.map((i) => (i <= upTo && steps[i].moved ? (op === "+" ? "1" : "•") : " ")).join(""),
+  };
+}
+
+function columnPrompt(s: ColumnStep, i: number, op: "+" | "−", l: Lang): string {
+  const place = t(l, PLACES[i]);
+  if (op === "+") return `${place}. ${s.x} + ${s.y}${s.moved ? " + 1" : ""}`;
+  const taken = s.moved ? t(l, { uz: " Bittasini olgan edik.", ru: " Один мы уже заняли.", en: " We borrowed one from here." }) : "";
+  const borrow = s.borrows ? t(l, { uz: " Yetmaydi, keyingi xonadan 10 olamiz.", ru: " Не хватает, занимаем 10 у соседа слева.", en: " Not enough, so borrow 10 from the next place." }) : "";
+  return `${place}.${taken}${borrow} ${s.x} − ${s.y}`;
+}
+
+function columnSpec(topic: "addBig" | "subBig", op: "+" | "−"): Spec<AB> {
+  const answer = (p: AB) => (op === "+" ? p.a + p.b : p.a - p.b);
+  const start = (p: AB, l: Lang) => columnPrompt(columnSteps(p, op)[0], 0, op, l);
+  return {
+    topic,
+    gen(r, g) {
+      const n = g >= 4 ? 5 : 3;
+      const xs: number[] = [];
+      const ys: number[] = [];
+      for (let i = 0; i < n; i++) {
+        const top = i === n - 1;
+        if (op === "+") {
+          xs.push(top ? int(r, 1, 5) : int(r, 1, 9));
+          ys.push(top ? int(r, 1, 3) : int(r, 1, 9));
+        } else {
+          xs.push(top ? int(r, 4, 9) : int(r, 1, 9));
+          ys.push(top ? int(r, 1, 2) : int(r, 1, 9));
+        }
+      }
+      return { a: fromDigitsUp(xs), b: fromDigitsUp(ys) };
+    },
+    // One ten is always carried or borrowed at the start, and the answer has as many digits as the task.
+    valid: (p) => {
+      const s = columnSteps(p, op);
+      return (op === "+" ? s[0].value >= 10 : s[0].borrows) && String(answer(p)).length === String(p.a).length;
+    },
+    answer,
+    task: (p) => `${fmt(p.a)} ${op} ${fmt(p.b)} = ?`,
+    hint: (_p, l) =>
+      op === "+"
+        ? t(l, {
+            uz: "Ustun shaklida yoz: xona ostiga xona. Birliklardan boshla. 10 yoki undan ko‘p chiqsa, 1 ni keyingi xonaga o‘tkaz.",
+            ru: "Запиши столбиком: разряд под разрядом. Начни с единиц. Если получилось 10 или больше, 1 перенеси в следующий разряд.",
+            en: "Write it in a column, place under place. Start with the ones. If you get 10 or more, carry 1 to the next place.",
+          })
+        : t(l, {
+            uz: "Ustun shaklida yoz: xona ostiga xona. Birliklardan boshla. Yetmasa, keyingi xonadan 1 ta ol — u 10 ta beradi.",
+            ru: "Запиши столбиком: разряд под разрядом. Начни с единиц. Если не хватает, займи 1 в следующем разряде: это 10 единиц.",
+            en: "Write it in a column, place under place. Start with the ones. If there aren't enough, borrow 1 from the next place: it gives you 10.",
+          }),
+    question: (p, l) => ({ prompt: `${start(p, l)} = ?`, expect: columnSteps(p, op)[0].value, visual: columnVisual(p, op, 0) }),
+    together(p, l) {
+      const steps = columnSteps(p, op);
+      return [
+        ...steps.map((s, i) => ({ prompt: `${columnPrompt(s, i, op, l)} = ?`, expect: s.value, visual: columnVisual(p, op, i) })),
+        {
+          prompt: t(l, { uz: "Hamma xonalar tayyor. Butun javobni yoz.", ru: "Все разряды готовы. Запиши весь ответ.", en: "All the places are done. Write the whole answer." }),
+          expect: answer(p),
+          visual: columnVisual(p, op, steps.length - 1),
+        },
+      ];
+    },
+    solved: (p, l) => [
+      `${similar(l)}. ${fmt(p.a)} ${op} ${fmt(p.b)}`,
+      ...columnSteps(p, op).map((s, i) => `${columnPrompt(s, i, op, l)} = ${s.value}`),
+      `${answerWord(l)}. ${fmt(p.a)} ${op} ${fmt(p.b)} = ${fmt(answer(p))}`,
+    ],
+    own: (p) => columnVisual(p, op, 0),
+    frames(p, l) {
+      const steps = columnSteps(p, op);
+      return [
+        { text: t(l, { uz: "Xonani xona ostiga yozamiz.", ru: "Запишем разряд под разрядом.", en: "Write place under place." }), visual: columnVisual(p, op, 0) },
+        ...steps.map((s, i) => ({ text: `${columnPrompt(s, i, op, l)} = ${s.value}`, visual: columnVisual(p, op, i + 1) })),
+        { text: `${fmt(p.a)} ${op} ${fmt(p.b)} = ${fmt(answer(p))}` },
+      ];
+    },
+  };
+}
+
+const addBig = columnSpec("addBig", "+");
+const subBig = columnSpec("subBig", "−");
+
+// ---------- 234 × 6 and 756 : 6: by place value (grades 3 and 4) ----------
+
+/** 234 → [200, 30, 4]. */
+const placeParts = (n: number) =>
+  digitsUp(n)
+    .map((d, i) => d * 10 ** i)
+    .reverse()
+    .filter((x) => x > 0);
+const sumText = (xs: number[]) => xs.map(fmt).join(" + ");
+
+const multBig: Spec<AB> = {
+  topic: "multBig",
+  gen: (r) => ({ a: int(r, 1, 9) * 100 + int(r, 1, 9) * 10 + int(r, 1, 9), b: int(r, 3, 9) }),
+  answer: (p) => p.a * p.b,
+  task: (p) => `${p.a} × ${p.b} = ?`,
+  hint: (p, l) =>
+    t(l, {
+      uz: `${p.a} sonini xonalarga ajrat: ${sumText(placeParts(p.a))}. Har bir qismni ${p.b} ga ko‘paytir va natijalarni qo‘sh.`,
+      ru: `Разложи ${p.a} по разрядам: ${sumText(placeParts(p.a))}. Умножь каждую часть на ${p.b} и сложи.`,
+      en: `Split ${p.a} by place: ${sumText(placeParts(p.a))}. Multiply each part by ${p.b} and add.`,
+    }),
+  question: (p, l) => {
+    const first = placeParts(p.a)[0];
+    return { prompt: t(l, { uz: `Yuzliklardan boshla. ${first} × ${p.b} = ?`, ru: `Начни с сотен. ${first} × ${p.b} = ?`, en: `Start with the hundreds. ${first} × ${p.b} = ?` }), expect: first * p.b };
+  },
+  together: (p, l) => [
+    ...placeParts(p.a).map((x) => ({ prompt: `${x} × ${p.b} = ?`, expect: x * p.b })),
+    {
+      prompt: `${t(l, { uz: "Qo‘shamiz.", ru: "Складываем.", en: "Add them up." })} ${sumText(placeParts(p.a).map((x) => x * p.b))} = ?`,
+      expect: p.a * p.b,
+    },
+  ],
+  solved: (p, l) => [
+    `${similar(l)}. ${p.a} × ${p.b}`,
+    ...placeParts(p.a).map((x) => `${x} × ${p.b} = ${fmt(x * p.b)}`),
+    `${sumText(placeParts(p.a).map((x) => x * p.b))} = ${fmt(p.a * p.b)}`,
+  ],
+  own: (p) => ({ kind: "column", a: p.a, b: p.b, op: "×", result: "????" }),
+  frames: (p, l) => [
+    {
+      text: t(l, { uz: `${p.a} × ${p.b}. Xonalarga ajratamiz: ${sumText(placeParts(p.a))}.`, ru: `${p.a} × ${p.b}. Разложим по разрядам: ${sumText(placeParts(p.a))}.`, en: `${p.a} × ${p.b}. Split by place: ${sumText(placeParts(p.a))}.` }),
+      visual: { kind: "column", a: p.a, b: p.b, op: "×", result: "????" },
+    },
+    { text: placeParts(p.a).map((x) => `${x} × ${p.b} = ${fmt(x * p.b)}`).join(",  ") },
+    { text: `${sumText(placeParts(p.a).map((x) => x * p.b))} = ${fmt(p.a * p.b)}` },
+    { text: t(l, { uz: "Ustun shaklida bunday yoziladi:", ru: "Столбиком это записывают так:", en: "In a column it looks like this:" }), visual: { kind: "column", a: p.a, b: p.b, op: "×", result: `${p.a * p.b}` } },
+  ],
+};
+
+/** a = divisor, b = quotient (two digits in grade 3, three in grade 4); the task is (a·b) : a. */
+const divBig: Spec<AB> = {
+  topic: "divBig",
+  gen(r, g) {
+    if (g >= 4) return { a: int(r, 3, 9), b: int(r, 1, 3) * 100 + int(r, 1, 9) * 10 + int(r, 1, 9) };
+    const a = int(r, 2, 6);
+    return { a, b: int(r, 1, 4) * 10 + int(r, 1, 9) };
+  },
+  // The hint shows the parts of the dividend, so none of them may be the answer.
+  valid: (p) => (p.b >= 100 || p.a * p.b < 100) && !placeParts(p.b).some((x) => x * p.a === p.b),
+  answer: (p) => p.b,
+  task: (p, l) => `${fmt(p.a * p.b)} ${l === "en" ? "÷" : ":"} ${p.a} = ?`,
+  hint: (p, l) => {
+    const parts = sumText(placeParts(p.b).map((x) => x * p.a));
+    const n = fmt(p.a * p.b);
+    return t(l, {
+      uz: `${n} sonini ${p.a} ga oson bo‘linadigan qismlarga ajrat: ${parts}. Har bir qismni bo‘l.`,
+      ru: `Разложи ${n} на части, которые легко делить на ${p.a}: ${parts}. Раздели каждую часть.`,
+      en: `Split ${n} into parts that are easy to divide by ${p.a}: ${parts}. Divide each part.`,
+    });
+  },
+  question: (p, l) => {
+    const first = placeParts(p.b)[0];
+    return {
+      prompt: `${t(l, { uz: "Eng katta qismdan boshla.", ru: "Начни с самой большой части.", en: "Start with the biggest part." })} ${fmt(first * p.a)} ${l === "en" ? "÷" : ":"} ${p.a} = ?`,
+      expect: first,
+    };
+  },
+  together: (p, l) => [
+    ...placeParts(p.b).map((x) => ({ prompt: `${fmt(x * p.a)} ${l === "en" ? "÷" : ":"} ${p.a} = ?`, expect: x })),
+    { prompt: `${t(l, { uz: "Qo‘shamiz.", ru: "Складываем.", en: "Add them up." })} ${sumText(placeParts(p.b))} = ?`, expect: p.b },
+  ],
+  solved: (p, l) => {
+    const sign = l === "en" ? "÷" : ":";
+    return [
+      `${similar(l)}. ${fmt(p.a * p.b)} ${sign} ${p.a}`,
+      `${fmt(p.a * p.b)} = ${sumText(placeParts(p.b).map((x) => x * p.a))}`,
+      ...placeParts(p.b).map((x) => `${fmt(x * p.a)} ${sign} ${p.a} = ${x}`),
+      `${sumText(placeParts(p.b))} = ${p.b}`,
+    ];
+  },
+  own: (p) => ({ kind: "bar", spec: { kind: "share", a: p.a * p.b, b: p.a, nameA: "", nameB: "" } }),
+  frames: (p, l) => {
+    const sign = l === "en" ? "÷" : ":";
+    const n = fmt(p.a * p.b);
+    return [
+      {
+        text: t(l, { uz: `${n} ${sign} ${p.a}. ${p.a} ta teng qismga bo‘lamiz.`, ru: `${n} ${sign} ${p.a}. Делим на ${p.a} ${ruPlural(p.a, ["равную часть", "равные части", "равных частей"])}.`, en: `${n} ${sign} ${p.a}. Share it into ${p.a} equal parts.` }),
+        visual: divBig.own!(p, l),
+      },
+      { text: t(l, { uz: `Qulay qismlarga ajratamiz. ${n} = ${sumText(placeParts(p.b).map((x) => x * p.a))}`, ru: `Разложим на удобные части. ${n} = ${sumText(placeParts(p.b).map((x) => x * p.a))}`, en: `Split into easy parts. ${n} = ${sumText(placeParts(p.b).map((x) => x * p.a))}` }) },
+      { text: placeParts(p.b).map((x) => `${fmt(x * p.a)} ${sign} ${p.a} = ${x}`).join(",  ") },
+      { text: `${sumText(placeParts(p.b))} = ${p.b}` },
+    ];
+  },
+};
+
+// ---------- «в 3 раза больше», «раздал поровну» (grades 3 and 4) ----------
+
+const MUL = 3;
+const DIV = 4;
+function fourOptions(l: Lang): Step["options"] {
+  return [
+    ...opOptions(l)!,
+    { label: t(l, { uz: "× ko‘paytirish", ru: "× умножить", en: "× multiply" }), value: MUL },
+    { label: t(l, { uz: ": bo‘lish", ru: ": разделить", en: "÷ divide" }), value: DIV },
+  ];
+}
+
+const wordTimes: Spec<Word> = {
+  topic: "wordTimes",
+  gen(r, g) {
+    const w = genWord(r, [4, 15], [2, 6]);
+    return g >= 4 ? { ...w, a: int(r, 12, 45) * 100, b: int(r, 3, 8), item: MONEY } : w;
+  },
+  answer: (p) => p.a * p.b,
+  task: (p, l) =>
+    t(l, {
+      uz: `${p.A.uz}da ${count(l, p.a, p.item)} bor, ${p.B.uz}da esa ${p.b} marta ko‘p. ${p.B.uz}da ${howMany(p.item)} bor?`,
+      ru: `У ${p.A.ruGen} ${count(l, p.a, p.item)}, а у ${p.B.ruGen} в ${p.b} ${ruPlural(p.b, ["раз", "раза", "раз"])} больше. Сколько ${p.item.ru[2]} у ${p.B.ruGen}?`,
+      en: `${p.A.en} has ${count(l, p.a, p.item)}. ${p.B.en} has ${p.b} times as many. How many ${p.item.en[1]} does ${p.B.en} have?`,
+    }),
+  hint: (p, l) =>
+    t(l, {
+      uz: `«${p.b} marta ko‘p» — bu ${p.A.uz}dagicha ${p.b} ta bir xil bo‘lak. «${p.b} ta ko‘p» bilan adashtirma!`,
+      ru: `«В ${p.b} ${ruPlural(p.b, ["раз", "раза", "раз"])} больше» — это ${p.b} ${ruPlural(p.b, ["одинаковый кусочек", "одинаковых кусочка", "одинаковых кусочков"])}, каждый как у ${p.A.ruGen}. Не путай с «на ${p.b} больше»!`,
+      en: `"${p.b} times as many" means ${p.b} equal pieces, each like ${p.A.en}'s. Don't mix it up with "${p.b} more"!`,
+    }),
+  question: (_p, l) => ({ prompt: t(l, { uz: "Qaysi amal kerak?", ru: "Какое действие нужно?", en: "Which operation do we need?" }), expect: MUL, options: fourOptions(l) }),
+  together: (p, l) => [
+    { prompt: t(l, { uz: `Bitta bo‘lak — ${p.A.uz}dagicha. U qancha?`, ru: `Один кусочек — как у ${p.A.ruGen}. Сколько это?`, en: `One piece is what ${p.A.en} has. How many is that?` }), expect: p.a },
+    { prompt: t(l, { uz: `${p.B.uz}da nechta shunday bo‘lak bor?`, ru: `Сколько таких кусочков у ${p.B.ruGen}?`, en: `How many such pieces does ${p.B.en} have?` }), expect: p.b },
+    { prompt: t(l, { uz: `Ko‘paytiramiz. ${fmt(p.a)} × ${p.b} = ?`, ru: `Умножаем. ${fmt(p.a)} × ${p.b} = ?`, en: `Multiply. ${fmt(p.a)} × ${p.b} = ?` }), expect: p.a * p.b },
+  ],
+  solved: (p, l) => [`${similarTask(l)}: ${wordTimes.task(p, l)}`, t(l, TIMES_WHY), `${fmt(p.a)} × ${p.b} = ${fmt(p.a * p.b)}`, `${answerWord(l)}: ${count(l, p.a * p.b, p.item)}.`],
+  bar: (p, l) => ({ kind: "times", a: p.a, b: p.b, nameA: nm(l, p.B), nameB: "" }),
+  own: (p, l) => ({ kind: "bar", spec: wordTimes.bar!(p, l) }),
+  frames: (p, l) => [
+    { text: `${similarTask(l)}: ${wordTimes.task(p, l)}`, visual: wordTimes.own!(p, l) },
+    { text: t(l, TIMES_WHY), visual: wordTimes.own!(p, l) },
+    { text: `${fmt(p.a)} × ${p.b} = ${fmt(p.a * p.b)}. ${answerWord(l)}: ${count(l, p.a * p.b, p.item)}.` },
+  ],
+};
+const TIMES_WHY: Tr = {
+  uz: "«Marta ko‘p» — bir xil bo‘laklar, shuning uchun ko‘paytiramiz.",
+  ru: "«В … раз больше» — одинаковые кусочки, поэтому умножаем.",
+  en: "“Times as many” means equal pieces, so we multiply.",
+};
+
+/** a = what was shared, b = the number of friends. */
+const wordShare: Spec<Word> = {
+  topic: "wordShare",
+  gen(r, g) {
+    const w = genWord(r, [3, 12], [2, 9]);
+    if (g < 4) return { ...w, a: w.a * w.b };
+    const b = int(r, 3, 8);
+    return { ...w, a: int(r, 12, 60) * 100 * b, b, item: MONEY };
+  },
+  valid: (p) => p.a / p.b !== p.b,
+  answer: (p) => p.a / p.b,
+  task: (p, l) =>
+    t(l, {
+      uz: `${p.A.uz} ${p.item.money ? fmt(p.a) : `${p.a} ta`} ${p.item.uzAcc} ${p.b} ta do‘stiga teng bo‘lib berdi. Har biriga ${howMany(p.item)} tegdi?`,
+      ru: `${p.A.ru} ${p.A.female ? "раздала" : "раздал"} ${countAcc(p.a, p.item)} ${p.b} друзьям поровну. Сколько ${p.item.ru[2]} получил каждый?`,
+      en: `${p.A.en} shared ${count(l, p.a, p.item)} equally among ${p.b} friends. How many ${p.item.en[1]} did each friend get?`,
+    }),
+  hint: (p, l) =>
+    t(l, {
+      uz: `Butunni bilamiz: ${fmt(p.a)}. Uni ${p.b} ta teng qismga bo‘ldik. Bitta qismni topamiz.`,
+      ru: `Целое известно: ${fmt(p.a)}. Его разделили на ${p.b} ${ruPlural(p.b, ["равную часть", "равные части", "равных частей"])}. Ищем одну часть.`,
+      en: `We know the whole: ${fmt(p.a)}. It was shared into ${p.b} equal parts. We look for one part.`,
+    }),
+  question: (_p, l) => ({ prompt: t(l, { uz: "Qaysi amal kerak?", ru: "Какое действие нужно?", en: "Which operation do we need?" }), expect: DIV, options: fourOptions(l) }),
+  together: (p, l) => [
+    { prompt: t(l, { uz: "Hammasi qancha edi?", ru: "Сколько было всего?", en: "How many were there altogether?" }), expect: p.a },
+    { prompt: t(l, { uz: "Nechta teng qismga bo‘ldik?", ru: "На сколько равных частей делим?", en: "How many equal parts do we make?" }), expect: p.b },
+    { prompt: t(l, { uz: `Bo‘lamiz. ${fmt(p.a)} : ${p.b} = ?`, ru: `Делим. ${fmt(p.a)} : ${p.b} = ?`, en: `Divide. ${fmt(p.a)} ÷ ${p.b} = ?` }), expect: p.a / p.b },
+  ],
+  solved: (p, l) => [
+    `${similarTask(l)}: ${wordShare.task(p, l)}`,
+    t(l, SHARE_WHY),
+    `${fmt(p.a)} ${l === "en" ? "÷" : ":"} ${p.b} = ${fmt(p.a / p.b)}`,
+    `${answerWord(l)}: ${count(l, p.a / p.b, p.item)}.`,
+  ],
+  bar: (p) => ({ kind: "share", a: p.a, b: p.b, nameA: "", nameB: "" }),
+  own: (p, l) => ({ kind: "bar", spec: wordShare.bar!(p, l) }),
+  frames: (p, l) => [
+    { text: `${similarTask(l)}: ${wordShare.task(p, l)}`, visual: wordShare.own!(p, l) },
+    { text: t(l, SHARE_WHY), visual: wordShare.own!(p, l) },
+    { text: `${fmt(p.a)} ${l === "en" ? "÷" : ":"} ${p.b} = ${fmt(p.a / p.b)}. ${answerWord(l)}: ${count(l, p.a / p.b, p.item)}.` },
+  ],
+};
+const SHARE_WHY: Tr = {
+  uz: "Teng qismlarga bo‘lyapmiz va bitta qismni topamiz — bo‘lamiz.",
+  ru: "Раздали поровну, ищем одну часть — делим.",
+  en: "Shared equally and we look for one part — so we divide.",
+};
+
+// ---------- Shopping: two actions in one problem (grade 4) ----------
+
+interface Shop {
+  price: number;
+  n: number;
+  paid: number;
+  A: Person;
+  item: Item;
+}
+
+const wordTwo: Spec<Shop> = {
+  topic: "wordTwo",
+  gen(r) {
+    const price = int(r, 3, 18) * 500;
+    const n = int(r, 2, 6);
+    const paid = [10_000, 20_000, 50_000, 100_000].find((x) => x > price * n)!;
+    return { price, n, paid, A: pick(r, PEOPLE), item: pick(r, GOODS) };
+  },
+  valid: (p) => p.paid - p.price * p.n !== p.price,
+  answer: (p) => p.paid - p.price * p.n,
+  task: (p, l) =>
+    t(l, {
+      uz: `Bitta ${p.item.uz} ${count(l, p.price, MONEY)} turadi. ${p.A.uz} ${count(l, p.n, p.item)} sotib oldi va sotuvchiga ${count(l, p.paid, MONEY)} berdi. Unga necha so‘m qaytim beriladi?`,
+      ru: `${p.item.ru[0][0].toUpperCase()}${p.item.ru[0].slice(1)} стоит ${count(l, p.price, MONEY)}. ${p.A.ru} ${p.A.female ? "купила" : "купил"} ${count(l, p.n, p.item)} и ${p.A.female ? "дала" : "дал"} продавцу ${count(l, p.paid, MONEY)}. Сколько сумов сдачи нужно вернуть?`,
+      en: `One ${p.item.en[0]} costs ${count(l, p.price, MONEY)}. ${p.A.en} bought ${count(l, p.n, p.item)} and gave the seller ${count(l, p.paid, MONEY)}. How much change is due?`,
+    }),
+  hint: (_p, l) =>
+    t(l, {
+      uz: "Bu yerda ikkita amal bor. Avval butun xarid qancha turishini top. Keyin qaytimni hisobla.",
+      ru: "Здесь два действия. Сначала узнай, сколько стоит вся покупка. Потом посчитай сдачу.",
+      en: "There are two steps here. First find what everything costs. Then work out the change.",
+    }),
+  question: (p, l) => ({
+    prompt: t(l, { uz: `Butun xarid qancha turadi? ${fmt(p.price)} × ${p.n} = ?`, ru: `Сколько стоит вся покупка? ${fmt(p.price)} × ${p.n} = ?`, en: `What does everything cost? ${fmt(p.price)} × ${p.n} = ?` }),
+    expect: p.price * p.n,
+  }),
+  together: (p, l) => [
+    { prompt: t(l, { uz: `Nechta ${p.item.uz} sotib olindi?`, ru: `Сколько ${p.item.ru[2]} купили?`, en: `How many ${p.item.en[1]} were bought?` }), expect: p.n },
+    { prompt: t(l, { uz: `Butun xarid. ${fmt(p.price)} × ${p.n} = ?`, ru: `Вся покупка. ${fmt(p.price)} × ${p.n} = ?`, en: `Everything together. ${fmt(p.price)} × ${p.n} = ?` }), expect: p.price * p.n },
+    { prompt: t(l, { uz: `Qaytim. ${fmt(p.paid)} − ${fmt(p.price * p.n)} = ?`, ru: `Сдача. ${fmt(p.paid)} − ${fmt(p.price * p.n)} = ?`, en: `The change. ${fmt(p.paid)} − ${fmt(p.price * p.n)} = ?` }), expect: p.paid - p.price * p.n },
+  ],
+  solved: (p, l) => [
+    `${similarTask(l)}: ${wordTwo.task(p, l)}`,
+    `${fmt(p.price)} × ${p.n} = ${fmt(p.price * p.n)}`,
+    `${fmt(p.paid)} − ${fmt(p.price * p.n)} = ${fmt(p.paid - p.price * p.n)}`,
+    `${answerWord(l)}: ${count(l, p.paid - p.price * p.n, MONEY)}.`,
+  ],
+  own: (p) => ({ kind: "bar", spec: { kind: "times", a: p.price, b: p.n, nameA: "", nameB: "" } }),
+  frames: (p, l) => [
+    { text: `${similarTask(l)}: ${wordTwo.task(p, l)}` },
+    {
+      text: t(l, { uz: `Avval butun xarid. ${fmt(p.price)} × ${p.n} = ${fmt(p.price * p.n)}`, ru: `Сначала вся покупка. ${fmt(p.price)} × ${p.n} = ${fmt(p.price * p.n)}`, en: `First the whole purchase. ${fmt(p.price)} × ${p.n} = ${fmt(p.price * p.n)}` }),
+      visual: wordTwo.own!(p, l),
+    },
+    {
+      text: t(l, { uz: `Endi qaytim. ${fmt(p.paid)} − ${fmt(p.price * p.n)} = ${fmt(p.paid - p.price * p.n)}`, ru: `Теперь сдача. ${fmt(p.paid)} − ${fmt(p.price * p.n)} = ${fmt(p.paid - p.price * p.n)}`, en: `Now the change. ${fmt(p.paid)} − ${fmt(p.price * p.n)} = ${fmt(p.paid - p.price * p.n)}` }),
+      visual: { kind: "bar", spec: { kind: "part", a: p.paid, b: p.price * p.n, nameA: "", nameB: "" } },
+    },
+  ],
+};
 
 // ---------- Pictures (Singapore: concrete → pictorial → abstract) ----------
 
@@ -724,7 +1197,7 @@ function wordFrames(spec: Spec<Word>, kind: BarSpec["kind"], sign: "+" | "−", 
       });
     }
     frames.push({ text: t(l, why), visual: { kind: "bar", spec: { kind, a: p.a, b: p.b, nameA: nm(l, p.A), nameB: nm(l, p.B) } } });
-    frames.push({ text: `${p.a} ${sign} ${p.b} = ${res}. ${answerWord(l)}: ${count(l, res, p.item)}.` });
+    frames.push({ text: `${fmt(p.a)} ${sign} ${fmt(p.b)} = ${fmt(res)}. ${answerWord(l)}: ${count(l, res, p.item)}.` });
     return frames;
   };
 }
@@ -752,16 +1225,37 @@ const SPECS: Record<Topic, Spec<any>> = {
   mult,
   div,
   mult2d,
+  sub10,
+  addBig,
+  subBig,
+  multBig,
+  divBig,
+  wordTimes,
+  wordShare,
+  wordTwo,
 };
 
+/**
+ * What each grade practises. The numbers grow with the grade: within 20,
+ * within 100, within 1000, then many-digit numbers. A topic listed for two
+ * grades gets its own numbers in each (see `gen` of the topic).
+ */
 export const TOPICS_BY_GRADE: Record<Grade, Topic[]> = {
-  1: ["add10", "wordTotal", "wordRemain"],
-  2: ["addCarry", "subBorrow", "wordMore", "wordLess", "wordTotal", "mult"],
-  3: ["mult", "div", "wordMore", "wordLess", "addCarry", "subBorrow"],
-  4: ["mult2d", "div", "wordMore", "wordLess", "subBorrow"],
+  1: ["add10", "sub10", "wordTotal", "wordRemain"],
+  2: ["addCarry", "subBorrow", "mult", "wordTotal", "wordRemain", "wordMore", "wordLess"],
+  3: ["addBig", "subBig", "mult", "div", "mult2d", "divBig", "wordMore", "wordLess", "wordTimes", "wordShare"],
+  4: ["addBig", "subBig", "multBig", "divBig", "wordTimes", "wordShare", "wordTwo"],
 };
 
-export const WORD_TOPICS: Topic[] = ["wordTotal", "wordRemain", "wordMore", "wordLess"];
+export const WORD_TOPICS: Topic[] = ["wordTotal", "wordRemain", "wordMore", "wordLess", "wordTimes", "wordShare", "wordTwo"];
+
+/** Word problems of the bar-model game (each has one bar to choose). */
+export const BAR_TOPICS: Record<Grade, Topic[]> = {
+  1: ["wordTotal", "wordRemain"],
+  2: ["wordTotal", "wordRemain", "wordMore", "wordLess"],
+  3: ["wordMore", "wordLess", "wordTimes", "wordShare"],
+  4: ["wordMore", "wordLess", "wordTimes", "wordShare"],
+};
 
 export const TOPIC_NAMES: Record<Topic, Tr> = {
   add10: { uz: "10 orqali qo‘shish", ru: "Сложение через десяток", en: "Adding through ten" },
@@ -774,6 +1268,14 @@ export const TOPIC_NAMES: Record<Topic, Tr> = {
   mult: { uz: "Ko‘paytirish jadvali", ru: "Таблица умножения", en: "Times tables" },
   div: { uz: "Bo‘lish", ru: "Деление", en: "Division" },
   mult2d: { uz: "Ikki xonali sonni ko‘paytirish", ru: "Умножение двузначного числа", en: "Multiplying a two-digit number" },
+  sub10: { uz: "10 orqali ayirish", ru: "Вычитание через десяток", en: "Subtracting through ten" },
+  addBig: { uz: "Ustun shaklida qo‘shish", ru: "Сложение столбиком", en: "Column addition" },
+  subBig: { uz: "Ustun shaklida ayirish", ru: "Вычитание столбиком", en: "Column subtraction" },
+  multBig: { uz: "Uch xonali sonni ko‘paytirish", ru: "Умножение трёхзначного числа", en: "Multiplying a three-digit number" },
+  divBig: { uz: "Qismlarga ajratib bo‘lish", ru: "Деление по частям", en: "Dividing in parts" },
+  wordTimes: { uz: "«…marta ko‘p» masalalari", ru: "Задачи «в … раз больше»", en: "“… times as many” problems" },
+  wordShare: { uz: "Teng bo‘lish masalalari", ru: "Задачи «раздали поровну»", en: "Equal sharing problems" },
+  wordTwo: { uz: "Ikki amalli masalalar", ru: "Задачи в два действия", en: "Two-step problems" },
 };
 
 /** Another way to solve, shown after the child solved it (Singapore: more than one strategy). */
@@ -828,6 +1330,46 @@ export const OTHER_WAY: Record<Topic, Tr> = {
     ru: "Другой способ: разложить на десятки и единицы. 23 × 4 = 20 × 4 + 3 × 4.",
     en: "Another way: split into tens and ones. 23 × 4 = 20 × 4 + 3 × 4.",
   },
+  sub10: {
+    uz: "Boshqa yo‘l: qo‘shish orqali o‘ylash. 13 − 5: 5 ga nechani qo‘shsak, 13 bo‘ladi?",
+    ru: "Другой способ: подумать про сложение. 13 − 5: сколько прибавить к 5, чтобы получилось 13?",
+    en: "Another way: think of adding. 13 − 5: how many do you add to 5 to make 13?",
+  },
+  addBig: {
+    uz: "Boshqa yo‘l: yaxlitlash. 298 + 145 = 300 + 145 − 2.",
+    ru: "Другой способ: округлить. 298 + 145 = 300 + 145 − 2.",
+    en: "Another way: round first. 298 + 145 = 300 + 145 − 2.",
+  },
+  subBig: {
+    uz: "Boshqa yo‘l: qo‘shish bilan tekshirish — javobga ayirilgan sonni qo‘shsang, boshidagi son chiqadi.",
+    ru: "Другой способ: проверка сложением — ответ плюс то, что вычли, даёт первое число.",
+    en: "Another way: check by adding — the answer plus what you took away gives the first number.",
+  },
+  multBig: {
+    uz: "Boshqa yo‘l: yaxlitlash. 199 × 4 = 200 × 4 − 4.",
+    ru: "Другой способ: округлить. 199 × 4 = 200 × 4 − 4.",
+    en: "Another way: round first. 199 × 4 = 200 × 4 − 4.",
+  },
+  divBig: {
+    uz: "Boshqa yo‘l: ko‘paytirish bilan tekshirish — javobni bo‘luvchiga ko‘paytir.",
+    ru: "Другой способ: проверить умножением — умножь ответ на делитель.",
+    en: "Another way: check by multiplying the answer by the divisor.",
+  },
+  wordTimes: {
+    uz: "Boshqa yo‘l: bir xil bo‘laklarni qo‘shish. 5 dan 3 marta ko‘p — bu 5 + 5 + 5.",
+    ru: "Другой способ: сложить одинаковые кусочки. В 3 раза больше, чем 5, — это 5 + 5 + 5.",
+    en: "Another way: add equal pieces. 3 times as many as 5 is 5 + 5 + 5.",
+  },
+  wordShare: {
+    uz: "Boshqa yo‘l: tekshirish — bitta qismni do‘stlar soniga ko‘paytir.",
+    ru: "Другой способ: проверка — умножь одну часть на число друзей.",
+    en: "Another way: check by multiplying one part by the number of friends.",
+  },
+  wordTwo: {
+    uz: "Boshqa yo‘l: bitta ifoda yozish. 20 000 − 3 000 × 4: avval ko‘paytirish, keyin ayirish.",
+    ru: "Другой способ: записать одним выражением. 20 000 − 3 000 × 4: сначала умножение, потом вычитание.",
+    en: "Another way: write one expression. 20 000 − 3 000 × 4: multiply first, then subtract.",
+  },
 };
 
 function build<P>(spec: Spec<P>, p: P, lang: Lang, r: Rng, grade: Grade): Lesson {
@@ -860,7 +1402,9 @@ function build<P>(spec: Spec<P>, p: P, lang: Lang, r: Rng, grade: Grade): Lesson
 
 /** True when `n` appears in the text as a whole number (not as part of 125). */
 export function containsNumber(text: string, n: number): boolean {
-  return new RegExp(`(?<![\\d.,])${n}(?![\\d.,]?\\d)`).test(text);
+  // "12 345" with the space between thousands is one number.
+  const plain = text.replace(/(\d)\u00a0(?=\d{3})/g, "$1");
+  return new RegExp(`(?<![\\d.,])${n}(?![\\d.,]?\\d)`).test(plain);
 }
 
 export function makeLesson(topic: Topic, lang: Lang, grade: Grade, r: Rng = Math.random): Lesson {
@@ -898,7 +1442,5 @@ export function lessonFromExample(text: string, lang: Lang, grade: Grade, r: Rng
 
 /** Word problem for the bar-model game. */
 export function makeBarProblem(lang: Lang, grade: Grade, r: Rng = Math.random): Lesson {
-  const g: Grade = grade === 1 ? 1 : 2;
-  const topics: Topic[] = grade === 1 ? ["wordTotal", "wordRemain"] : WORD_TOPICS;
-  return makeLesson(pick(r, topics), lang, g, r);
+  return makeLesson(pick(r, BAR_TOPICS[grade]), lang, grade, r);
 }

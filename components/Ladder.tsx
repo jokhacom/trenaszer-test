@@ -24,7 +24,7 @@ export type Game = "bar" | "bonds" | "times";
 export function gameFor(lesson: Lesson): Game | null {
   if (lesson.topic !== "other") {
     if (WORD_TOPICS.includes(lesson.topic)) return "bar";
-    return ["mult", "div", "mult2d"].includes(lesson.topic) ? "times" : "bonds";
+    return ["mult", "div", "mult2d", "multBig", "divBig"].includes(lesson.topic) ? "times" : "bonds";
   }
   if (lesson.subject && lesson.subject !== "math") return null;
   if (lesson.bar || lesson.own?.kind === "bar") return "bar";

@@ -266,6 +266,11 @@ const S = {
     ru: "{a} × {b}: возьми {b} столько раз, сколько показывает {a}. Если знаешь {a1} × {b}, прибавь ещё {b}.",
     en: "{a} × {b}: take {b}, {a} times. If you know {a1} × {b}, add one more {b}.",
   },
+  timesHintRound: {
+    uz: "Avval nollarsiz hisobla: {small} × {b}. Keyin nollarni qaytar.",
+    ru: "Сначала посчитай без нулей: {small} × {b}. Потом верни нули.",
+    en: "First work it out without the zeros: {small} × {b}. Then put the zeros back.",
+  },
   timesHintOne: { uz: "Bitta guruhga qara: unda nechta?", ru: "Посмотри на одну группу: сколько в ней?", en: "Look at one group: how many are in it?" },
   timesHintDiv: { uz: "Qaysi sonni {b} ga ko‘paytirsak, {c} chiqadi?", ru: "Какое число умножить на {b}, чтобы получилось {c}?", en: "Which number times {b} makes {c}?" },
   timesAgain: { uz: "Qiyin bo‘lgan misollarni takrorlaymiz", ru: "Повторим примеры, где была ошибка", en: "Let's repeat the tricky facts" },

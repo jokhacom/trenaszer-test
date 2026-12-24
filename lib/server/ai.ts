@@ -350,12 +350,23 @@ const GENERIC_HINT: Record<Lang, string> = {
   en: "Read the problem again: what do we know, and what do we need to find?",
 };
 
+/** How to speak to a child of each grade. The child's own task stays as it is; only the help around it changes. */
+export const GRADE_GUIDE: Record<Grade, string> = {
+  1: "The child is 6-7 and only starts to read. At most 2 very short sentences (up to 8 words each) per text. Everyday words, no school terms. Numbers in the examples within 20; only adding and taking away; objects to count.",
+  2: "The child is 7-8. At most 2-3 short sentences per text. Explain any school term in simple words. Numbers in the examples within 100; adding, subtracting, tables of 2-5; objects and bars.",
+  3: "The child is 8-9. Up to 3 sentences per text. School terms are fine when the task uses them. Numbers in the examples within 1000; the whole multiplication table, dividing, written methods; bars.",
+  4: "The child is 9-10 and reads well. Full but plain explanations, school terms, two-step reasoning, no baby talk. Numbers in the examples may have many digits but stay easy to compute; bars and written methods.",
+};
+
+const forGrade = (g: Grade) =>
+  `Grade: ${g}\n${GRADE_GUIDE[g]}\nKeep the child's own task exactly as hard as it is; fit the words, the help and the example to this age. If the task itself is above this grade, still explain it, in smaller steps.`;
+
 export type LessonResult = { ok: true; lesson: Lesson } | { ok: false; reason: string };
 
 export async function buildLesson(task: string, lang: Lang, grade: Grade, image?: Input["image"]): Promise<LessonResult> {
   const raw = (await ask(
     LESSON_SYSTEM,
-    { image, text: `Output language: ${LANG_NAME[lang]}\nGrade: ${grade}\nTask:\n${task}` },
+    { image, text: `Output language: ${LANG_NAME[lang]}\n${forGrade(grade)}\nTask:\n${task}` },
     LESSON_SCHEMA,
     LESSON_JOB,
   )) as RawLesson;
@@ -579,7 +590,7 @@ export type DrillResult = { ok: true; drill: Drill } | { ok: false; reason: stri
 export async function buildDrill(task: string, lang: Lang, grade: Grade, image?: Input["image"]): Promise<DrillResult> {
   const raw = (await ask(
     DRILL_SYSTEM,
-    { image, text: `Output language: ${LANG_NAME[lang]}\nGrade: ${grade}\nExercise:\n${task}` },
+    { image, text: `Output language: ${LANG_NAME[lang]}\n${forGrade(grade)}\nExercise:\n${task}` },
     DRILL_SCHEMA,
     LESSON_JOB,
   )) as RawDrill;
