@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300">
 <defs>
-<linearGradient id="d" x1="0" x2="1"><stop offset="0" stop-color="#66c5f4"/><stop offset=".5" stop-color="#4ba4f2"/><stop offset="1" stop-color="#3a77dc"/></linearGradient>
-<linearGradient id="w" x1="0" x2="1"><stop offset="0" stop-color="#fbe9c6"/><stop offset="1" stop-color="#fbd598"/></linearGradient>
+<linearGradient id="d" x1="0" x2="1"><stop offset="0" stop-color="#7cc0f7"/><stop offset=".45" stop-color="#3f8fe6"/><stop offset="1" stop-color="#2b62c4"/></linearGradient>
+<linearGradient id="w" x1="0" x2="1"><stop offset="0" stop-color="#fdebc9"/><stop offset="1" stop-color="#eec893"/></linearGradient>
 <linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5a7fd6"/><stop offset="1" stop-color="#40439f"/></linearGradient>
-<linearGradient id="t" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#b9d957"/><stop offset="1" stop-color="#699679"/></linearGradient>
-<linearGradient id="h" x1="0" x2="1"><stop offset="0" stop-color="#fdcb63"/><stop offset="1" stop-color="#fde2a8"/></linearGradient>
+<linearGradient id="t" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#a5d257"/><stop offset="1" stop-color="#4f9a52"/></linearGradient>
+<linearGradient id="h" x1="0" x2="1"><stop offset="0" stop-color="#f7d18f"/><stop offset="1" stop-color="#fbe3b6"/></linearGradient>
 <g id="m"><path d="M-13 0h26l-3 -112h-20z" fill="url(#w)"/><path d="M-15 -118h30v9h-30zM-12 -62h24v5h-24z" fill="#e2b679"/><path d="M-10 -138h20v20h-20z" fill="url(#w)"/><path d="M-3 -134h6v13h-6zM-3 -98h6v14h-6zM-3 -48h6v14h-6z" fill="#7d8fd0"/><path d="M-13 -138c-3 -12 4 -20 13 -28c9 8 16 16 13 28z" fill="url(#d)"/><path d="M-14 -141h28v5h-28z" fill="#2f6fd0"/><path d="M-1 -176h2v11h-2z" fill="#eaa93a"/><circle cy="-177" r="3" fill="#f6c14e"/></g>
 <g id="r"><path d="M-4 0h8l-2 -44h-4z" fill="#a8744a"/><circle cx="-16" cy="-46" r="20" fill="url(#t)"/><circle cx="16" cy="-48" r="21" fill="url(#t)"/><circle cy="-68" r="24" fill="url(#t)"/><circle cx="-6" cy="-74" r="11" fill="#c3e276" opacity=".6"/></g>
 </defs>
