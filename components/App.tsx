@@ -6,6 +6,7 @@ import { gradeLabel, LANG_NAMES, tr } from "@/lib/i18n";
 import { makeLesson, TOPIC_NAMES } from "@/lib/problems";
 import { loadSession, startAutoSave, syncNow, takeLoginFromLink } from "@/lib/cloud";
 import { loadProfile, recordResult, saveProfile, weakTopics, type Profile } from "@/lib/progress";
+import { CANDY_FLIGHT_MS, fullMotion } from "@/lib/motion";
 import { avatarsFor, loadRewards, onAward, type Rewards } from "@/lib/rewards";
 import { stopSpeaking } from "@/lib/speech";
 import { LANGS, type Grade, type Lang, type Lesson } from "@/lib/types";
@@ -21,6 +22,7 @@ import ReadTogether from "./ReadTogether";
 import Session from "./Session";
 import Mirodil from "./Mirodil";
 import CloudCard from "./CloudCard";
+import Sky from "./Sky";
 import RewardPop from "./RewardPop";
 import RewardsAlbum, { LevelBar } from "./RewardsAlbum";
 
@@ -37,7 +39,9 @@ function Layer({ level, on, onBack, children }: { level: number; on: boolean; on
   return (
     <BackLevel.Provider value={level}>
       <CloseOnBack onBack={onBack} />
-      <div hidden={!on}>{children}</div>
+      <div className="screen" hidden={!on}>
+        {children}
+      </div>
     </BackLevel.Provider>
   );
 }
@@ -63,10 +67,29 @@ export default function App() {
   const [loginLang, setLoginLang] = useState<Lang | undefined>(undefined);
   const [rewards, setRewards] = useState<Rewards>({ candies: 0 });
 
-  // Candies on the top bar follow every award.
+  // How many times candies landed in the counter: each landing makes it jump.
+  const [landed, setLanded] = useState(0);
+
+  // Candies on the top bar follow every award; the number grows when the flying candies land (RewardPop).
   useEffect(() => {
     setRewards(loadRewards());
-    return onAward(() => setRewards(loadRewards()));
+    const timers = new Set<ReturnType<typeof setTimeout>>();
+    const stop = onAward((a) => {
+      const flying = !a.stickers.length && !a.level && fullMotion();
+      const timer = setTimeout(
+        () => {
+          timers.delete(timer);
+          setRewards(loadRewards());
+          setLanded((n) => n + 1);
+        },
+        flying ? CANDY_FLIGHT_MS : 0,
+      );
+      timers.add(timer);
+    });
+    return () => {
+      stop();
+      timers.forEach(clearTimeout);
+    };
   }, []);
 
   useEffect(() => {
@@ -251,6 +274,7 @@ export default function App() {
   return (
     <>
       <div className="atlas-band" />
+      {(screen === "home" || screen === "welcome" || mustLogin) && <Sky />}
       <main className="shell">
         {profile && !mustLogin && screen !== "welcome" && (
           <header className="topbar">
@@ -263,7 +287,10 @@ export default function App() {
             </button>
             <div className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
               <button className="chip" onClick={() => show("rewards")} aria-label={tr(profile.lang, "rewardsTitle")}>
-                🍬 {rewards.candies}
+                <span key={landed} className={landed ? "candy-bump" : undefined} data-candies>
+                  🍬
+                </span>{" "}
+                {rewards.candies}
               </button>
               <button className="chip" onClick={() => show("welcome")} aria-label={tr(profile.lang, "settings")}>
                 {profile.avatar} <span className="chip-grade">{gradeLabel(profile.lang, profile.grade)} ·</span> {FLAGS[profile.lang]}
@@ -423,9 +450,9 @@ function Home({
   useEffect(() => setWeak(weakTopics(grade)), [grade]);
 
   return (
-    <div className="stack">
+    <div className="stack home">
       <div className="mirodil-row">
-        <Mirodil size={80} />
+        <Mirodil size={120} />
         <div className="bubble">
           <b>
             {avatar} {tr(lang, "homeHello")}
