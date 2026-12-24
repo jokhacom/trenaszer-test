@@ -8,9 +8,9 @@ import { helpOrder, preferredHelp, recordHelp, type Method } from "@/lib/methods
 import { WORD_TOPICS } from "@/lib/problems";
 import { recordFeel, recordWay, type Feel, type Way } from "@/lib/reflect";
 import { award, onAward, type Award } from "@/lib/rewards";
-import { speak, stopSpeaking } from "@/lib/speech";
+import { stopSpeaking } from "@/lib/speech";
 import { playAgain, playRight } from "@/lib/sound";
-import type { Frame, Grade, Lang, Lesson, Step, Visual as V } from "@/lib/types";
+import type { Frame, Lang, Lesson, Step, Visual as V } from "@/lib/types";
 import Slides from "./Slides";
 import Visual from "./Visual";
 import { Candy, StarArt } from "./Art";
@@ -57,8 +57,6 @@ interface Msg {
   frames?: Frame[];
   visual?: V;
   good?: boolean;
-  /** Only says whether the answer was right: a short sound tells that, the voice does not read it. */
-  verdict?: boolean;
 }
 
 type Pending = { kind: "question" } | { kind: "together"; i: number } | null;
@@ -78,14 +76,12 @@ const TITLE: Record<Exclude<Level, "try">, Key> = {
 
 export default function Ladder({
   lesson,
-  grade,
   onDone,
   onNext,
   nextLabel,
   onGame,
 }: {
   lesson: Lesson;
-  grade: Grade;
   onDone: (r: LadderResult) => void;
   onNext?: () => void;
   nextLabel?: string;
@@ -132,17 +128,10 @@ export default function Ladder({
   const shown = levels.slice(1, levelIndex + 1) as Method[];
   const helpUsed = Math.max(0, ...shown.map((m) => HELP_RANK[m]));
 
-  // First-graders often can't read yet: Mirodil reads new questions and help aloud.
-  const lastSpoken = useRef(-1);
+  // The voice reads only on the 🔊 button or with the voice mode on, never by itself.
   useEffect(() => {
-    const i = msgs.length - 1;
-    const m = msgs[i];
-    if (grade === 1 && m.from === "mirodil" && !m.verdict && i !== lastSpoken.current) {
-      lastSpoken.current = i;
-      speak([m.text, ...(m.lines ?? [])].join(". "), lang);
-    }
-    if (i > 0) bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [msgs, grade, lang]);
+    if (msgs.length > 1) bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [msgs]);
 
   useEffect(() => () => stopSpeaking(), []);
 
@@ -174,7 +163,7 @@ export default function Ladder({
       // Top of the ladder: suggest a break instead of the answer.
       setPaused(true);
       const cur = pending?.kind === "together" ? lesson.together[pending.i] : null;
-      say(...extra, { from: "mirodil", verdict: lead !== undefined, text: t("pause") }, ...(cur ? [stepPrompt(cur)] : []));
+      say(...extra, { from: "mirodil", text: t("pause") }, ...(cur ? [stepPrompt(cur)] : []));
       return;
     }
     const next = levels[Math.min(levelIndex + 1, levels.length - 1)];
@@ -207,7 +196,6 @@ export default function Ladder({
     say({
       from: "mirodil",
       good: true,
-      verdict: true,
       text: `${vary(PRAISE[lang], seed.current++)} ${t(helpUsed === 0 ? "praiseAlone" : helpUsed < 3 ? "praiseAfterHelp" : "praiseTogether")}`,
     });
     report({ solved: true, maxLevel: helpUsed });
@@ -221,14 +209,14 @@ export default function Ladder({
         setWrong(0);
         setPending(null);
         setMood("happy");
-        say({ from: "mirodil", good: true, verdict: true, text: `${t("stepRight")} ${t("nowFinal")}` });
+        say({ from: "mirodil", good: true, text: `${t("stepRight")} ${t("nowFinal")}` });
       } else if (wrong + 1 >= WRONG_BEFORE_STEP_UP) {
         playAgain();
         stepUp({ from: "mirodil", text: t("stepTryAgain") });
       } else {
         playAgain();
         setWrong(wrong + 1);
-        say({ from: "mirodil", verdict: true, text: t("stepTryAgain") });
+        say({ from: "mirodil", text: t("stepTryAgain") });
       }
       return;
     }
@@ -247,7 +235,7 @@ export default function Ladder({
       } else {
         playAgain();
         setWrong(wrong + 1);
-        say({ from: "mirodil", verdict: true, text: wrong + 1 >= 3 ? `${t("stepTryAgain")}\n${t("pause")}` : t("stepTryAgain") });
+        say({ from: "mirodil", text: wrong + 1 >= 3 ? `${t("stepTryAgain")}\n${t("pause")}` : t("stepTryAgain") });
         if (wrong + 1 >= 3) setPaused(true);
       }
       return;
@@ -264,7 +252,7 @@ export default function Ladder({
     } else {
       setWrong(wrong + 1);
       setMood("think");
-      say({ from: "mirodil", verdict: true, text: vary(GENTLE_WRONG[lang], seed.current++) });
+      say({ from: "mirodil", text: vary(GENTLE_WRONG[lang], seed.current++) });
     }
   }
 
@@ -334,7 +322,7 @@ export default function Ladder({
               <div className={`bubble${m.good ? " bubble-good" : ""}`}>
                 {m.title && <span className="bubble-title">{m.title}</span>}
                 <MathText>{m.text}</MathText>
-                {m.frames && <Slides frames={m.frames} lang={lang} autoSpeak={grade === 1} />}
+                {m.frames && <Slides frames={m.frames} lang={lang} />}
                 {m.visual && <Visual v={m.visual} lang={lang} />}
                 {m.lines && (
                   <ul className="example-lines">

@@ -268,7 +268,6 @@ export default function App() {
             <Ladder
               key={practice.id}
               lesson={practice}
-              grade={grade}
               onGame={openGame}
               onDone={(r) => practice.topic !== "other" && recordResult(practice.topic, r.solved, r.maxLevel)}
               onNext={() => practice.topic !== "other" && setPractice(makeLesson(practice.topic, lang, grade))}

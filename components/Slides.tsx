@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { tr } from "@/lib/i18n";
-import { speak } from "@/lib/speech";
 import { keepTogether, splitEquation } from "@/lib/equation";
 import { slideText } from "@/lib/slides";
 import type { Frame, Lang } from "@/lib/types";
@@ -14,17 +13,13 @@ import Visual from "./Visual";
 const breakable = (eq: string) => eq.replace(/ (?=\d)/g, "\u00a0");
 
 /** A solved example shown step by step, like a short presentation. */
-export default function Slides({ frames, lang, autoSpeak }: { frames: Frame[]; lang: Lang; autoSpeak: boolean }) {
+export default function Slides({ frames, lang }: { frames: Frame[]; lang: Lang }) {
   const [i, setI] = useState(0);
   const f = frames[i];
   const text = slideText(f.text);
   const last = i === frames.length - 1;
   // The equation goes on its own line, in big print, so "300 + 50 = 350" is never split.
   const { words, equations } = splitEquation(text);
-
-  useEffect(() => {
-    if (autoSpeak) speak(text, lang);
-  }, [i, autoSpeak, text, lang]);
 
   return (
     <div className="slides">
