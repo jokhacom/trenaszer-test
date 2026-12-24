@@ -84,8 +84,16 @@ export default function VoiceMode() {
       speak(text, pageLang());
     }
 
+    // The page can move under a mouse that rests (a new message appears): nobody pointed at it.
+    let x = -1;
+    let y = -1;
+    const move = (e: PointerEvent) => {
+      x = e.clientX;
+      y = e.clientY;
+    };
     const over = (e: PointerEvent) => {
-      if (e.pointerType === "touch") return;
+      if (e.pointerType === "touch" || (e.clientX === x && e.clientY === y)) return;
+      move(e);
       if (timer) clearTimeout(timer);
       const el = readableAt(e.target);
       timer = setTimeout(() => read(el), REST_MS);
@@ -99,12 +107,14 @@ export default function VoiceMode() {
     // The Tab key: the reached button or field is read at once.
     const focus = (e: FocusEvent) => read(readableAt(e.target));
 
+    document.addEventListener("pointermove", move);
     document.addEventListener("pointerover", over);
     document.addEventListener("pointerdown", down);
     document.addEventListener("focusin", focus);
     return () => {
       if (timer) clearTimeout(timer);
       last?.classList.remove("vm-reading");
+      document.removeEventListener("pointermove", move);
       document.removeEventListener("pointerover", over);
       document.removeEventListener("pointerdown", down);
       document.removeEventListener("focusin", focus);

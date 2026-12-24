@@ -3,7 +3,7 @@
 // device. Otherwise, or when the service fails, the best voice of the device.
 
 import { authHeader } from "./cloud";
-import { soundLeft } from "./sound";
+import { beforeSound, soundLeft } from "./sound";
 import type { Lang } from "./types";
 
 const LOCALE: Record<Lang, string> = { uz: "uz", ru: "ru", en: "en" };
@@ -206,3 +206,5 @@ export function onVoicesReady(cb: () => void): () => void {
     synth?.removeEventListener("voiceschanged", cb);
   };
 }
+
+beforeSound(stopSpeaking);

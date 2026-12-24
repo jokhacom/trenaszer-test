@@ -7,7 +7,7 @@ import { vary } from "@/lib/ladder";
 import { recordReading } from "@/lib/progress";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { storiesFor, type Story } from "@/lib/stories";
-import { playAgain, playRight } from "@/lib/sound";
+import { playAgain, playDone, playRight } from "@/lib/sound";
 import type { Grade, Lang } from "@/lib/types";
 import Listen from "./Listen";
 import Steps from "./Steps";
@@ -90,6 +90,7 @@ function StoryView({ story, lang, grade, onBack }: { story: Story; lang: Lang; g
       setWrongHere([]);
       if (qi + 1 >= text.questions.length) {
         setStage("done");
+        playDone();
         recordReading(story.id, firstTry + (wrongHere.length === 0 ? 1 : 0), text.questions.length);
       } else {
         setNote(vary(PRAISE[lang], qi));
@@ -103,7 +104,6 @@ function StoryView({ story, lang, grade, onBack }: { story: Story; lang: Lang; g
     setWrongHere((w) => [...w, option]);
     setHighlight(q.evidence);
     setNote(`${vary(GENTLE_WRONG[lang], mistakes)} ${tr(lang, "readLookAgain")}`);
-    if (grade === 1) speak(text.sentences[q.evidence], lang);
   }
 
   return (
