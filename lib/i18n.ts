@@ -479,7 +479,7 @@ const S = {
   enPartOwn: { uz: "Mening sahifam", ru: "Моя страница", en: "My page" },
   enTapWords: { uz: "So‘zlarni bos va tingla:", ru: "Нажми на слово и послушай:", en: "Tap a word to hear it:" },
   enOpenBook: { uz: "Kitobni ochamiz", ru: "Открыть книжку", en: "Open the book" },
-  enRepeat: { uz: "Tingla va ovoz chiqarib takrorla.", ru: "Послушай и повтори вслух.", en: "Listen and say it aloud." },
+  enRepeat: { uz: "🔊 ni bos, tingla va takrorla.", ru: "Нажми 🔊, послушай и повтори вслух.", en: "Tap 🔊, listen and say it aloud." },
   enReadAloud: { uz: "Gapni ovoz chiqarib o‘qi.", ru: "Прочитай предложение вслух.", en: "Read the sentence aloud." },
   enMeaning: { uz: "Bu nima degani?", ru: "Что это значит?", en: "What does it mean?" },
   enFindPicture: { uz: "Shu so‘zning rasmini top.", ru: "Найди картинку к слову.", en: "Find the picture for the word." },
@@ -487,7 +487,7 @@ const S = {
   enBuild: { uz: "So‘zlardan gap tuz.", ru: "Собери предложение из слов.", en: "Build the sentence from the words." },
   enLookBook: { uz: "Kitobdagi shu gapni yana o‘qi yoki tingla:", ru: "Прочитай или послушай ещё раз это предложение из книжки:", en: "Read or hear this sentence from the book again:" },
   enThisIs: { uz: "Bu — {a}.", ru: "Это {a}.", en: "That is “{a}”." },
-  enSayWord: { uz: "So‘zni sekin ayt va birinchi tovushni eshit.", ru: "Скажи слово медленно и послушай первый звук.", en: "Say the word slowly and listen to the first sound." },
+  enSayWord: { uz: "So‘zni sekin ayt: birinchi qaysi tovush?", ru: "Скажи слово медленно: какой звук первый?", en: "Say the word slowly: which sound comes first?" },
   enBuildHint: {
     uz: "Gap katta harfdan boshlanadi, oxirida nuqta bor.",
     ru: "Предложение начинается с большой буквы, а в конце стоит точка.",

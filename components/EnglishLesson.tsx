@@ -130,12 +130,8 @@ function Book({ unit, lang, onClose }: { unit: EnglishUnit; lang: Lang; onClose:
   // Inside the book: one screen back. From the last screen: to the list.
   useBackSteps(2, done ? 0 : at, () => go(at - 1));
 
-  // The English text of the screen is read by itself: a beginner needs to hear it.
-  const heard = heardOn(unit, step);
-  useEffect(() => {
-    if (heard && !done) speak(heard, "en");
-    return () => stopSpeaking();
-  }, [heard, at, done]);
+  // The voice reads only when asked, and stops when the screen changes.
+  useEffect(() => () => stopSpeaking(), [at, done]);
 
   function right() {
     playRight();
@@ -276,7 +272,6 @@ function Book({ unit, lang, onClose }: { unit: EnglishUnit; lang: Lang; onClose:
                   if (o.en === step.word.en) return right();
                   // The wrong picture gets its own name: one more word learned, the right one still to find.
                   notYet(o.en, tr(lang, "enThisIs").replace("{a}", o.en));
-                  speak(o.en, "en");
                 }}
               >
                 {o.emoji}
@@ -306,11 +301,7 @@ function Book({ unit, lang, onClose }: { unit: EnglishUnit; lang: Lang; onClose:
                 className="option"
                 lang="en"
                 disabled={wrong.includes(l)}
-                onClick={() => {
-                  if (l === unit.sounds[step.n].word[0]) return right();
-                  notYet(l, tr(lang, "enSayWord"));
-                  speak(unit.sounds[step.n].word, "en");
-                }}
+                onClick={() => (l === unit.sounds[step.n].word[0] ? right() : notYet(l, tr(lang, "enSayWord")))}
               >
                 {l}
               </button>
@@ -329,10 +320,7 @@ function Book({ unit, lang, onClose }: { unit: EnglishUnit; lang: Lang; onClose:
           onBuilt={setBuilt}
           say={say}
           onRight={right}
-          onWrong={() => {
-            notYet("", tr(lang, "enBuildHint"));
-            speak(unit.sentences[step.n].en, "en");
-          }}
+          onWrong={() => notYet("", tr(lang, "enBuildHint"))}
         />
       )}
 
@@ -347,11 +335,7 @@ function Book({ unit, lang, onClose }: { unit: EnglishUnit; lang: Lang; onClose:
                   key={o.en}
                   className={pick[s] === i ? "on" : undefined}
                   aria-pressed={pick[s] === i}
-                  onClick={() => {
-                    const p = pick.map((x, j) => (j === s ? i : x));
-                    setPick(p);
-                    speak(unit.own.text(p), "en");
-                  }}
+                  onClick={() => setPick(pick.map((x, j) => (j === s ? i : x)))}
                 >
                   <span aria-hidden>{o.emoji}</span>
                   <b lang="en">{o.en}</b>
@@ -371,16 +355,6 @@ function Book({ unit, lang, onClose }: { unit: EnglishUnit; lang: Lang; onClose:
 /** With an English voice the child repeats after it, without one reads alone. */
 function RepeatLine({ lang, say }: { lang: Lang; say: (text: ReactNode) => ReactNode }) {
   return say(tr(lang, useVoice("en") ? "enRepeat" : "enReadAloud"));
-}
-
-/** What is read aloud when a screen opens. */
-function heardOn(u: EnglishUnit, s: Step): string | null {
-  if (s.kind === "look") return u.title;
-  if (s.kind === "page") return u.pages[s.page].en;
-  if (s.kind === "word") return s.word.en;
-  if (s.kind === "sound") return u.sounds[s.n].word;
-  if (s.kind === "sentence") return u.sentences[s.n].en;
-  return null;
 }
 
 function Builder({

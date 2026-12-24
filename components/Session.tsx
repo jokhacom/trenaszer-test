@@ -99,7 +99,6 @@ export default function Session({ lang, grade, onHome, onGame }: { lang: Lang; g
           <Ladder
             onGame={onGame}
             lesson={lesson}
-            grade={grade}
             onDone={done}
             onNext={next}
             nextLabel={j + 1 >= lessons.length ? tr(lang, "sessionDone") : tr(lang, "next")}

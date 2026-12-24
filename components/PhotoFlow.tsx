@@ -269,7 +269,6 @@ export default function PhotoFlow({
       <div className="stack">
         <Drill
           drill={stage.drill}
-          grade={grade}
           onDone={(r) => {
             recordPhotoTask(r.solved, r.maxLevel);
             if (r.solved && current !== null) setDone((d) => [...d, current]);
@@ -288,7 +287,6 @@ export default function PhotoFlow({
       <div className="stack">
         <Ladder
           lesson={stage.lesson}
-          grade={grade}
           onGame={onGame}
           onDone={(r) => {
             if (stage.lesson.topic !== "other") recordResult(stage.lesson.topic as Topic, r.solved, r.maxLevel);
