@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useBackSteps } from "@/lib/back";
 import { tr, type Key } from "@/lib/i18n";
 import { shrinkPhoto } from "@/lib/image";
 import { authHeader, loginAgain } from "@/lib/cloud";
@@ -66,6 +67,10 @@ export default function PhotoFlow({
 }) {
   const t = (k: Key) => tr(lang, k);
   const [stage, setStage] = useState<Stage>({ s: "start" });
+  // The steps the child came through, the nearest last. Waiting is not a step to return to.
+  const [trail, setTrail] = useState<Stage[]>([]);
+  // Goes up when the child leaves a waiting screen: the late answer is then ignored.
+  const run = useRef(0);
   const [photo, setPhoto] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
   const [message, setMessage] = useState<string | null>(null);
@@ -81,6 +86,28 @@ export default function PhotoFlow({
   // The lesson for the first question starts building while the child is
   // still checking the text, so "Yes" usually opens it at once.
   const prefetch = useRef<{ text: string; result: Promise<PostResult> } | null>(null);
+
+  /** Opens a step after the current one. */
+  function forward(next: Stage) {
+    setTrail(stage.s === "busy" ? trail : [...trail, stage]);
+    setStage(next);
+  }
+
+  /** Back to the first step: the photo button and "My tasks". */
+  function restart() {
+    setTrail([]);
+    setStage({ s: "start" });
+  }
+
+  // From the lesson to the list of questions (or the text), from there to the photo button.
+  useBackSteps(1, trail.length, () => {
+    run.current++;
+    const to = trail[trail.length - 1];
+    setTrail(trail.slice(0, -1));
+    setStage(to);
+    setMessage(null);
+    if (to.s === "start") setPhoto(null);
+  });
 
   /** POST with a time limit. Returns the JSON reply, or an error code to show the user. */
   async function post(url: string, body: unknown): Promise<PostResult> {
@@ -128,11 +155,15 @@ export default function PhotoFlow({
     prefetch.current = null;
     if (!ai) {
       setMessage(t("aiOff"));
-      setStage({ s: "start" });
+      restart();
       return;
     }
+    // A new photo starts over, also when it is taken again from the "Is this it?" step.
+    setTrail([{ s: "start" }]);
     setStage({ s: "busy", what: "reading" });
+    const mine = ++run.current;
     const r = await post("/api/read-task", { image: dataUrl, lang });
+    if (mine !== run.current) return;
     const found = ((r.data.tasks as (PhotoTask | string)[] | undefined) ?? []).map((x) =>
       typeof x === "string" ? { title: "", text: x } : x,
     );
@@ -141,10 +172,10 @@ export default function PhotoFlow({
     setCurrent(null);
     if (!r.ok) {
       showError(r);
-      setStage({ s: "start" });
+      restart();
     } else if (!r.data.readable || found.length === 0) {
       setMessage(`${t("notSupported")} (${t("errorCode")}: unreadable)`);
-      setStage({ s: "start" });
+      restart();
     } else {
       showTasks(found, dataUrl);
     }
@@ -160,21 +191,25 @@ export default function PhotoFlow({
     const mode = isDrill(first, found[0].gaps) ? "drill" : undefined;
     // The lesson for the first question starts building while the child checks the text.
     prefetch.current = { text: first, result: post("/api/lesson", { text: first, lang, grade, image: image ?? undefined, mode }) };
+    setTrail([{ s: "start" }]);
     setStage(found.length === 1 ? { s: "confirm", text: first, gaps: found[0].gaps } : { s: "pick" });
   }
 
   async function buildLesson(text: string, withPhoto: boolean, gaps?: boolean) {
     const mode = isDrill(text, gaps) ? "drill" : undefined;
     setMessage(null);
-    setStage({ s: "busy", what: "thinking" });
+    forward({ s: "busy", what: "thinking" });
+    const mine = ++run.current;
     const early = withPhoto && prefetch.current?.text === text ? prefetch.current : null;
     // The photo goes along so the AI can read numbers from pictures and diagrams.
     const fresh = () => post("/api/lesson", { text, lang, grade, image: withPhoto ? (photo ?? undefined) : undefined, mode });
     let r = await (early?.result ?? fresh());
+    if (mine !== run.current) return;
     if (!r.ok && early) {
       // The early request failed (often a busy AI): ask once more before showing an error.
       prefetch.current = null;
       if (r.data.error !== "unsupported") r = await fresh();
+      if (mine !== run.current) return;
     }
     if (r.ok) {
       // Saved in "My tasks": opening it again later costs no AI call.
@@ -188,7 +223,8 @@ export default function PhotoFlow({
     }
     showError(r);
     // If the photo had several questions, let the child pick another one.
-    setStage(withPhoto && tasks.length > 1 ? { s: "pick" } : { s: "start" });
+    if (withPhoto && tasks.length > 1) toPick();
+    else restart();
   }
 
   /** Opens a task from "My tasks": the saved lesson comes from the cloud, without the AI. */
@@ -197,8 +233,10 @@ export default function PhotoFlow({
     setTasks([]);
     setCurrent(null);
     setPhoto(null);
-    setStage({ s: "busy", what: "thinking" });
+    forward({ s: "busy", what: "thinking" });
+    const mine = ++run.current;
     const r = await post("/api/lesson", { text: e.text, lang: e.lang, grade: e.grade, mode: e.mode, key: e.key });
+    if (mine !== run.current) return;
     if (r.ok) {
       historyId.current = addToHistory({ title: e.title, text: e.text, lang: e.lang, grade: e.grade, mode: e.mode, key: (r.data.key as string | undefined) ?? e.key });
       const key = (r.data.key as string | undefined) ?? e.key;
@@ -206,15 +244,21 @@ export default function PhotoFlow({
       return setStage({ s: "lesson", lesson: r.data.lesson as Lesson, key });
     }
     showError(r);
-    setStage({ s: "start" });
+    restart();
+  }
+
+  /** Back to the questions of the same photo. */
+  function toPick() {
+    setTrail([{ s: "start" }]);
+    setStage({ s: "pick" });
   }
 
   // More questions from the same photo: back to the list; otherwise start over.
   function afterTask() {
-    if (tasks.length > 1) return setStage({ s: "pick" });
+    if (tasks.length > 1) return toPick();
     setPhoto(null);
     setTyped("");
-    setStage({ s: "start" });
+    restart();
   }
 
   // Lessons made by the AI (they have a key) can be reported; built-in ones cannot.

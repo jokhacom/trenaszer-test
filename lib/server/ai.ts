@@ -83,7 +83,7 @@ Fill the fields of the other kinds with empty values.
 Build a help ladder. The app shows the steps one by one, only when the child asks for help:
 1. hint — a direction: where to look, what to start with, which rule to remember.
 2. question — one leading question. kind "number" (expect = the number) or kind "choice" (options and expect = index of the right option). It must not reveal the final answer.
-3. example_frames — a similar but SIMPLER task with DIFFERENT, small, round numbers or other words, solved in full as 3–5 short slides. The first slide names it as a similar example and shows it as a picture. Each next slide is ONE action: first say what we do and why, in words, then the equation ("Сумму увеличиваем на 50 — значит, прибавляем. 300 + 50 = 350."). No numbering like "1)" or "2)". Its result must differ from the child's answer.
+3. example_frames — a similar but SIMPLER task with DIFFERENT, small, round numbers or other words, solved in full as 3–5 short slides. The first slide names it as a similar example and shows it as a picture. Each next slide is ONE action: first say what we do and why, in words, then the equation ("Сумму увеличиваем на 50 — значит, прибавляем. 300 + 50 = 350."). No numbering like "1)", "2)" or "Slide 1". Its result must differ from the child's answer.
 4. together — 2–6 small steps through the child's own task. Each step is kind "number" or kind "choice". The child does every step. The last step leads to the final answer, but its prompt must not state it.
 
 Teaching approach (Singapore primary education): concrete → pictorial → abstract. Start from objects or a picture, then numbers or rules. For maths word problems think in parts and wholes (bar model). Strategies: draw a model, act it out, look for a pattern, work backwards, solve a simpler problem. For reading, send the child back to the right place in the text. For language, show the rule on a similar word.
@@ -508,7 +508,7 @@ The product's main rule: the AI never does the homework for the child. The child
 
 You receive an exercise with many gaps or choices of one kind (for example: choose б or бб in fifteen words) or a matching exercise (join the words of two groups in pairs), sometimes with a photo of the page. The photo may be turned sideways. Set kind to "match" for a matching exercise and to "gaps" for every other one. Turn the exercise into one short lesson and a mini-game:
 - rule: the rule behind the exercise in 2–4 short, simple sentences, explained on words that are NOT in the exercise. If the exercise mixes several rules, name each briefly.
-- example_frames: 3–4 short slides working through one similar word that is NOT in the exercise: look at the word, recall the rule, choose.
+- example_frames: 3–4 short slides working through one similar word that is NOT in the exercise: look at the word, recall the rule, choose. No numbering like "Slide 1".
 - items: one item per gap, in the order of the text (at most 25):
   - prompt: the word with its gap exactly as printed ("су(б, бб)оту");
   - context: the sentence it is in, with the gaps as printed;

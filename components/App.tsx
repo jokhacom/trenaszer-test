@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { BackLevel, goBack, useBackSteps } from "@/lib/back";
 import { gradeLabel, LANG_NAMES, tr } from "@/lib/i18n";
 import { makeLesson, TOPIC_NAMES } from "@/lib/problems";
 import { loadSession, startAutoSave, syncNow, takeLoginFromLink } from "@/lib/cloud";
 import { loadProfile, recordResult, saveProfile, weakTopics, type Profile } from "@/lib/progress";
 import { avatarsFor, loadRewards, onAward, type Rewards } from "@/lib/rewards";
+import { stopSpeaking } from "@/lib/speech";
 import { LANGS, type Grade, type Lang, type Lesson } from "@/lib/types";
 import BarGame from "./BarGame";
 import BondsGame from "./BondsGame";
@@ -24,12 +26,32 @@ import RewardsAlbum, { LevelBar } from "./RewardsAlbum";
 
 type Screen = "welcome" | "home" | "photo" | "session" | "bar" | "practice" | "read" | "parents" | "rewards" | "bonds" | "times";
 
+/** Screens that keep the child's place while another one (a game, the rewards, the settings) is open over them. */
+const KEEP: Screen[] = ["photo", "session", "practice", "read", "bar", "bonds", "times"];
+
 const AVATARS = ["🦁", "🐯", "🐼", "🦊", "🐰", "🦉", "🐢", "🐱"];
 const FLAGS: Record<Lang, string> = { uz: "🇺🇿", ru: "🇷🇺", en: "🇬🇧" };
 
+/** One open screen. A screen under another one is hidden; "back" closes the top one. */
+function Layer({ level, on, onBack, children }: { level: number; on: boolean; onBack: () => void; children: ReactNode }) {
+  return (
+    <BackLevel.Provider value={level}>
+      <CloseOnBack onBack={onBack} />
+      <div hidden={!on}>{children}</div>
+    </BackLevel.Provider>
+  );
+}
+
+function CloseOnBack({ onBack }: { onBack: () => void }) {
+  useBackSteps(0, 1, onBack);
+  return null;
+}
+
 export default function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [screen, setScreen] = useState<Screen>("welcome");
+  // The screens opened over the first one (home, or the welcome screen for a new family), the last on top.
+  const [open, setOpen] = useState<Screen[]>([]);
+  const screen: Screen = open[open.length - 1] ?? (profile ? "home" : "welcome");
   const [ready, setReady] = useState(false);
   const [ai, setAi] = useState(false);
   const [practice, setPractice] = useState<Lesson | null>(null);
@@ -51,7 +73,6 @@ export default function App() {
     const p = loadProfile();
     if (p) {
       setProfile(p);
-      setScreen("home");
     }
     // Without a profile (a new phone, a new site address) the first screen is
     // the parent login, when it is set up: the family's tasks come back at once.
@@ -71,7 +92,7 @@ export default function App() {
       const login = takeLoginFromLink();
       if (login === "error") {
         setNotice(tr(loadProfile()?.lang ?? "ru", "cloudBadLink"));
-        if (loadProfile()) setScreen("parents");
+        if (loadProfile()) setOpen(["parents"]);
       } else if (login) afterLogin(login);
       else if (first && loadSession()) afterLogin(null);
     }
@@ -105,16 +126,16 @@ export default function App() {
         // Logged in by the reset letter: the parents' screen asks for the new password.
         setNewPassword(true);
         setNotice(tr(synced?.lang ?? lang, "pwChooseNew"));
-        setScreen(synced ? "parents" : "welcome");
+        setOpen(synced ? ["parents"] : []);
       } else if (login === "ok" && r) {
         // Straight to the child's home (or the first screen for a new family), with a clear "you are in".
         const email = loadSession()?.email;
         setNotice(`✅ ${tr(synced?.lang ?? lang, "cloudWelcome")}${email ? ` · ${email}` : ""}`);
-        setScreen(synced ? "home" : "welcome");
+        setOpen([]);
       } else if (login === "ok") {
         // The login worked but the cloud did not answer: say so instead of staying silent.
         setNotice(`${tr(lang, "cloudSyncFailed")} (${tr(lang, "errorCode")}: sync)`);
-        if (loadProfile()) setScreen("parents");
+        if (loadProfile()) setOpen(["parents"]);
       }
     });
   }
@@ -134,9 +155,98 @@ export default function App() {
   // With email login set up, the app opens only for a logged-in family.
   const mustLogin = cloud && !loadSession();
 
-  const home = () => setScreen("home");
-  // A child stuck on a task goes to a game that teaches the same idea another way.
-  const openGame = (g: Game) => setScreen(g === "bar" ? "bar" : g);
+  const home = () => {
+    stopSpeaking();
+    setOpen([]);
+  };
+  // Opens over the current screen; one that is already open comes back to the top.
+  const show = (s: Screen) => {
+    stopSpeaking();
+    setOpen((xs) => (xs.includes(s) ? xs.slice(0, xs.indexOf(s) + 1) : [...xs, s]));
+  };
+  const showPractice = (lesson: Lesson) => {
+    setPractice(lesson);
+    show("practice");
+  };
+  // A child stuck on a task goes to a game that teaches the same idea another way,
+  // and "back" returns to the task as it was.
+  const openGame = (g: Game) => show(g);
+
+  function render(s: Screen, p: Profile) {
+    const { lang, grade } = p;
+    switch (s) {
+      case "welcome":
+        return welcome;
+      case "times":
+        return <TimesGame lang={lang} grade={grade} onHome={home} />;
+      case "bonds":
+        return <BondsGame lang={lang} grade={grade} onHome={home} />;
+      case "rewards":
+        return <RewardsAlbum lang={lang} rewards={rewards} onHome={home} />;
+      case "photo":
+        return <PhotoFlow lang={lang} grade={grade} ai={ai} onHome={home} onGame={openGame} />;
+      case "session":
+        return <Session lang={lang} grade={grade} onHome={home} onGame={openGame} />;
+      case "read":
+        return <ReadTogether lang={lang} grade={grade} onHome={home} />;
+      case "parents":
+        return (
+          <ParentReport
+            lang={lang}
+            grade={grade}
+            cloud={cloud}
+            notice={notice}
+            askPassword={newPassword}
+            onLoggedIn={() => afterLogin("ok")}
+            onHome={home}
+            onPractice={showPractice}
+          />
+        );
+      case "bar":
+        return (
+          <div className="stack">
+            <h1>🧩 {tr(lang, "barTitle")}</h1>
+            <BarGame lang={lang} grade={grade} />
+            <button className="btn btn-light" onClick={home}>
+              ← {tr(lang, "home")}
+            </button>
+          </div>
+        );
+      case "practice":
+        return (
+          practice && (
+            <div className="stack">
+              <Ladder
+                key={practice.id}
+                lesson={practice}
+                grade={grade}
+                onGame={openGame}
+                onDone={(r) => practice.topic !== "other" && recordResult(practice.topic, r.solved, r.maxLevel)}
+                onNext={() => practice.topic !== "other" && setPractice(makeLesson(practice.topic, lang, grade))}
+              />
+              <button className="btn btn-light" onClick={home}>
+                ← {tr(lang, "home")}
+              </button>
+            </div>
+          )
+        );
+      default:
+        return null;
+    }
+  }
+
+  const welcome = (
+    <Welcome
+      initial={profile}
+      extraAvatars={avatarsFor(rewards.candies)}
+      defaultLang={loginLang}
+      onStart={(p) => {
+        saveProfile(p);
+        setProfile(p);
+        home();
+      }}
+    />
+  );
 
   return (
     <>
@@ -152,10 +262,10 @@ export default function App() {
               </span>
             </button>
             <div className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
-              <button className="chip" onClick={() => setScreen("rewards")} aria-label={tr(profile.lang, "rewardsTitle")}>
+              <button className="chip" onClick={() => show("rewards")} aria-label={tr(profile.lang, "rewardsTitle")}>
                 🍬 {rewards.candies}
               </button>
-              <button className="chip" onClick={() => setScreen("welcome")} aria-label={tr(profile.lang, "settings")}>
+              <button className="chip" onClick={() => show("welcome")} aria-label={tr(profile.lang, "settings")}>
                 {profile.avatar} <span className="chip-grade">{gradeLabel(profile.lang, profile.grade)} ·</span> {FLAGS[profile.lang]}
               </button>
             </div>
@@ -198,78 +308,30 @@ export default function App() {
           </div>
         )}
 
-        {!mustLogin && screen === "welcome" && (
-          <Welcome
-            initial={profile}
-            extraAvatars={avatarsFor(rewards.candies)}
-            defaultLang={loginLang}
-            onStart={(p) => {
-              saveProfile(p);
-              setProfile(p);
-              setScreen("home");
-            }}
-          />
+        {!mustLogin && !profile && welcome}
+
+        {!mustLogin && profile && screen === "home" && <Home profile={profile} rewards={rewards} onOpen={show} onPractice={showPractice} />}
+
+        {!mustLogin && profile && open.length > 0 && (
+          <button className="btn btn-light btn-small back-btn" onClick={goBack}>
+            ← {tr(profile.lang, "back")}
+          </button>
         )}
 
-        {!mustLogin && profile && screen === "home" && (
-          <Home
-            profile={profile}
-            rewards={rewards}
-            onOpen={setScreen}
-            onPractice={(lesson) => {
-              setPractice(lesson);
-              setScreen("practice");
-            }}
-          />
-        )}
-
-        {!mustLogin && profile && screen === "times" && <TimesGame lang={profile.lang} grade={profile.grade} onHome={home} />}
-        {!mustLogin && profile && screen === "bonds" && <BondsGame lang={profile.lang} grade={profile.grade} onHome={home} />}
-        {!mustLogin && profile && screen === "rewards" && <RewardsAlbum lang={profile.lang} rewards={rewards} onHome={home} />}
-        {!mustLogin && profile && screen === "photo" && <PhotoFlow lang={profile.lang} grade={profile.grade} ai={ai} onHome={home} onGame={openGame} />}
-        {!mustLogin && profile && screen === "session" && <Session lang={profile.lang} grade={profile.grade} onHome={home} onGame={openGame} />}
-        {!mustLogin && profile && screen === "read" && <ReadTogether lang={profile.lang} grade={profile.grade} onHome={home} />}
-        {!mustLogin && profile && screen === "parents" && (
-          <ParentReport
-            lang={profile.lang}
-            grade={profile.grade}
-            cloud={cloud}
-            notice={notice}
-            askPassword={newPassword}
-            onLoggedIn={() => afterLogin("ok")}
-            onHome={home}
-            onPractice={(lesson) => {
-              setPractice(lesson);
-              setScreen("practice");
-            }}
-          />
-        )}
-        {!mustLogin && profile && screen === "bar" && (
-          <div className="stack">
-            <h1>🧩 {tr(profile.lang, "barTitle")}</h1>
-            <BarGame lang={profile.lang} grade={profile.grade} />
-            <button className="btn btn-light" onClick={home}>
-              ← {tr(profile.lang, "home")}
-            </button>
-          </div>
-        )}
-        {!mustLogin && profile && screen === "practice" && practice && (
-          <div className="stack">
-            <Ladder
-              key={practice.id}
-              lesson={practice}
-              grade={profile.grade}
-              onGame={openGame}
-              onDone={(r) => practice.topic !== "other" && recordResult(practice.topic, r.solved, r.maxLevel)}
-              onNext={() => practice.topic !== "other" && setPractice(makeLesson(practice.topic, profile.lang, profile.grade))}
-            />
-            <button className="btn btn-light" onClick={home}>
-              ← {tr(profile.lang, "home")}
-            </button>
-          </div>
-        )}
+        {!mustLogin &&
+          profile &&
+          open.map((s, i) => (
+            <Layer key={s} level={i + 1} on={s === screen} onBack={() => setOpen((xs) => xs.slice(0, -1))}>
+              {(s === screen || KEEP.includes(s)) && render(s, profile)}
+            </Layer>
+          ))}
       </main>
-      {profile && <RewardPop lang={profile.lang} />}
+      {profile && (
+        // Above every screen: "back" first closes the reward card.
+        <BackLevel.Provider value={100}>
+          <RewardPop lang={profile.lang} />
+        </BackLevel.Provider>
+      )}
     </>
   );
 }

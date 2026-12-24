@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useBackSteps } from "@/lib/back";
 import { GENTLE_WRONG, PRAISE, tr, type Key } from "@/lib/i18n";
 import { vary } from "@/lib/ladder";
 import { speak, stopSpeaking } from "@/lib/speech";
@@ -65,6 +66,9 @@ export default function Drill({
     if (phase === "rule") speak(drill.rule, lang);
     else if (phase === "play" && item) speak(item.prompt, lang);
   }, [phase, current, grade, lang, drill.rule, item]);
+
+  // From the game back to the rule. The words already found stay found.
+  useBackSteps(2, phase === "play" ? 1 : 0, () => setPhase("rule"));
 
   function finish(finalSolved: number[]) {
     setPhase("done");
@@ -139,9 +143,6 @@ export default function Drill({
               <span className="bubble-title">{tr(lang, "drillRule")}</span>
               {drill.rule}
               {drill.example.length > 0 && <Slides frames={drill.example} lang={lang} autoSpeak={grade === 1} />}
-              <div style={{ marginTop: 8 }}>
-                <Listen text={drill.rule} lang={lang} hideIfUnavailable />
-              </div>
             </div>
           </div>
           <button className="btn btn-primary btn-wide" style={{ minHeight: 68 }} onClick={() => setPhase("play")}>

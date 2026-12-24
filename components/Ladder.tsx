@@ -283,6 +283,8 @@ export default function Ladder({
   const step: Step | null =
     pending?.kind === "question" ? lesson.question : pending?.kind === "together" ? lesson.together[pending.i] : null;
   const isLong = lesson.task.length > 40;
+  // Mirodil's face stands by the last of the messages in a row.
+  const hasFace = (i: number) => i === msgs.length - 1 || msgs[i + 1]?.from === "kid";
   const ownPicture: V | undefined = lesson.own ?? (lesson.bar ? { kind: "bar", spec: lesson.bar } : undefined);
 
   return (
@@ -307,7 +309,7 @@ export default function Ladder({
             </div>
           ) : (
             <div key={i} className="mirodil-row">
-              {i === msgs.length - 1 || msgs[i + 1]?.from === "kid" ? <Mirodil size={56} mood={mood} /> : <div style={{ width: 56 }} />}
+              {hasFace(i) ? <Mirodil size={56} mood={mood} /> : <div style={{ width: 56 }} />}
               <div className={`bubble${m.good ? " bubble-good" : ""}`}>
                 {m.title && <span className="bubble-title">{m.title}</span>}
                 {m.text}
@@ -327,9 +329,12 @@ export default function Ladder({
                     ))}
                   </ul>
                 )}
-                <div style={{ marginTop: 8 }}>
-                  <Listen text={[m.text, ...(m.lines ?? [])].join(". ")} lang={lang} hideIfUnavailable />
-                </div>
+                {/* Mirodil beside the bubble, or the slides in it, already have a 🔊; a second one would only confuse. */}
+                {!hasFace(i) && !m.frames && (
+                  <div style={{ marginTop: 8 }}>
+                    <Listen text={[m.text, ...(m.lines ?? [])].join(". ")} lang={lang} hideIfUnavailable />
+                  </div>
+                )}
               </div>
             </div>
           ),

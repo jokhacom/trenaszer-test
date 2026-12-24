@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { useBackSteps } from "@/lib/back";
 import { GENTLE_WRONG, PRAISE, tr, type Key } from "@/lib/i18n";
 import { vary } from "@/lib/ladder";
 import { markToday } from "@/lib/progress";
@@ -53,6 +54,9 @@ export default function TimesGame({ lang, grade, onHome }: { lang: Lang; grade: 
 
   const fact = queue[pos];
   const choices = useMemo(() => (fact ? choicesFor(fact) : []), [fact]);
+
+  // From a round back to choosing the table.
+  useBackSteps(1, tables ? 1 : 0, () => setTables(null));
 
   function start(chosen: number[]) {
     setTables(chosen);
