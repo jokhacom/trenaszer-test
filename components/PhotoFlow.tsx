@@ -48,6 +48,11 @@ function Waiting({ lang, what }: { lang: Lang; what: "reading" | "thinking" }) {
   return <>{tr(lang, shown)}</>;
 }
 
+/** What the child already did on the home screen: tapped "Take a photo", or chose a picture. */
+export type Begin = "camera" | Blob;
+
+const hasCamera = () => typeof navigator.mediaDevices?.getUserMedia === "function";
+
 /** One question read from the photo: a short button title and the full text. */
 interface PhotoTask {
   title: string;
@@ -64,6 +69,7 @@ export default function PhotoFlow({
   onHome,
   onGame,
   onStart,
+  begin,
 }: {
   lang: Lang;
   grade: Grade;
@@ -72,9 +78,10 @@ export default function PhotoFlow({
   onGame?: (g: Game) => void;
   /** Tells whether the first step, the photo button, is on screen. */
   onStart?: (start: boolean) => void;
+  begin?: Begin;
 }) {
   const t = (k: Key) => tr(lang, k);
-  const [stage, setStage] = useState<Stage>({ s: "start" });
+  const [stage, setStage] = useState<Stage>(begin instanceof Blob ? { s: "busy", what: "reading" } : { s: "start" });
   // The steps the child came through, the nearest last. Waiting is not a step to return to.
   const [trail, setTrail] = useState<Stage[]>([]);
   // Goes up when the child leaves a waiting screen: the late answer is then ignored.
@@ -90,7 +97,18 @@ export default function PhotoFlow({
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   useEffect(() => setHistory(loadHistory()), [stage.s]);
   const [done, setDone] = useState<number[]>([]);
-  const [camera, setCamera] = useState(false);
+  const [camera, setCamera] = useState(begin === "camera" && hasCamera());
+  // The camera came straight from the home screen: closing it goes back there.
+  const fromHome = useRef(begin === "camera");
+  const begun = useRef(false);
+  useEffect(() => {
+    if (begun.current) return;
+    begun.current = true;
+    if (begin instanceof Blob) onFile(begin);
+    else if (begin === "camera" && !hasCamera()) phoneCameraRef.current?.click();
+    // Only once, when the screen opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [over, setOver] = useState(false);
   const galleryRef = useRef<HTMLInputElement>(null);
   const phoneCameraRef = useRef<HTMLInputElement>(null);
@@ -119,8 +137,13 @@ export default function PhotoFlow({
 
   /** Our own camera with the frame; an old browser opens the phone's camera. */
   function openCamera() {
-    if (typeof navigator.mediaDevices?.getUserMedia === "function") setCamera(true);
+    if (hasCamera()) setCamera(true);
     else phoneCameraRef.current?.click();
+  }
+
+  function closeCamera() {
+    setCamera(false);
+    if (fromHome.current) onHome();
   }
 
   // From the lesson to the list of questions (or the text), from there to the photo button.
@@ -167,6 +190,7 @@ export default function PhotoFlow({
 
   async function onFile(file: Blob | undefined) {
     if (!file) return;
+    fromHome.current = false;
     setCamera(false);
     setMessage(null);
     let dataUrl: string;
@@ -174,6 +198,7 @@ export default function PhotoFlow({
       dataUrl = await shrinkPhoto(file);
     } catch {
       setMessage(`${t("error")} (${t("errorCode")}: photo)`);
+      if (stage.s === "busy") restart();
       return;
     }
     prefetch.current = null;
@@ -347,7 +372,7 @@ export default function PhotoFlow({
           }}
         />
       ))}
-      {camera && <Camera lang={lang} onPhoto={onFile} onClose={() => setCamera(false)} />}
+      {camera && <Camera lang={lang} onPhoto={onFile} onClose={closeCamera} />}
     </>
   );
 
