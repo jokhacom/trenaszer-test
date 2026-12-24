@@ -1,7 +1,7 @@
 import { requireLogin } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { findExercise } from "@/lib/server/books";
-import { booksEnabled, failure, isId, toLang, toNumber } from "@/lib/server/books-api";
+import { booksEnabled, failure, isId, toNumber } from "@/lib/server/books-api";
 import { allow, clientIp } from "@/lib/server/store";
 
 export const runtime = "nodejs";
@@ -16,11 +16,10 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   const page = toNumber(body?.page);
   const number = toNumber(body?.number);
-  const lang = toLang(body?.lang) ?? "ru";
   if (!isId(body?.id) || !page || !number) return Response.json({ error: "bad_request" }, { status: 400 });
   if (!allow(clientIp(req), "book-find", 40)) return Response.json({ error: "limit" }, { status: 429 });
   try {
-    const out = await findExercise(body.id, page, number, lang);
+    const out = await findExercise(body.id, page, number);
     if (out.status === "preparing") return Response.json({ preparing: true });
     return Response.json({ readable: out.readable, tasks: out.tasks, cached: out.cached ?? false });
   } catch (e) {

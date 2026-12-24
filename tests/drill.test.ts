@@ -138,6 +138,33 @@ describe("checkDrill with pairs to match", () => {
     expect(r.drill.items.every((it) => it.options.length === 4 && new Set(it.options).size === 4)).toBe(true);
   });
 
+  const BOOK = `Упражнение 3. Соотнесите.\n${PAIRS.map(([a]) => a).join(", ")}\n${[...names].reverse().join(", ")}\nплощадь – Регистан`;
+
+  it("shows the exercise as printed and the book's sample as done, not asked", () => {
+    const r = checkDrill(matching({ sample: { left: "площадь", right: "Регистан" } }), "ru", BOOK);
+    if (!r.ok) throw new Error(r.reason);
+    expect(r.drill.task).toBe(BOOK);
+    expect(r.drill.sample).toEqual({ left: "площадь", right: "Регистан", line: "площадь – Регистан" });
+    expect(r.drill.items.map((it) => it.prompt)).toEqual(PAIRS.map(([a]) => a).filter((a) => a !== "площадь"));
+    expect(r.drill.items.some((it) => it.options.includes("Регистан"))).toBe(false);
+    expect(r.drill.items.map((it) => it.options[it.answer])).toEqual(names.filter((x) => x !== "Регистан"));
+  });
+
+  it("does not believe a sample the book does not print", () => {
+    const r = checkDrill(matching({ sample: { left: "кот", right: "Пушок" } }), "ru", BOOK);
+    if (!r.ok) throw new Error(r.reason);
+    expect(r.drill.sample).toBeUndefined();
+    expect(r.drill.items).toHaveLength(14);
+  });
+
+  it("never offers a word that is not in the book", () => {
+    const items = matching().items.map((it) => ({ ...it }));
+    items[0].options = ["Пушок", "Мурзик", "Нукус", "Солнце"];
+    const r = checkDrill(matching({ items }), "ru", BOOK);
+    if (!r.ok) throw new Error(r.reason);
+    expect([...r.drill.items[0].options].sort()).toEqual(["Нукус", "Пушок", "Солнце"]);
+  });
+
   it("never names a pair in the rule, slides or hints", () => {
     expect(checkDrill(matching({ rule: "Например, река — Амударья." }), "ru")).toEqual({ ok: false, reason: "rule-leak" });
     const items = matching().items;

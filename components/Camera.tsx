@@ -18,7 +18,18 @@ type Torch = { torch?: boolean };
  * what the child sees inside the frame. Nothing is recorded: the preview stays
  * on the device and the camera is switched off as soon as this screen closes.
  */
-export default function Camera({ lang, onPhoto, onClose }: { lang: Lang; onPhoto: (photo: Blob) => void; onClose: () => void }) {
+export default function Camera({
+  lang,
+  onPhoto,
+  onClose,
+  onTasks,
+}: {
+  lang: Lang;
+  onPhoto: (photo: Blob) => void;
+  onClose: () => void;
+  /** Opens "My tasks"; without it (nothing saved yet) there is no button. */
+  onTasks?: () => void;
+}) {
   const t = (k: Key) => tr(lang, k);
   const [state, setState] = useState<State>("opening");
   // Goes up to open the camera again, when the child comes back to the app.
@@ -133,6 +144,11 @@ export default function Camera({ lang, onPhoto, onClose }: { lang: Lang; onPhoto
         <button className="camera-btn" onClick={goBack} aria-label={t("camClose")}>
           <Icon name="times" size={26} />
         </button>
+        {onTasks && (
+          <button className="camera-tasks" onClick={onTasks}>
+            {t("myTasks")}
+          </button>
+        )}
         {canFlash && (
           <button className={`camera-btn${flash ? " on" : ""}`} onClick={toggleFlash} aria-label={t("camFlash")} aria-pressed={flash}>
             <Icon name="flash" size={26} />

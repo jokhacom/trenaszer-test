@@ -73,7 +73,7 @@ const clean = (v: string) => v.trim().toLowerCase().replace(/\s+/g, "").slice(0,
 
 export type FindResult = { status: "found"; readable: boolean; tasks: ReadTask[]; cached?: boolean } | { status: "preparing" };
 
-export async function findExercise(id: string, page: string, number: string, lang: Lang): Promise<FindResult> {
+export async function findExercise(id: string, page: string, number: string): Promise<FindResult> {
   const s = await sql();
   const p = clean(page);
   const n = clean(number);
@@ -83,7 +83,7 @@ export async function findExercise(id: string, page: string, number: string, lan
 
   const book = await prepareBook(id);
   if (!book.ready || !book.fileId) return { status: "preparing" };
-  const out = await findInBook(book.fileId, p, n, lang);
+  const out = await findInBook(book.fileId, p, n);
   if (out.readable && out.tasks.length > 0) {
     await s`
       insert into book_tasks (book_id, page, number, tasks)

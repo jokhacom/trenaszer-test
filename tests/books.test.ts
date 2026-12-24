@@ -52,9 +52,9 @@ describe.skipIf(!url)("textbooks", () => {
     const expires = new Date(Date.now() + 47 * 3600_000);
     ai.bookFileState.mockResolvedValue({ name: "files/1", uri: "gs://1", expires, ready: true });
     ai.findInBook.mockResolvedValueOnce({ readable: true, tasks: [{ title: "Двойные согласные", text: "В су(б, бб)оту", gaps: true }] });
-    const first = await books.findExercise(id, "21", "5", "ru");
+    const first = await books.findExercise(id, "21", "5");
     expect(first).toMatchObject({ status: "found", readable: true });
-    const again = await books.findExercise(id, " 21 ", "5", "ru");
+    const again = await books.findExercise(id, " 21 ", "5");
     expect(again).toMatchObject({ status: "found", cached: true, tasks: [{ text: "В су(б, бб)оту", gaps: true }] });
     expect(ai.findInBook).toHaveBeenCalledTimes(1);
   });
@@ -62,7 +62,7 @@ describe.skipIf(!url)("textbooks", () => {
   it("does not save an exercise that was not found", async () => {
     const [{ id }] = await books.listBooks(3);
     ai.findInBook.mockResolvedValueOnce({ readable: false, tasks: [] });
-    expect(await books.findExercise(id, "99", "1", "ru")).toMatchObject({ readable: false });
+    expect(await books.findExercise(id, "99", "1")).toMatchObject({ readable: false });
     const rows = await sql`select page from book_tasks where book_id = ${id}`;
     expect(rows.map((r) => r.page)).toEqual(["21"]);
   });
@@ -70,6 +70,6 @@ describe.skipIf(!url)("textbooks", () => {
   it("reports 'preparing' while the AI is still reading the book", async () => {
     const [{ id }] = await books.listBooks(3);
     ai.bookFileState.mockResolvedValueOnce({ name: "files/1", uri: "gs://1", expires: new Date(Date.now() + 3600_000), ready: false });
-    expect(await books.findExercise(id, "22", "1", "ru")).toEqual({ status: "preparing" });
+    expect(await books.findExercise(id, "22", "1")).toEqual({ status: "preparing" });
   });
 });

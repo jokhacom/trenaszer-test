@@ -1647,6 +1647,43 @@ textarea.answer-input {
   background: #ece6fa;
 }
 
+.photo-box {
+  position: relative;
+}
+
+.photo-box .photo-preview {
+  display: block;
+}
+
+.photo-turn {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 24px;
+  background: #fff;
+  color: var(--accent);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.task-text.long {
+  white-space: pre-line;
+}
+
+.drill-sample {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #eaf6e8;
+  font-size: 18px;
+}
+
 .file-hidden {
   position: absolute;
   width: 1px;
@@ -3820,6 +3857,58 @@ button.chip:active,
   color: var(--accent);
 }
 
+/* With saved tasks the picture is small, so that "My tasks" shows at once. */
+.photo-start.with-tasks {
+  min-height: 0;
+}
+
+.with-tasks .photo-pic {
+  gap: 10px;
+  padding: 14px 20px;
+}
+
+.with-tasks .camera-art {
+  width: 130px;
+}
+
+.with-tasks .photo-drop {
+  gap: 16px;
+}
+
+.with-tasks .photo-ways {
+  grid-template-columns: 1fr 1fr;
+}
+
+.with-tasks .photo-ways .btn-camera {
+  grid-column: 1 / -1;
+}
+
+.with-tasks .photo-ways .btn-outline {
+  padding-inline: 12px;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.two-lines {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.camera-tasks {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 24px;
+  background: rgba(20, 12, 40, 0.55);
+  color: #fff;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .photo-drop {
   flex: 1;
   display: flex;
@@ -4560,6 +4649,26 @@ button.chip:active,
     background: var(--card);
     box-shadow: 0 14px 40px rgba(91, 45, 182, 0.1);
     transition: border-color 0.18s ease, background-color 0.18s ease;
+  }
+
+  .with-tasks .photo-drop {
+    gap: 20px;
+    min-height: 0;
+    padding: 24px;
+  }
+
+  .with-tasks .photo-pic {
+    padding: 0;
+  }
+
+  .with-tasks .photo-ways .btn-outline {
+    padding-inline: 26px;
+    font-size: 20px;
+  }
+
+  .photo-start > .card {
+    width: 100%;
+    max-width: 880px;
   }
 
   .photo-drop.over {

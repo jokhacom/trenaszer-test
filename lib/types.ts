@@ -255,6 +255,8 @@ export interface Drill {
   task: string;
   /** The rule, explained simply on words that are not in the exercise. */
   rule: string;
+  /** A pair the book itself joins as a sample: shown as done. */
+  sample?: { left: string; right: string; /** Its line in `task`. */ line: string };
   /** A similar word worked through as slides. */
   example: Frame[];
   items: DrillItem[];

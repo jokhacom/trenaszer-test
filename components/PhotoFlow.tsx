@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useBackSteps } from "@/lib/back";
 import { tr, type Key } from "@/lib/i18n";
-import { shrinkPhoto } from "@/lib/image";
+import { shrinkPhoto, turnPhoto } from "@/lib/image";
 import { authHeader, loginAgain } from "@/lib/cloud";
 import { gapCount, isMatching } from "@/lib/drill";
 import type { Doubt, HeardTask } from "@/lib/heard";
@@ -65,7 +65,7 @@ export type PhotoStep = "start" | "voice" | "more";
 
 const hasCamera = () => typeof navigator.mediaDevices?.getUserMedia === "function";
 
-/** One question read from the photo: a short button title and the full text. */
+/** One exercise from the photo: its number and instruction as printed, and the full text. */
 interface PhotoTask {
   title: string;
   text: string;
@@ -103,6 +103,8 @@ export default function PhotoFlow({
   // A photo can hold several questions; the child solves them one by one.
   const [tasks, setTasks] = useState<PhotoTask[]>([]);
   const [current, setCurrent] = useState<number | null>(null);
+  // Exercises that are only partly in the photo, by their printed numbers.
+  const [cut, setCut] = useState<string[]>([]);
   // The "My tasks" entry of the lesson on screen, marked solved when the child solves it.
   const historyId = useRef<string | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
@@ -158,6 +160,12 @@ export default function PhotoFlow({
   function closeCamera() {
     setCamera(false);
     if (fromHome.current) onHome();
+  }
+
+  /** From the camera, which the home screen opens directly, to "My tasks" under the photo buttons. */
+  function showMyTasks() {
+    fromHome.current = false;
+    setCamera(false);
   }
 
   // From the lesson to the list of questions (or the text), from there to the photo button.
@@ -222,11 +230,12 @@ export default function PhotoFlow({
       return;
     }
     setPhoto(dataUrl);
+    setCut([]);
     // A new photo starts over, also when it is taken again from the "Is this it?" step.
     setTrail([{ s: "start" }]);
     setStage({ s: "busy", what: "reading" });
     const mine = ++run.current;
-    const r = await post("/api/read-task", { image: dataUrl, lang });
+    const r = await post("/api/read-task", { image: dataUrl });
     if (mine !== run.current) return;
     const found = ((r.data.tasks as (PhotoTask | string)[] | undefined) ?? []).map((x) =>
       typeof x === "string" ? { title: "", text: x } : x,
@@ -241,7 +250,13 @@ export default function PhotoFlow({
       setMessage(`${t("notSupported")} (${t("errorCode")}: unreadable)`);
       restart();
     } else {
-      showTasks(found, dataUrl);
+      const turn = r.data.turn as 90 | 180 | 270 | undefined;
+      // A page taken sideways is shown the way the child reads it.
+      const upright = turn ? await turnPhoto(dataUrl, turn).catch(() => dataUrl) : dataUrl;
+      if (mine !== run.current) return;
+      setPhoto(upright);
+      setCut((r.data.cut as string[] | undefined) ?? []);
+      showTasks(found, upright);
     }
   }
 
@@ -311,7 +326,7 @@ export default function PhotoFlow({
     }
     if (r.ok) {
       // Saved in "My tasks": opening it again later costs no AI call.
-      const title = (current !== null && tasks[current]?.title) || text.replace(/\s+/g, " ").slice(0, 70);
+      const title = (current !== null ? tasks[current]?.title : tasks.length === 1 && withPhoto && tasks[0].title) || text.replace(/\s+/g, " ").slice(0, 160);
       // A step-by-step lesson may come instead of a mini-game: "My tasks" reopens what came.
       const came = r.data.drill ? mode : undefined;
       historyId.current = addToHistory({ title, text: text.slice(0, 2000), lang, grade, mode: came, key: r.data.key as string | undefined });
@@ -343,7 +358,7 @@ export default function PhotoFlow({
       return setStage({ s: "lesson", lesson: r.data.lesson as Lesson, key });
     }
     showError(r);
-    toOther();
+    restart();
   }
 
   /** Back to the questions of the same photo. */
@@ -420,13 +435,13 @@ export default function PhotoFlow({
           }}
         />
       ))}
-      {camera && <Camera lang={lang} onPhoto={onFile} onClose={closeCamera} />}
+      {camera && <Camera lang={lang} onPhoto={onFile} onClose={closeCamera} onTasks={stage.s === "start" && history.length > 0 ? showMyTasks : undefined} />}
     </>
   );
 
   if (stage.s === "start") {
     return (
-      <div className="photo-start">
+      <div className={history.length > 0 ? "photo-start with-tasks" : "photo-start"}>
         {message && (
           <div className="mirodil-row" role="status">
             <Mirodil size={72} mood="think" />
@@ -473,6 +488,7 @@ export default function PhotoFlow({
             </button>
           </div>
         </section>
+        {history.length > 0 && <MyTasks lang={lang} list={history} onOpen={reopen} />}
         <button
           className="link-btn"
           onClick={() => {
@@ -518,7 +534,16 @@ export default function PhotoFlow({
         </div>
       </div>
 
-      {photo && <img className="photo-preview" src={photo} alt="" />}
+      {photo && (
+        <div className="photo-box">
+          <img className="photo-preview" src={photo} alt="" />
+          {(stage.s === "pick" || stage.s === "confirm") && (
+            <button className="photo-turn" onClick={() => turnPhoto(photo, 90).then(setPhoto, () => {})}>
+              ↻ {t("photoTurn")}
+            </button>
+          )}
+        </div>
+      )}
 
       {stage.s === "busy" && (
         <div className="row" style={{ justifyContent: "center" }}>
@@ -527,18 +552,14 @@ export default function PhotoFlow({
       )}
 
       {stage.s === "pick" && (
-        // Many short items (one per gap in a spelling exercise) fit better in a grid.
-        <div
-          className={tasks.length > 6 ? "pick-grid" : "stack"}
-          style={tasks.length > 6 ? { gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))" } : undefined}
-        >
+        <div className="stack">
           {tasks.map((task, i) => {
             const solved = done.includes(i);
             return (
               <button
                 key={i}
                 className="btn btn-light btn-wide"
-                style={{ justifyContent: "space-between", textAlign: "left", minHeight: tasks.length > 6 ? 56 : 68 }}
+                style={{ justifyContent: "space-between", textAlign: "left", whiteSpace: "normal", minHeight: 68 }}
                 onClick={() => {
                   setCurrent(i);
                   buildLesson(task.text, true, task.gaps);
@@ -546,7 +567,7 @@ export default function PhotoFlow({
               >
                 <span>
                   {solved ? "✓ " : ""}
-                  {task.title || (task.text.length > 60 ? `${task.text.slice(0, 60)}…` : task.text)}
+                  {task.title || task.text}
                 </span>
                 <span aria-hidden>→</span>
               </button>
@@ -581,6 +602,10 @@ export default function PhotoFlow({
         </div>
       )}
 
+      {cut.length > 0 && photo && (stage.s === "pick" || stage.s === "confirm") && (
+        <p className="muted" style={{ margin: 0, fontSize: 16 }}>{t("photoCut").replace("{list}", cut.join(", "))}</p>
+      )}
+
       {picker}
 
       {stage.s === "other" && (
@@ -613,7 +638,6 @@ export default function PhotoFlow({
               </button>
             </form>
           </div>
-          {history.length > 0 && <MyTasks lang={lang} list={history} onOpen={reopen} />}
           {ai && (
             <Books
               lang={lang}
@@ -648,10 +672,10 @@ function MyTasks({ lang, list, onOpen }: { lang: Lang; list: HistoryEntry[]; onO
         <button
           key={e.id}
           className="btn btn-light btn-wide"
-          style={{ justifyContent: "space-between", textAlign: "left", minHeight: 56 }}
+          style={{ justifyContent: "space-between", textAlign: "left", whiteSpace: "normal", minHeight: 56 }}
           onClick={() => onOpen(e)}
         >
-          <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>
+          <span className="two-lines">
             {e.solved ? "✅ " : "📝 "}
             {e.title}
           </span>

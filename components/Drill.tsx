@@ -41,6 +41,10 @@ export default function Drill({
   const t = (k: Key, vars: Record<string, number> = {}) =>
     Object.entries(vars).reduce((s, [k2, v]) => s.replace(`{${k2}}`, String(v)), tr(lang, k));
   const n = drill.items.length;
+  // The sample pair is a line of the exercise; it is shown below as already joined.
+  const text = drill.sample
+    ? drill.task.split("\n").filter((line) => line.trim() !== drill.sample!.line).join("\n")
+    : drill.task;
 
   const [phase, setPhase] = useState<"rule" | "play" | "done">("rule");
   const [queue, setQueue] = useState<number[]>(() => drill.items.map((_, i) => i));
@@ -130,7 +134,12 @@ export default function Drill({
           </span>
           <Listen text={drill.task} lang={lang} label />
         </div>
-        <div className="task-text long">{drill.task}</div>
+        <div className="task-text long">{text}</div>
+        {drill.sample && (
+          <div className="drill-sample">
+            <span className="muted">{t("drillSample")}</span> <b>{drill.sample.left} – {drill.sample.right}</b> <span aria-hidden>✓</span>
+          </div>
+        )}
       </div>
 
       {phase === "rule" && (
