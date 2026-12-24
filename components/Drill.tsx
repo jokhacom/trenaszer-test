@@ -5,7 +5,7 @@ import { useBackSteps } from "@/lib/back";
 import { GENTLE_WRONG, PRAISE, tr, type Key } from "@/lib/i18n";
 import { vary } from "@/lib/ladder";
 import { speak, stopSpeaking } from "@/lib/speech";
-import { playAgain, playRight } from "@/lib/sound";
+import { playAgain, playDone, playRight } from "@/lib/sound";
 import type { Drill as DrillData, Grade, Lang } from "@/lib/types";
 import Listen from "./Listen";
 import type { Mood } from "@/lib/mirodil";
@@ -74,6 +74,7 @@ export default function Drill({
 
   function finish(finalSolved: number[]) {
     setPhase("done");
+    if (finalSolved.length > 0) playDone();
     setMood("cheer");
     if (reported.current) return;
     reported.current = true;

@@ -6,7 +6,7 @@ import { GENTLE_WRONG, PRAISE, tr, type Key } from "@/lib/i18n";
 import { vary } from "@/lib/ladder";
 import { markToday } from "@/lib/progress";
 import { award } from "@/lib/rewards";
-import { playAgain, playRight } from "@/lib/sound";
+import { playAgain, playDone, playRight } from "@/lib/sound";
 import type { Grade, Lang } from "@/lib/types";
 import { fmt } from "@/lib/words";
 import Listen from "./Listen";
@@ -90,6 +90,7 @@ export default function BondsGame({ lang, grade, onHome }: { lang: Lang; grade: 
   function next() {
     if (round + 1 >= ROUNDS) {
       setFinished(true);
+      playDone();
       markToday();
       // One candy per house found on the first try, two more for finishing.
       award(firstTry + 2);
