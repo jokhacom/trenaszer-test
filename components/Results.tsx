@@ -32,7 +32,7 @@ export default function Results({ profile }: { profile: Profile }) {
   const subjects = [
     { icon: "math", tone: "violet", name: tr(lang, "subjMath"), share: p.math.share },
     { icon: "book", tone: "blue", name: tr(lang, "subjReading"), share: p.reading.share },
-    ...(p.english.total ? [{ icon: "letters", tone: "amber", name: tr(lang, "subjEnglish"), share: p.english.share } as const] : []),
+    { icon: "letters", tone: "amber", name: tr(lang, "subjEnglish"), share: p.english.share },
     { icon: "globe", tone: "pink", name: tr(lang, "subjWorld"), share: p.world.share },
   ] as const;
   const stats: [IconName, string, string][] = [

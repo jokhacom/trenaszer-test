@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { tasksOf, loadDaily, dayKey } from "@/lib/daily";
-import { ENGLISH, englishFor, isTask, ownPictures, stepsOf, tilesOf } from "@/lib/english";
+import { ENGLISH, englishFor, gapOf, isTask, ownPictures, stepsOf, tilesOf } from "@/lib/english";
 import { englishBooks, recordEnglish, solvedCount, subjectProgress, tasksSolved } from "@/lib/progress";
 import { merge } from "@/lib/sync";
 
@@ -25,13 +25,16 @@ describe.each(ENGLISH)("the English book $id", (u) => {
     for (const s of u.sentences) for (const x of wordsIn(s.en)) expect(inBook).toContain(x);
   });
 
-  it("is short enough for a beginner of grade 1", () => {
-    for (const p of u.pages) for (const s of p.en.split(/(?<=[.!?])\s/)) expect(wordsIn(s).length).toBeLessThanOrEqual(6);
+  it("is short enough for the grade", () => {
+    const most = { 1: 6, 2: 8, 3: 10, 4: 12 }[u.grade];
+    for (const p of u.pages) for (const s of p.en.split(/(?<=[.!?])\s/)) expect(wordsIn(s).length).toBeLessThanOrEqual(most);
   });
 
   it("has one right answer for every sound, and different letters", () => {
     for (const s of u.sounds) {
-      expect(s.letters.filter((l) => l === s.word[0])).toHaveLength(1);
+      const { before, gap, after } = gapOf(s);
+      expect(before + gap + after).toBe(s.word);
+      expect(s.letters.filter((l) => l === gap)).toHaveLength(1);
       expect(new Set(s.letters).size).toBe(s.letters.length);
       expect(u.words.map((x) => x.en)).toContain(s.word);
     }
@@ -87,9 +90,11 @@ describe("progress in English", () => {
     expect(tasksSolved()).toBe(0);
   });
 
-  it("does not lower the whole for grades without books", () => {
-    expect(englishFor(3)).toEqual([]);
-    expect(subjectProgress(3).english.total).toBe(0);
+  it("has books of its own in every grade", () => {
+    for (const g of [1, 2, 3, 4] as const) expect(englishFor(g).length).toBeGreaterThanOrEqual(2);
+    expect(new Set(ENGLISH.map((u) => u.id)).size).toBe(ENGLISH.length);
+    const sentences = ENGLISH.flatMap((u) => u.pages.map((p) => p.en));
+    expect(new Set(sentences).size).toBe(sentences.length);
   });
 
   it("joins two phones", () => {

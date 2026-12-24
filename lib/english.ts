@@ -10,6 +10,7 @@
 // own: nothing is copied from the Singapore textbooks.
 // Uzbek texts must be checked by a native speaker before release.
 
+import { GRADE_ENGLISH } from "./english-by-grade";
 import { shuffled } from "./shuffle";
 import type { Grade, Lang } from "./types";
 
@@ -31,19 +32,21 @@ export interface Page extends Meaning {
   scene: string[];
 }
 
-/** A question about the book, in the child's language; the answers are pictures. */
+/** A question about the book, in the child's language. The answers are pictures, or English lines from grade 3. */
 export interface BookQuestion {
   q: Text;
-  /** English words of the pictures, for a screen reader. */
-  options: { emoji: string; name: string }[];
+  /** `name` is shown when there is no picture, and read by a screen reader. */
+  options: { emoji?: string; name: string }[];
   correct: number;
   /** The page that holds the answer. */
   page: number;
 }
 
-/** The first sound of a word: "_at" with a picture of a cat. */
+/** A sound missing in a word: "_at" with a picture of a cat, "tr_" with a tree. */
 export interface SoundTask {
   word: string;
+  /** The missing letters; the first letter when not given. */
+  gap?: string;
   letters: string[];
 }
 
@@ -96,7 +99,7 @@ const COLOURED: { en: string; emoji: string[] }[] = [
   { en: "book", emoji: ["📕", "📒", "📗", "📘"] },
 ];
 
-export const ENGLISH: EnglishUnit[] = [
+const GRADE_1: EnglishUnit[] = [
   {
     id: "swim-fish",
     grade: 1,
@@ -153,7 +156,7 @@ export const ENGLISH: EnglishUnit[] = [
           { emoji: "🦆", en: "duck" },
         ],
       ],
-      text: ([a]) => `I see a ${ENGLISH[0].own.slots[0][a].en}.`,
+      text: ([a]) => `I see a ${GRADE_1[0].own.slots[0][a].en}.`,
     },
   },
   {
@@ -265,6 +268,15 @@ export const ENGLISH: EnglishUnit[] = [
     },
   },
 ];
+
+export const ENGLISH: EnglishUnit[] = [...GRADE_1, ...GRADE_ENGLISH];
+
+/** The missing letters of a sound task and the word around them. */
+export function gapOf(s: SoundTask): { before: string; gap: string; after: string } {
+  const gap = s.gap ?? s.word[0];
+  const at = s.word.indexOf(gap);
+  return { before: s.word.slice(0, at), gap, after: s.word.slice(at + gap.length) };
+}
 
 export const englishFor = (grade: Grade) => ENGLISH.filter((u) => u.grade === grade);
 

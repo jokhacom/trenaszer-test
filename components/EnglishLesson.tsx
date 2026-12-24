@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useBackSteps } from "@/lib/back";
-import { englishFor, isTask, ownPictures, PARTS, placeOf, stepsOf, type EnglishUnit, type Page, type Part, type Step } from "@/lib/english";
+import { englishFor, gapOf, isTask, ownPictures, PARTS, placeOf, stepsOf, type EnglishUnit, type Page, type Part, type Step } from "@/lib/english";
 import { GENTLE_WRONG, PRAISE, tr, type Key } from "@/lib/i18n";
 import { vary } from "@/lib/ladder";
 import { englishBooks, recordEnglish } from "@/lib/progress";
@@ -232,16 +232,17 @@ function Book({ unit, lang, onClose }: { unit: EnglishUnit; lang: Lang; onClose:
       {step.kind === "question" && (
         <>
           {say(unit.questions[step.n].q[lang], unit.questions[step.n].q[lang])}
-          <div className="en-pictures three">
+          <div className={unit.questions[step.n].options[0].emoji ? "en-pictures three" : "stack"}>
             {unit.questions[step.n].options.map((o, i) => (
               <button
                 key={o.name}
-                className="option"
+                className={o.emoji ? `option${pair(o.emoji)}` : "option world-option"}
                 aria-label={o.name}
+                lang="en"
                 disabled={wrong.includes(o.name)}
                 onClick={() => (i === unit.questions[step.n].correct ? right() : notYet(o.name, tr(lang, "enLookBook")))}
               >
-                {o.emoji}
+                {o.emoji ?? o.name}
               </button>
             ))}
           </div>
@@ -265,7 +266,7 @@ function Book({ unit, lang, onClose }: { unit: EnglishUnit; lang: Lang; onClose:
             {step.options.map((o) => (
               <button
                 key={o.en}
-                className="option"
+                className={`option${pair(o.emoji)}`}
                 aria-label={lang === "en" ? o.en : o[lang]}
                 disabled={wrong.includes(o.en)}
                 onClick={() => {
@@ -281,34 +282,7 @@ function Book({ unit, lang, onClose }: { unit: EnglishUnit; lang: Lang; onClose:
         </>
       )}
 
-      {step.kind === "sound" && (
-        <>
-          <div className="task-card en-word">
-            <span className="en-big" aria-hidden>
-              {unit.words.find((x) => x.en === unit.sounds[step.n].word)?.emoji}
-            </span>
-            <b lang="en">
-              <i>?</i>
-              {unit.sounds[step.n].word.slice(1)}
-            </b>
-            <Listen text={unit.sounds[step.n].word} lang="en" />
-          </div>
-          {say(tr(lang, "enFirstLetter"), tr(lang, "enFirstLetter"))}
-          <div className="en-pictures three letters">
-            {unit.sounds[step.n].letters.map((l) => (
-              <button
-                key={l}
-                className="option"
-                lang="en"
-                disabled={wrong.includes(l)}
-                onClick={() => (l === unit.sounds[step.n].word[0] ? right() : notYet(l, tr(lang, "enSayWord")))}
-              >
-                {l}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
+      {step.kind === "sound" && <Sound unit={unit} n={step.n} wrong={wrong} say={(k) => say(tr(lang, k), tr(lang, k))} onRight={right} onWrong={(l, k) => notYet(l, tr(lang, k))} />}
 
       {step.kind === "sentence" && (
         <Builder
@@ -355,6 +329,52 @@ function Book({ unit, lang, onClose }: { unit: EnglishUnit; lang: Lang; onClose:
 /** With an English voice the child repeats after it, without one reads alone. */
 function RepeatLine({ lang, say }: { lang: Lang; say: (text: ReactNode) => ReactNode }) {
   return say(tr(lang, useVoice("en") ? "enRepeat" : "enReadAloud"));
+}
+
+/** Two animals on one card are drawn smaller. */
+const pair = (emoji: string) => (emoji.length >= 4 ? " pair" : "");
+
+/** The missing letters of a word: the first one in grade 1, any place later. */
+function Sound({
+  unit,
+  n,
+  wrong,
+  say,
+  onRight,
+  onWrong,
+}: {
+  unit: EnglishUnit;
+  n: number;
+  wrong: string[];
+  say: (k: Key) => ReactNode;
+  onRight: () => void;
+  onWrong: (letters: string, hint: Key) => void;
+}) {
+  const task = unit.sounds[n];
+  const { before, gap, after } = gapOf(task);
+  return (
+    <>
+      <div className="task-card en-word">
+        <span className="en-big" aria-hidden>
+          {unit.words.find((x) => x.en === task.word)?.emoji}
+        </span>
+        <b lang="en">
+          {before}
+          <i>?</i>
+          {after}
+        </b>
+        <Listen text={task.word} lang="en" />
+      </div>
+      {say(before || gap.length > 1 ? "enMissing" : "enFirstLetter")}
+      <div className="en-pictures three letters">
+        {task.letters.map((l) => (
+          <button key={l} className="option" lang="en" disabled={wrong.includes(l)} onClick={() => (l === gap ? onRight() : onWrong(l, before || gap.length > 1 ? "enSayMissing" : "enSayWord"))}>
+            {l}
+          </button>
+        ))}
+      </div>
+    </>
+  );
 }
 
 function Builder({

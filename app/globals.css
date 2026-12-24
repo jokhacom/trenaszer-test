@@ -4259,6 +4259,11 @@ button.chip:active,
   line-height: 1.15;
 }
 
+.en-pictures .option.pair {
+  font-size: 38px;
+  white-space: nowrap;
+}
+
 .en-pictures .option:disabled {
   opacity: 0.4;
 }

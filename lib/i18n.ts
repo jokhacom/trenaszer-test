@@ -509,6 +509,8 @@ const S = {
   enMeaning: { uz: "Bu nima degani?", ru: "Что это значит?", en: "What does it mean?" },
   enFindPicture: { uz: "Shu so‘zning rasmini top.", ru: "Найди картинку к слову.", en: "Find the picture for the word." },
   enFirstLetter: { uz: "So‘z qaysi harfdan boshlanadi?", ru: "С какой буквы начинается слово?", en: "Which letter does the word start with?" },
+  enMissing: { uz: "So‘zda qaysi harflar tushib qolgan?", ru: "Чего не хватает в слове?", en: "What is missing in the word?" },
+  enSayMissing: { uz: "So‘zni sekin ayt: qaysi tovush yetishmayapti?", ru: "Скажи слово медленно: какого звука не хватает?", en: "Say the word slowly: which sound is missing?" },
   enBuild: { uz: "So‘zlardan gap tuz.", ru: "Собери предложение из слов.", en: "Build the sentence from the words." },
   enLookBook: { uz: "Kitobdagi shu gapni yana o‘qi yoki tingla:", ru: "Прочитай или послушай ещё раз это предложение из книжки:", en: "Read or hear this sentence from the book again:" },
   enThisIs: { uz: "Bu — {a}.", ru: "Это {a}.", en: "That is “{a}”." },
