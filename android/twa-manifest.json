@@ -1,0 +1,49 @@
+{
+  "packageId": "site.mirodil.app",
+  "host": "www.mirodil.site",
+  "name": "Mirodil",
+  "launcherName": "Mirodil",
+  "display": "standalone",
+  "themeColor": "#FFF7EA",
+  "themeColorDark": "#FFF7EA",
+  "navigationColor": "#FFF7EA",
+  "navigationColorDark": "#FFF7EA",
+  "navigationDividerColor": "#FFF7EA",
+  "navigationDividerColorDark": "#FFF7EA",
+  "backgroundColor": "#FFF7EA",
+  "enableNotifications": false,
+  "startUrl": "/app",
+  "iconUrl": "https://www.mirodil.site/icons/icon-512.png",
+  "maskableIconUrl": "https://www.mirodil.site/icons/maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./mirodil-upload.keystore",
+    "alias": "mirodil"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-core",
+  "webManifestUrl": "https://www.mirodil.site/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://www.mirodil.site/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [
+    "mirodil.site"
+  ],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}

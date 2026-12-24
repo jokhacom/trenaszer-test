@@ -3,7 +3,7 @@
 // password, for parents who prefer it (or when the letter is slow). The server
 // checks the login token on every save, so a family sees only its own data.
 
-import { anonKey, base } from "./storage";
+import { anonKey, base, keyHeaders, serviceKey } from "./storage";
 
 export const authEnabled = () => Boolean(base() && anonKey());
 
@@ -118,4 +118,16 @@ export async function setPassword(token: string, password: string): Promise<void
   const res = await fetch(`${base()}/auth/v1/user`, { method: "PUT", headers: headers({ Authorization: `Bearer ${token}` }), body: JSON.stringify({ password }) });
   if (res.status === 401 || res.status === 403) throw new AuthError("logged_out", 401);
   if (!res.ok) await authFailure(res, "set password");
+}
+
+/**
+ * Deletes a parent's login for good (Supabase admin API, server key only).
+ * A login that is already gone counts as deleted.
+ */
+export async function deleteUser(id: string): Promise<void> {
+  if (!serviceKey()) throw new AuthError("delete_off", 503);
+  const res = await fetch(`${base()}/auth/v1/admin/users/${encodeURIComponent(id)}`, { method: "DELETE", headers: keyHeaders(serviceKey()) });
+  if (res.ok || res.status === 404) return;
+  console.error("delete user failed", res.status);
+  throw new AuthError(`auth-${res.status}`, 502);
 }

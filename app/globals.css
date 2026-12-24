@@ -1010,6 +1010,34 @@ textarea.answer-input {
   padding: 8px 0;
 }
 
+/* "Delete account": quiet link, then a red confirm box */
+.link-danger {
+  color: #b3261e;
+  font-weight: 700;
+}
+
+.del-confirm {
+  background: var(--soft-pink);
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.report-link {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.report-done {
+  text-align: center;
+  font-size: 15px;
+}
+
+.btn-danger {
+  background: #b3261e;
+  color: #fff;
+}
+
 /* Rewards: candies, levels, stickers */
 .level-card {
   display: flex;
@@ -2055,4 +2083,28 @@ div.level-card {
   .vm-toggle.on {
     animation: none;
   }
+}
+
+/* The privacy policy page (/privacy). */
+.privacy h2 {
+  font-size: 21px;
+  margin-bottom: 8px;
+}
+.privacy p,
+.privacy li {
+  line-height: 1.55;
+}
+.privacy ul {
+  margin: 8px 0;
+  padding-left: 22px;
+}
+.privacy li + li {
+  margin-top: 6px;
+}
+.privacy a.chip {
+  text-decoration: none;
+  color: inherit;
+}
+.lp-footer a {
+  color: inherit;
 }

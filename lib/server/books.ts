@@ -2,7 +2,7 @@
 // "page 21, exercise 5" in it. A found exercise is saved, so the next child
 // with the same book gets it without an AI call.
 
-import { bookFileState, findInBook, uploadBookFile, type AiFile, type ReadTask } from "./ai";
+import { findInBook, uploadBookFile, type ReadTask } from "./ai";
 import { db, migrate } from "./db";
 import { downloadBook, signedUpload } from "./storage";
 import type { Grade, Lang, Subject } from "../types";
@@ -55,25 +55,18 @@ async function getBook(id: string): Promise<BookRow | undefined> {
 }
 
 /**
- * Makes sure the AI has the book: sends the PDF to Gemini's file store if it
- * is not there (Gemini keeps files for 48 hours). Gemini needs a little time
- * to process a big PDF; until then `ready` is false and the app asks again.
+ * Makes sure the AI has the book: sends the PDF to Claude's file store once
+ * and keeps the file id. Books sent earlier to another AI (their id does not
+ * start with "file_") are sent again.
  */
-export async function prepareBook(id: string): Promise<{ ready: boolean; uri?: string }> {
+export async function prepareBook(id: string): Promise<{ ready: boolean; fileId?: string }> {
   const book = await getBook(id);
   if (!book) throw new Error("no such book");
+  if (book.ai_file?.startsWith("file_")) return { ready: true, fileId: book.ai_file };
   const s = await sql();
-  let file: AiFile | null = null;
-  const fresh = book.ai_file && book.ai_uri && book.ai_expires && book.ai_expires.getTime() > Date.now() + 10 * 60_000;
-  if (fresh) {
-    file = await bookFileState(book.ai_file!);
-  } else {
-    file = await uploadBookFile(await downloadBook(book.path), book.title);
-    await s`
-      update books set ai_file = ${file.name}, ai_uri = ${file.uri}, ai_expires = ${file.expires}
-      where id = ${id}`;
-  }
-  return file.ready ? { ready: true, uri: file.uri } : { ready: false };
+  const fileId = await uploadBookFile(await downloadBook(book.path), book.title);
+  await s`update books set ai_file = ${fileId}, ai_uri = null, ai_expires = null where id = ${id}`;
+  return { ready: true, fileId };
 }
 
 const clean = (v: string) => v.trim().toLowerCase().replace(/\s+/g, "").slice(0, 12);
@@ -89,8 +82,8 @@ export async function findExercise(id: string, page: string, number: string, lan
   if (saved) return { status: "found", readable: true, tasks: saved.tasks, cached: true };
 
   const book = await prepareBook(id);
-  if (!book.ready || !book.uri) return { status: "preparing" };
-  const out = await findInBook(book.uri, p, n, lang);
+  if (!book.ready || !book.fileId) return { status: "preparing" };
+  const out = await findInBook(book.fileId, p, n, lang);
   if (out.readable && out.tasks.length > 0) {
     await s`
       insert into book_tasks (book_id, page, number, tasks)

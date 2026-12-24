@@ -8,7 +8,7 @@ export const MAX_BOOK_BYTES = 50 * 1024 * 1024; // Supabase free plan limit per 
 export const base = () => (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
 // Newer Supabase projects use "secret" and "publishable" keys instead of
 // "service_role" and "anon"; the Vercel integration may set either kind.
-const serviceKey = () => process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "";
+export const serviceKey = () => process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "";
 export const anonKey = () =>
   process.env.SUPABASE_ANON_KEY ||
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||

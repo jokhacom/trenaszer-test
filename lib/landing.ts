@@ -179,9 +179,9 @@ export const L = {
   },
   q5: { uz: "Ma’lumotlar xavfsizmi?", ru: "Это безопасно?", en: "Is it safe?" },
   a5: {
-    uz: "Siz faqat pochta bilan kirasiz, natijalarni faqat siz ko‘rasiz, reklama yo‘q. Suratlar saytda saqlanmaydi: ular faqat o‘qish uchun AI xizmatiga (Google Gemini) yuboriladi. Bolaning ismi yoki yuzi tushgan rasmni yubormang — faqat vazifani.",
-    ru: "Вы входите только по почте, данные видите только вы, рекламы нет. Фото на сайте не хранятся: они только отправляются для чтения в ИИ-сервис (Google Gemini). Не фотографируйте лицо или имя ребёнка — только задание.",
-    en: "You log in with email only, only you see the data, there are no ads. Photos are not kept on the site: they are only sent to an AI service (Google Gemini) to be read. Do not photograph your child's face or name — only the task.",
+    uz: "Siz faqat pochta bilan kirasiz, natijalarni faqat siz ko‘rasiz, reklama yo‘q. Suratlar saytda saqlanmaydi: ular faqat o‘qish uchun AI xizmatiga (Anthropic Claude) yuboriladi. Bolaning ismi yoki yuzi tushgan rasmni yubormang — faqat vazifani.",
+    ru: "Вы входите только по почте, данные видите только вы, рекламы нет. Фото на сайте не хранятся: они только отправляются для чтения в ИИ-сервис (Anthropic Claude). Не фотографируйте лицо или имя ребёнка — только задание.",
+    en: "You log in with email only, only you see the data, there are no ads. Photos are not kept on the site: they are only sent to an AI service (Anthropic Claude) to be read. Do not photograph your child's face or name — only the task.",
   },
   q6: { uz: "Telefondan ishlaydimi?", ru: "Работает на телефоне?", en: "Does it work on a phone?" },
   a6: {
@@ -202,6 +202,7 @@ export const L = {
     ru: "Войдите, сфотографируйте одну задачу и посмотрите, как учит Миродил.",
     en: "Log in, take a photo of one task and see how Mirodil teaches.",
   },
+  privacy: { uz: "Maxfiylik siyosati", ru: "Политика конфиденциальности", en: "Privacy policy" },
   footer: { uz: "Mirodil — o‘zing yech!", ru: "Миродил — реши сам!", en: "Mirodil — solve it yourself!" },
 } satisfies Record<string, T>;
 
