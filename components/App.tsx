@@ -19,7 +19,7 @@ import type { Game } from "./Ladder";
 import Ladder from "./Ladder";
 import EnglishLesson from "./EnglishLesson";
 import Listen from "./Listen";
-import PhotoFlow, { type Begin } from "./PhotoFlow";
+import PhotoFlow, { type Begin, type PhotoStep } from "./PhotoFlow";
 import ParentReport from "./ParentReport";
 import ProfilePage from "./ProfilePage";
 import ReadTogether from "./ReadTogether";
@@ -111,7 +111,7 @@ export default function App() {
   const [loginLang, setLoginLang] = useState<Lang | undefined>(undefined);
   const [rewards, setRewards] = useState<Rewards>({ candies: 0 });
   // The first step of the photo screen has its own quiet page; the steps after it look like a lesson.
-  const [photoStart, setPhotoStart] = useState(true);
+  const [photoStep, setPhotoStep] = useState<PhotoStep>("start");
   const [begin, setBegin] = useState<Begin | undefined>(undefined);
   const photoOpen = open.includes("photo");
   useEffect(() => {
@@ -269,7 +269,7 @@ export default function App() {
       case "history":
         return <LearningHistory lang={lang} />;
       case "photo":
-        return <PhotoFlow lang={lang} grade={grade} ai={ai} onHome={home} onGame={openGame} onStart={setPhotoStart} begin={begin} />;
+        return <PhotoFlow lang={lang} grade={grade} ai={ai} onHome={home} onGame={openGame} onStep={setPhotoStep} begin={begin} />;
       case "session":
         return <Session lang={lang} grade={grade} onHome={home} onGame={openGame} />;
       case "read":
@@ -282,7 +282,7 @@ export default function App() {
         return adult ? (
           <Parents profile={p} cloud={cloud} notice={notice} askPassword={newPassword} onLoggedIn={() => afterLogin("ok")} onOpen={show} />
         ) : (
-          <ParentGate profile={p} onOpen={() => setAdult(true)} />
+          <ParentGate lang={lang} onOpen={() => setAdult(true)} />
         );
       case "bar":
         return <BarGame lang={lang} grade={grade} />;
@@ -306,8 +306,9 @@ export default function App() {
   const inside = !!profile && !mustLogin;
   const tabs = inside && SECTIONS.includes(screen);
   const activity = screen === "practice" || screen === "session" ? ACTIVITIES.topics : screen in ACTIVITIES ? ACTIVITIES[screen as Activity] : null;
-  const title = TITLES[screen] ?? activity?.title;
-  const photoPage = inside && screen === "photo" && photoStart;
+  const reading = screen === "photo" && photoStep === "voice";
+  const title = reading ? "voiceTitle" : (TITLES[screen] ?? activity?.title);
+  const photoPage = inside && screen === "photo" && photoStep === "start";
   const note = photoPage ? "photoLead" : NOTES[screen];
   // Which section of the menu the open screen belongs to.
   const section = screen === "welcome" ? null : open.find((s) => SIDE.some((x) => x.screen === s)) ?? (open.length ? "lessons" : "home");
@@ -369,7 +370,7 @@ export default function App() {
               <Icon name="back" />
             </button>
             <div className="top-title">
-              {activity && !photoPage && <Tile icon={activity.icon} tone={activity.tone} size={42} />}
+              {activity && !photoPage && <Tile icon={reading ? "mic" : activity.icon} tone={activity.tone} size={42} />}
               <div>
                 <h1>{title && tr(profile.lang, title)}</h1>
                 {note && <p>{tr(profile.lang, note)}</p>}
@@ -623,9 +624,14 @@ function PhotoCard({ lang, onOpen, onPhoto }: { lang: Lang; onOpen: () => void; 
         <Icon name="photo" size={28} /> {tr(lang, "takePhoto")}
       </button>
       <PhoneArt />
-      <button className="btn photo-card-gallery" onClick={() => gallery.current?.click()}>
-        <Icon name="image" size={28} /> <span>{tr(lang, "orGallery")}</span>
-      </button>
+      <div className="photo-card-more">
+        <button className="btn" onClick={() => onPhoto("voice")}>
+          <Icon name="mic" size={28} /> <span>{tr(lang, "readAloud")}</span>
+        </button>
+        <button className="btn" onClick={() => gallery.current?.click()}>
+          <Icon name="image" size={28} /> <span>{tr(lang, "orGallery")}</span>
+        </button>
+      </div>
       <input
         ref={gallery}
         className="file-hidden"

@@ -16,7 +16,7 @@ vi.mock("@anthropic-ai/sdk", () => {
   return { default: Anthropic, toFile: async (b: Blob, name: string, o: { type: string }) => ({ b, name, type: o.type }) };
 });
 
-const { findInBook, provider, readTask, uploadBookFile } = await import("../lib/server/ai");
+const { findInBook, hearTask, provider, readTask, uploadBookFile } = await import("../lib/server/ai");
 const Anthropic = (await import("@anthropic-ai/sdk")).default;
 
 const KEYS = ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "GEMINI_API_KEY", "AI_PROVIDER"];
@@ -81,6 +81,19 @@ describe("Claude requests", () => {
     abort.name = "AbortError";
     anthropicCreate.mockRejectedValue(abort);
     await expect(readTask("AAAA", "image/png")).rejects.toMatchObject({ code: "claude-timeout" });
+  });
+});
+
+describe("a task read aloud", () => {
+  it("sends every reading of what was heard, as text only", async () => {
+    env({ ANTHROPIC_API_KEY: "a" });
+    anthropicCreate.mockResolvedValue(answer({ heard: true, title: "Olma", text: "Azizda {1} ta olma bor.", doubts: [{ question: "Nechta olma?", options: ["15", "50"] }] }));
+    const out = await hearTask([["Azizda o‘n besh", "Azizda ellik"], ["ta olma bor"]], "uz");
+    expect(out.doubts[0].options).toEqual(["15", "50"]);
+    const [content] = anthropicCreate.mock.calls[0][0].messages[0].content;
+    expect(content.type).toBe("text");
+    expect(content.text).toContain("Uzbek");
+    expect(content.text).toContain("1. Azizda o‘n besh\n   or: Azizda ellik\n2. ta olma bor");
   });
 });
 

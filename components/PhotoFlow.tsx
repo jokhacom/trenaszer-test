@@ -6,7 +6,9 @@ import { tr, type Key } from "@/lib/i18n";
 import { shrinkPhoto } from "@/lib/image";
 import { authHeader, loginAgain } from "@/lib/cloud";
 import { gapCount, isMatching } from "@/lib/drill";
+import type { Doubt, HeardTask } from "@/lib/heard";
 import { addToHistory, loadHistory, markSolved, type HistoryEntry } from "@/lib/history";
+import type { Part } from "@/lib/listen";
 import { recordPhotoTask, recordResult } from "@/lib/progress";
 import type { Drill as DrillData, Grade, Lang, Lesson, Topic } from "@/lib/types";
 import { CameraArt } from "./Art";
@@ -17,14 +19,20 @@ import Icon from "./Icon";
 import Ladder, { type Game } from "./Ladder";
 import ReportLesson from "./ReportLesson";
 import Mirodil from "./Mirodil";
+import VoiceTask, { VoiceDoubts } from "./VoiceTask";
+
+type Busy = "reading" | "hearing" | "thinking";
 
 type Stage =
   | { s: "start" }
   /** Without a photo: type the task, open an earlier one, or find it in a textbook. */
   | { s: "other" }
-  | { s: "busy"; what: "reading" | "thinking" }
+  /** The child reads the task aloud, then says which number it was where it was not clear. */
+  | { s: "voice" }
+  | { s: "doubts"; text: string; doubts: Doubt[] }
+  | { s: "busy"; what: Busy }
   | { s: "pick" }
-  | { s: "confirm"; text: string; gaps?: boolean }
+  | { s: "confirm"; text: string; gaps?: boolean; voice?: boolean }
   | { s: "lesson"; lesson: Lesson; key?: string }
   | { s: "drill"; drill: DrillData; key?: string };
 
@@ -34,12 +42,13 @@ const isDrill = (text: string, gaps?: boolean) => Boolean(gaps) || gapCount(text
 type PostResult = { ok: boolean; status: number; data: Record<string, unknown> };
 
 /** Busy messages change while the child waits, so a long wait doesn't look frozen. */
-const WAIT_STEPS: Record<"reading" | "thinking", [number, Key][]> = {
+const WAIT_STEPS: Record<Busy, [number, Key][]> = {
   reading: [[0, "reading"], [4_000, "reading2"], [15_000, "almost"]],
+  hearing: [[0, "hearing"], [6_000, "almost"]],
   thinking: [[0, "thinking"], [4_000, "thinking2"], [10_000, "thinking3"], [22_000, "almost"]],
 };
 
-function Waiting({ lang, what }: { lang: Lang; what: "reading" | "thinking" }) {
+function Waiting({ lang, what }: { lang: Lang; what: Busy }) {
   const [shown, setShown] = useState<Key>(what);
   useEffect(() => {
     const timers = WAIT_STEPS[what].map(([ms, key]) => setTimeout(() => setShown(key), ms));
@@ -48,8 +57,11 @@ function Waiting({ lang, what }: { lang: Lang; what: "reading" | "thinking" }) {
   return <>{tr(lang, shown)}</>;
 }
 
-/** What the child already did on the home screen: tapped "Take a photo", or chose a picture. */
-export type Begin = "camera" | Blob;
+/** What the child already did on the home screen: tapped "Take a photo" or "Read aloud", or chose a picture. */
+export type Begin = "camera" | "voice" | Blob;
+
+/** What the page around shows: the first step, reading aloud, or the rest. */
+export type PhotoStep = "start" | "voice" | "more";
 
 const hasCamera = () => typeof navigator.mediaDevices?.getUserMedia === "function";
 
@@ -68,7 +80,7 @@ export default function PhotoFlow({
   ai,
   onHome,
   onGame,
-  onStart,
+  onStep,
   begin,
 }: {
   lang: Lang;
@@ -76,12 +88,11 @@ export default function PhotoFlow({
   ai: boolean;
   onHome: () => void;
   onGame?: (g: Game) => void;
-  /** Tells whether the first step, the photo button, is on screen. */
-  onStart?: (start: boolean) => void;
+  onStep?: (step: PhotoStep) => void;
   begin?: Begin;
 }) {
   const t = (k: Key) => tr(lang, k);
-  const [stage, setStage] = useState<Stage>(begin instanceof Blob ? { s: "busy", what: "reading" } : { s: "start" });
+  const [stage, setStage] = useState<Stage>(begin instanceof Blob ? { s: "busy", what: "reading" } : { s: begin === "voice" ? "voice" : "start" });
   // The steps the child came through, the nearest last. Waiting is not a step to return to.
   const [trail, setTrail] = useState<Stage[]>([]);
   // Goes up when the child leaves a waiting screen: the late answer is then ignored.
@@ -100,6 +111,7 @@ export default function PhotoFlow({
   const [camera, setCamera] = useState(begin === "camera" && hasCamera());
   // The camera came straight from the home screen: closing it goes back there.
   const fromHome = useRef(begin === "camera");
+  const fromHomeVoice = begin === "voice";
   const begun = useRef(false);
   useEffect(() => {
     if (begun.current) return;
@@ -112,7 +124,9 @@ export default function PhotoFlow({
   const [over, setOver] = useState(false);
   const galleryRef = useRef<HTMLInputElement>(null);
   const phoneCameraRef = useRef<HTMLInputElement>(null);
-  useLayoutEffect(() => onStart?.(stage.s === "start"), [stage.s, onStart]);
+  const voice = stage.s === "voice" || stage.s === "doubts" || (stage.s === "busy" && stage.what === "hearing") || (stage.s === "confirm" && Boolean(stage.voice));
+  const step: PhotoStep = stage.s === "start" ? "start" : voice ? "voice" : "more";
+  useLayoutEffect(() => onStep?.(step), [step, onStep]);
   // The lesson for the first question starts building while the child is
   // still checking the text, so "Yes" usually opens it at once.
   const prefetch = useRef<{ text: string; result: Promise<PostResult> } | null>(null);
@@ -229,6 +243,40 @@ export default function PhotoFlow({
     } else {
       showTasks(found, dataUrl);
     }
+  }
+
+  /** The task was read aloud: the AI corrects what was heard, the child checks it. */
+  async function onSaid(parts: Part[], spoken: Lang) {
+    setMessage(null);
+    setPhoto(null);
+    setTasks([]);
+    setCurrent(null);
+    prefetch.current = null;
+    if (!ai) {
+      setMessage(t("aiOffWord"));
+      toOther();
+      return;
+    }
+    const before = trail;
+    forward({ s: "busy", what: "hearing" });
+    const mine = ++run.current;
+    const r = await post("/api/hear-task", { parts, lang: spoken });
+    if (mine !== run.current) return;
+    const task = r.data as unknown as HeardTask;
+    if (!r.ok || !task.heard) {
+      if (r.ok) setMessage(t("voiceUnclear"));
+      else showError(r);
+      setTrail(before);
+      setStage({ s: "voice" });
+    } else if (task.doubts.length > 0) setStage({ s: "doubts", text: task.text, doubts: task.doubts });
+    else setStage({ s: "confirm", text: task.text, voice: true });
+  }
+
+  /** Back to the microphone, to read the task again. */
+  function readAgain() {
+    setMessage(null);
+    setTrail(fromHomeVoice ? [] : [{ s: "start" }]);
+    setStage({ s: "voice" });
   }
 
   /** Tasks from a photo or a textbook: confirm one, or pick among several. */
@@ -409,6 +457,15 @@ export default function PhotoFlow({
             <button className="btn btn-camera" onClick={openCamera}>
               <Icon name="photo" size={30} /> {t("takePhoto")}
             </button>
+            <button
+              className="btn btn-outline"
+              onClick={() => {
+                setMessage(null);
+                forward({ s: "voice" });
+              }}
+            >
+              <Icon name="mic" size={26} /> {t("readAloud")}
+            </button>
             <button className="btn btn-outline" onClick={() => galleryRef.current?.click()}>
               <Icon name="image" size={26} />
               <span className="phone-only">{t("fromGallery")}</span>
@@ -430,6 +487,22 @@ export default function PhotoFlow({
     );
   }
 
+  if (stage.s === "voice") {
+    return (
+      <>
+        <VoiceTask lang={lang} message={message} onSaid={onSaid} onPhoto={openCamera} onType={() => {
+            setMessage(null);
+            toOther();
+          }} />
+        {picker}
+      </>
+    );
+  }
+
+  if (stage.s === "doubts") {
+    return <VoiceDoubts lang={lang} text={stage.text} doubts={stage.doubts} onDone={(text) => setStage({ s: "confirm", text, voice: true })} />;
+  }
+
   return (
     <div className="stack">
       <div className="mirodil-row">
@@ -440,7 +513,7 @@ export default function PhotoFlow({
             : stage.s === "pick"
               ? message ?? t(done.length > 0 ? "pickNext" : "pickMany")
               : stage.s === "confirm"
-                ? t("isThisIt")
+                ? t(stage.voice ? "voiceIsThisIt" : "isThisIt")
                 : message ?? t("noPhotoLead")}
         </div>
       </div>
@@ -487,15 +560,19 @@ export default function PhotoFlow({
           <textarea
             className="answer-input"
             value={stage.text}
-            onChange={(e) => setStage({ s: "confirm", text: e.target.value, gaps: stage.gaps })}
-            aria-label={t("isThisIt")}
+            onChange={(e) => setStage({ ...stage, text: e.target.value })}
+            aria-label={t(stage.voice ? "voiceIsThisIt" : "isThisIt")}
           />
           <div className="row">
-            <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => buildLesson(stage.text, true, stage.gaps)} disabled={!stage.text.trim()}>
+            <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => {
+              // If the lesson does not open, the text stays in the field for typing.
+              if (stage.voice) setTyped(stage.text);
+              buildLesson(stage.text, !stage.voice, stage.gaps);
+            }} disabled={!stage.text.trim()}>
               ✅ {t("yes")}
             </button>
-            <button className="btn btn-light" style={{ flex: 1 }} onClick={openCamera}>
-              📷 {t("retake")}
+            <button className="btn btn-light" style={{ flex: 1 }} onClick={stage.voice ? readAgain : openCamera}>
+              {stage.voice ? `🎤 ${t("voiceAgain")}` : `📷 ${t("retake")}`}
             </button>
           </div>
           <p className="muted" style={{ margin: 0, fontSize: 16 }}>

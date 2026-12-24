@@ -64,6 +64,11 @@ export const PRIVACY: Block[] = [
         en: "A photo of a task is sent to an AI service only to read the text, and we do not keep it.",
       },
       {
+        uz: "Masalani ovoz chiqarib o‘qish mumkin. Ovozni matnga brauzer aylantiradi, bizga faqat matn keladi. Buni kattalar yoqadi.",
+        ru: "Задачу можно прочитать вслух. Голос превращает в текст браузер, к нам приходит только текст. Включает это взрослый.",
+        en: "A task can be read aloud. The browser turns the voice into text, and we receive only the text. An adult turns this on.",
+      },
+      {
         uz: "Hisobni va barcha ma’lumotlarni istalgan vaqtda o‘chirish mumkin: pastdagi «Ma’lumotlarni o‘chirish» bo‘limiga qarang.",
         ru: "Аккаунт и все данные можно удалить в любой момент: см. раздел «Удаление данных» ниже.",
         en: "You can delete the account and all data at any time: see “Deleting your data” below.",
@@ -88,6 +93,11 @@ export const PRIVACY: Block[] = [
         uz: "Topshiriqlar: bola yozgan yoki suratga olgan topshiriq. Surat bizda saqlanmaydi. Topshiriq matni va unga tuzilgan dars hech kimning ismi yoki pochtasisiz saqlanadi, shunda boshqa bola xuddi shu topshiriqni yuborganda dars qayta ishlatiladi. Dars ostidagi «Xabar berish» bosilsa, tekshirish uchun shu dars va shikoyat sababi saqlanadi (pochta va ismsiz).",
         ru: "Задания: задание, которое ребёнок написал или сфотографировал. Само фото у нас не сохраняется. Текст задания и составленный по нему урок сохраняются без имени и почты, чтобы следующий ребёнок с тем же заданием получил готовый урок. Если нажать «Сообщить» под уроком, мы сохраняем этот урок и причину жалобы (без почты и имени), чтобы проверить его.",
         en: "Tasks: the task a child types or photographs. We do not keep the photo. The task text and the lesson built for it are saved without any name or email, so the next child who sends the same task gets the ready lesson. If you press “Report” under a lesson, we keep that lesson and the reason (without any email or name) to check it.",
+      },
+      {
+        uz: "Ovoz bilan kiritish (majburiy emas): bola masalani ovoz chiqarib o‘qiydi, brauzer ovozni matnga aylantiradi. Ko‘pincha brauzer buning uchun ovozni o‘z ishlab chiquvchisining xizmatiga yuboradi: masalan, Chrome — Google’ga, Safari — Apple’ga. Ovoz yozuvi bizning serverga kelmaydi va bizda saqlanmaydi. Tanilgan matnni xatolarini tuzatish uchun AI xizmatiga yuboramiz; keyin u oddiy topshiriq matni kabi ishlatiladi.",
+        ru: "Голосовой ввод (по желанию): ребёнок читает задачу вслух, а браузер превращает голос в текст. Обычно браузер для этого отправляет звук в сервис своего разработчика: например, Chrome в Google, Safari в Apple. Запись голоса на наш сервер не попадает и у нас не хранится. Распознанный текст мы отправляем сервису ИИ, чтобы исправить ошибки; дальше он используется как обычный текст задания.",
+        en: "Voice input (optional): the child reads a task aloud and the browser turns the voice into text. Usually the browser sends the sound to its maker's service for this: for example, Chrome to Google, Safari to Apple. The recording does not reach our server and we do not keep it. We send the recognised text to the AI service to correct mistakes; after that it is used like any other task text.",
       },
       {
         uz: "Darsliklar: kattalar yuklagan PDF darsliklar saqlanadi va shu sinfning barcha foydalanuvchilariga ko‘rinadi.",
@@ -122,9 +132,9 @@ export const PRIVACY: Block[] = [
     h: { uz: "Nimani yig‘maymiz", ru: "Что мы не собираем", en: "What we do not collect" },
     p: [
       {
-        uz: "Joylashuv, kontaktlar, mikrofon yozuvlari, qurilma identifikatorlari, reklama identifikatori. Kamera faqat «Suratga olish» tugmasi bosilganda ochiladi. Video yozib olinmaydi va hech qayerga yuborilmaydi: faqat ramka ichidagi bitta surat yuboriladi.",
-        ru: "Местоположение, контакты, записи с микрофона, идентификаторы устройства и рекламный идентификатор. Камера открывается только по кнопке «Сфотографировать». Видео не записывается и никуда не отправляется: уходит только один снимок того, что внутри рамки.",
-        en: "Location, contacts, microphone recordings, device identifiers or the advertising ID. The camera opens only when you tap “Take a photo”. No video is recorded or sent: only one picture of what is inside the frame.",
+        uz: "Joylashuv, kontaktlar, qurilma identifikatorlari, reklama identifikatori. Ovoz yozuvlarini saqlamaymiz: mikrofon faqat «Ovoz chiqarib o‘qish» bo‘limida, bola «Boshlash» tugmasini bosgandan keyin ishlaydi. Kamera faqat «Suratga olish» tugmasi bosilganda ochiladi. Video yozib olinmaydi va hech qayerga yuborilmaydi: faqat ramka ichidagi bitta surat yuboriladi.",
+        ru: "Местоположение, контакты, идентификаторы устройства и рекламный идентификатор. Записи голоса мы не храним: микрофон работает только в разделе «Прочитать вслух», после того как ребёнок нажал «Начать». Камера открывается только по кнопке «Сфотографировать». Видео не записывается и никуда не отправляется: уходит только один снимок того, что внутри рамки.",
+        en: "Location, contacts, device identifiers or the advertising ID. We keep no voice recordings: the microphone works only in “Read it aloud”, after the child taps “Start”. The camera opens only when you tap “Take a photo”. No video is recorded or sent: only one picture of what is inside the frame.",
       },
     ],
   },
@@ -188,6 +198,11 @@ export const PRIVACY: Block[] = [
         en: "Anthropic Claude — artificial intelligence: reads the text in a photo and builds the lesson. It receives only the task text or photo, never the email or account data.",
       },
       {
+        uz: "Brauzer ishlab chiquvchisi (Chrome’da Google, Safari’da Apple va hokazo) — ovozni matnga aylantirish, faqat ovoz bilan kiritish yoqilgan bo‘lsa. Bu xizmat ovoz bilan nima qilishini uning o‘z maxfiylik siyosati belgilaydi.",
+        ru: "Разработчик браузера (Google в Chrome, Apple в Safari и так далее) — превращение голоса в текст, только если включён голосовой ввод. Что этот сервис делает со звуком, определяет его собственная политика конфиденциальности.",
+        en: "The maker of the browser (Google in Chrome, Apple in Safari and so on) — turning voice into text, only when voice input is on. What that service does with the sound is set by its own privacy policy.",
+      },
+      {
         uz: "Microsoft Azure — matnni ovoz bilan o‘qish.",
         ru: "Microsoft Azure — озвучка текста.",
         en: "Microsoft Azure — reading text aloud.",
@@ -202,6 +217,11 @@ export const PRIVACY: Block[] = [
         uz: "Mirodil 6–10 yoshli bolalar uchun yaratilgan va ota-ona nazorati ostida ishlatiladi. Hisobni ota-ona ochadi; hisob ochish orqali ota-ona bolaning ilovadan foydalanishiga rozilik beradi. Bola o‘zi haqida shaxsiy ma’lumot kiritmaydi.",
         ru: "Mirodil сделан для детей 6–10 лет и используется под присмотром родителей. Аккаунт создаёт родитель; создавая его, родитель соглашается, что ребёнок пользуется приложением. Ребёнок не вводит личные данные о себе.",
         en: "Mirodil is made for children aged 6–10 and is used under a parent's supervision. A parent creates the account; by creating it, the parent agrees to the child using the app. The child does not enter personal information about themselves.",
+      },
+      {
+        uz: "Ovoz bilan kiritishni kattalar yoqadi: ovoz qayerga yuborilishini o‘qiydi va rozilik beradi. Uni «Ota-onalar» bo‘limida yoki brauzerda mikrofonga ruxsatni olib tashlab o‘chirish mumkin.",
+        ru: "Голосовой ввод включает взрослый: он читает, куда отправляется звук, и соглашается. Выключить его можно в разделе «Родителям» или запретив микрофон в браузере.",
+        en: "An adult turns on voice input after reading where the sound goes and agreeing. It can be turned off in the parents' section or by blocking the microphone in the browser.",
       },
       {
         uz: "Iltimos, suratga faqat topshiriqni oling: yuzlar, ismlar va manzillar kadrga tushmasin.",
@@ -223,6 +243,11 @@ export const PRIVACY: Block[] = [
         uz: "Topshiriq suratlari — saqlanmaydi.",
         ru: "Фото заданий — не хранятся.",
         en: "Photos of tasks — not stored.",
+      },
+      {
+        uz: "Ovoz yozuvlari — bizda saqlanmaydi.",
+        ru: "Записи голоса — у нас не хранятся.",
+        en: "Voice recordings — not stored by us.",
       },
       {
         uz: "Hech kimga bog‘lanmagan topshiriq matnlari va darslar — boshqa bolalar uchun muddatsiz.",
