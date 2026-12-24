@@ -5,6 +5,7 @@
 // text and PRIVACY_UPDATED in the same pull request.
 // Uzbek: Latin script, o‘ and g‘ with ‘ (U+2018).
 
+import { SITE_DOMAIN } from "./site";
 import type { Lang } from "./types";
 
 type T = Record<Lang, string>;
@@ -37,9 +38,9 @@ export const PRIVACY_UPDATED_LABEL: T = { uz: "Kuchga kirgan sana", ru: "Дей�
 export const PRIVACY_BACK: T = { uz: "Bosh sahifa", ru: "На главную", en: "Home" };
 
 export const PRIVACY_INTRO: T = {
-  uz: "Mirodil — 1–4-sinf o‘quvchilari uchun o‘quv yordamchisi: mirodil.site sayti va Android ilovasi. Bu yerda biz qanday ma’lumotlarni yig‘ishimiz, nima uchun va kimga uzatishimiz, ularni qanday o‘chirish mumkinligi oddiy so‘zlar bilan yozilgan.",
-  ru: "Mirodil (Миродил) — помощник в учёбе для школьников 1–4 классов: сайт mirodil.site и приложение для Android. Здесь простыми словами написано, какие данные мы собираем, зачем, кому передаём и как их удалить.",
-  en: "Mirodil is a learning helper for children in grades 1–4: the website mirodil.site and the Android app. This page explains in plain words what data we collect, why, who we share it with and how to delete it.",
+  uz: `Mirodil — 1–4-sinf o‘quvchilari uchun o‘quv yordamchisi: ${SITE_DOMAIN} sayti va Android ilovasi. Bu yerda biz qanday ma’lumotlarni yig‘ishimiz, nima uchun va kimga uzatishimiz, ularni qanday o‘chirish mumkinligi oddiy so‘zlar bilan yozilgan.`,
+  ru: `Mirodil (Миродил) — помощник в учёбе для школьников 1–4 классов: сайт ${SITE_DOMAIN} и приложение для Android. Здесь простыми словами написано, какие данные мы собираем, зачем, кому передаём и как их удалить.`,
+  en: `Mirodil is a learning helper for children in grades 1–4: the website ${SITE_DOMAIN} and the Android app. This page explains in plain words what data we collect, why, who we share it with and how to delete it.`,
 };
 
 export const PRIVACY: Block[] = [
