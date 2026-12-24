@@ -136,6 +136,8 @@ export interface DrillItem {
 
 export interface Drill {
   id: string;
+  /** "match": find the pair for every word of a matching exercise. Default "gaps". */
+  kind?: "gaps" | "match";
   lang: Lang;
   subject?: Subject;
   task: string;

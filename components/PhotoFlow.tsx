@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { tr, type Key } from "@/lib/i18n";
 import { shrinkPhoto } from "@/lib/image";
 import { authHeader, loginAgain } from "@/lib/cloud";
-import { gapCount } from "@/lib/drill";
+import { gapCount, isMatching } from "@/lib/drill";
 import { addToHistory, loadHistory, markSolved, type HistoryEntry } from "@/lib/history";
 import { recordPhotoTask, recordResult } from "@/lib/progress";
 import type { Drill as DrillData, Grade, Lang, Lesson, Topic } from "@/lib/types";
@@ -22,8 +22,8 @@ type Stage =
   | { s: "lesson"; lesson: Lesson; key?: string }
   | { s: "drill"; drill: DrillData; key?: string };
 
-/** Many gaps of one kind (from the photo reader, or seen in the text) → one rule + a mini-game. */
-const isDrill = (text: string, gaps?: boolean) => Boolean(gaps) || gapCount(text) >= 2;
+/** Many gaps of one kind or pairs to match (from the photo reader, or seen in the text) → one rule + a mini-game. */
+const isDrill = (text: string, gaps?: boolean) => Boolean(gaps) || gapCount(text) >= 2 || isMatching(text);
 
 type PostResult = { ok: boolean; status: number; data: Record<string, unknown> };
 
@@ -46,7 +46,7 @@ function Waiting({ lang, what }: { lang: Lang; what: "reading" | "thinking" }) {
 interface PhotoTask {
   title: string;
   text: string;
-  /** Many gaps of one kind: one rule + a mini-game. */
+  /** Many gaps of one kind, or pairs to match: one rule + a mini-game. */
   gaps?: boolean;
 }
 
@@ -108,8 +108,8 @@ export default function PhotoFlow({
   function showError(r: { status: number; data: Record<string, unknown> }) {
     const e = r.data.error;
     if (e === "ai_off") return setMessage(t("aiOffWord"));
-    // The short code (why the AI declined) helps us find what to improve.
-    if (e === "unsupported") return setMessage(`${t("notSupported")} (${t("errorCode")}: ${String(r.data.reason ?? "unsupported").slice(0, 40)})`);
+    // Why the AI declined is for us, not for the child: it is in the server log.
+    if (e === "unsupported") return setMessage(t("notSupported"));
     if (r.status === 429 || e === "limit") return setMessage(t("busy"));
     setMessage(`${t("error")} (${t("errorCode")}: ${String(r.data.code ?? r.status)})`);
   }

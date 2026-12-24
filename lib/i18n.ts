@@ -354,6 +354,7 @@ const S = {
   drillRule: { uz: "Avval qoida", ru: "Сначала правило", en: "First, the rule" },
   drillStart: { uz: "Tushunarli, o‘ynaymiz! 🎮", ru: "Понятно, играем! 🎮", en: "Got it, let's play! 🎮" },
   drillPick: { uz: "To‘g‘ri yozilishini tanla:", ru: "Выбери, как пишется правильно:", en: "Choose the right spelling:" },
+  drillPair: { uz: "Juftini top:", ru: "Найди пару:", en: "Find the pair:" },
   drillProgress: { uz: "{n} tadan {i}-so‘z", ru: "Слово {i} из {n}", en: "Word {i} of {n}" },
   drillRemember: { uz: "Qoidani esla:", ru: "Вспомни правило:", en: "Remember the rule:" },
   drillLater: { uz: "O‘tkazib yuborish — keyin qaytamiz", ru: "Пропустить — вернёмся потом", en: "Skip — we'll come back later" },

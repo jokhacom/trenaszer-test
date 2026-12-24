@@ -12,6 +12,11 @@ export function gapCount(text: string): number {
   return Math.max(choices, blanks);
 }
 
+/** "Соотнесите…", "Соедини слова…", "Match the words…": a pair to find for every word → a mini-game too. */
+export function isMatching(text: string): boolean {
+  return /соотнес|соотнос|соедини(?:те)?(?!\p{L})|(?:найди|подбери)(?:те)?\s+пар[уы](?!\p{L})|moslashtir|juftini top|juftlarini top|\bmatch (?:the|each|these|words|pictures)\b/iu.test(text);
+}
+
 /** Order of options without the right one always first, but the same every time for one word. */
 export function shuffleFor<T>(items: T[], seed: string): T[] {
   let h = 2166136261;

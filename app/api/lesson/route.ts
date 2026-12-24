@@ -25,7 +25,7 @@ export async function POST(req: Request) {
     /** The saved lesson's key from "My tasks": open it again without the AI. */
     key?: string;
   } | null;
-  // "drill": an exercise with many gaps of one kind → one rule + a mini-game.
+  // "drill": an exercise with many gaps of one kind, or pairs to match → one rule + a mini-game.
   const drill = body?.mode === "drill";
   const text = body?.text?.trim().slice(0, drill ? 4000 : 1500);
   const lang = LANGS.includes(body?.lang as Lang) ? (body!.lang as Lang) : null;
@@ -65,7 +65,10 @@ export async function POST(req: Request) {
     const ready = drill ? await getLesson(lessonKey) : undefined;
     if (ready && !("items" in ready)) return Response.json({ lesson: ready, key: lessonKey, cached: true });
     const result = await buildLesson(text, lang, grade, image);
-    if (!result.ok) return Response.json({ error: "unsupported", reason: result.reason }, { status: 422 });
+    if (!result.ok) {
+      console.warn("lesson declined", result.reason);
+      return Response.json({ error: "unsupported" }, { status: 422 });
+    }
     await putLesson(lessonKey, result.lesson);
     return Response.json({ lesson: result.lesson, key: lessonKey });
   } catch (e) {

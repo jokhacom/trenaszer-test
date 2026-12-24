@@ -61,7 +61,8 @@ Transcribe the printed task only. Ignore pencil or pen marks a child has already
 - One array item per task. "text" is the full task. Keep the task number if there is one ("№5. ...").
 - "title" is a very short name of the question for a button, 2–5 words, in the language given by the user (e.g. "Расстояние до Нукуса", "Nukusgacha masofa", "Distance to Nukus").
 - If one task asks several questions (for example, distances to several cities), make one item per question. Each item must be complete on its own: repeat the shared condition and write the numbers the child needs, including numbers that are shown only in a picture, diagram, number line or table (describe them in words, e.g. "Posts stand every 10 km; the post before Samarkand shows 150").
-- An exercise with many gaps or choices of one kind (insert a letter, choose the right spelling, put words in the right form): ONE item for the whole exercise with gaps = true. Text: the instruction, then the whole text with every gap exactly as printed ("Выбери правильный вариант. В су(б, бб)оту наша гру(п, пп)а..."). Title: the topic ("Двойные согласные"). For every other task gaps = false.
+- An exercise with many gaps or choices of one kind (insert a letter, choose the right spelling, put words in the right form): ONE item for the whole exercise with gaps = true. Text: the instruction, then the whole text with every gap exactly as printed ("Выбери правильный вариант. В су(б, бб)оту наша гру(п, пп)а..."). Title: the topic ("Двойные согласные"). For every other task except matching, gaps = false.
+- A matching exercise (join two columns, find the pair for every word: "Соотнесите нарицательные имена с собственными"): also ONE item for the whole exercise with gaps = true, however many pairs it has. Text: the instruction, then both groups in full, each on its own line ("Слева: кот, дядя, река... Справа: Нукус, Пушок, Амударья..."). Copy every word. Do not join the pairs yourself. If the book itself prints one joined pair as a sample, add it at the end ("Образец: ..."); leave out lines a child has drawn.
 - Do not solve anything and do not add hints.
 - If the photo is not a school task, or it is unreadable, set readable to false and return an empty list.
 ${STYLE}`;
@@ -76,7 +77,7 @@ First decide how the child will give the final answer (answer_kind):
 - "choice": the child picks one of 2–4 short options (choose a word, a letter, true/false, which animal…). Fill choices and correct_choice (0-based). Shuffle the options; the right one must not always be first.
 - "text": the child writes a short word or phrase (a missing letter, a word in the right form, an English word). Fill accepted with every correct spelling (2–5 variants if several are right).
 For spelling with a choice of letters ("су(б, бб)оту"), use "choice" with the full words as options ("суботу", "субботу"), never single letters. Never write the correct word in the hint, question, steps or pictures; explain the rule on a different word.
-If the task has several gaps, teach the first one only and set the answer for it.
+If the task has several gaps, pairs or words of one kind, teach the first one only, name it in "task", and set the answer for it (a pair is a "choice" with 3–4 options). A long exercise is never a reason to refuse.
 Fill the fields of the other kinds with empty values.
 
 Build a help ladder. The app shows the steps one by one, only when the child asks for help:
@@ -110,7 +111,7 @@ Also return:
 
 Set supported to false (and fill the other fields with empty values) when:
 - it is not a school task for grades 1–4, or it is unsafe or unrelated to studies;
-- the answer cannot be checked as one number, one choice or a short word (drawings, essays, opinions);
+- the answer, or the first part of a long exercise, cannot be checked as one number, one choice or a short word (drawings, essays, opinions);
 - the task text is unclear.
 In "reason" explain briefly in the output language.
 
@@ -505,7 +506,7 @@ export function checkLesson(raw: RawLesson, lang: Lang): LessonResult {
 const DRILL_SYSTEM = `You are Mirodil, a patient tutor for primary-school children (grades 1–4) in Uzbekistan.
 The product's main rule: the AI never does the homework for the child. The child must choose every answer.
 
-You receive an exercise with many gaps or choices of one kind (for example: choose б or бб in fifteen words), sometimes with a photo of the page. Turn it into one short lesson and a mini-game:
+You receive an exercise with many gaps or choices of one kind (for example: choose б or бб in fifteen words) or a matching exercise (join the words of two groups in pairs), sometimes with a photo of the page. The photo may be turned sideways. Set kind to "match" for a matching exercise and to "gaps" for every other one. Turn the exercise into one short lesson and a mini-game:
 - rule: the rule behind the exercise in 2–4 short, simple sentences, explained on words that are NOT in the exercise. If the exercise mixes several rules, name each briefly.
 - example_frames: 3–4 short slides working through one similar word that is NOT in the exercise: look at the word, recall the rule, choose.
 - items: one item per gap, in the order of the text (at most 25):
@@ -514,10 +515,17 @@ You receive an exercise with many gaps or choices of one kind (for example: choo
   - options: 2–4 FULL words, one per variant ("суботу", "субботу") — never single letters;
   - correct: the index of the right option (0-based); check it carefully;
   - hint: one short nudge for this word if the child chooses wrong (which rule, what to listen to or to check, a related word). Never the right word itself.
+For a matching exercise (kind "match") the same fields mean:
+  - items: one item per word of the first group, in the order of the page; no pair is left out, except a pair the book itself prints as a sample;
+  - prompt: the word of the first group exactly as printed ("река"); context: empty;
+  - options: 4 words of the second group exactly as printed (fewer only if the group is smaller): the right pair and others that clearly do NOT fit this word. If two words could fit ("кот" — "Пушок" or "Дружок"), choose the pairs so that every word of both groups is used once, and never offer the other fitting word as a wrong option;
+  - rule: what the two groups are and how to find a pair, shown on a pair that is NOT in the exercise;
+  - hint: what to think about ("Это имя человека, животного или место на карте?"), without the right pair.
 Never give an answer away in rule, example_frames or hints:
   - spelling gaps ("су(б, бб)оту"): never write a right word of the exercise;
+  - matching: never put a word of the exercise next to its pair;
   - choosing between different words (prepositions, endings, conjunctions): the rule may explain what each choice means ("«после» — later than something"), but never put a choice into a sentence or phrase of the exercise ("гуляем по улицам"), and a hint never names its own right choice.
-Set supported to false when the exercise is not like this (it has no gaps or choices, or the answers are not words), and explain briefly in reason.
+Set supported to false when the exercise is not like this (it has no gaps, choices or pairs, or the answers are not words or numbers), and explain briefly in reason.
 
 Write every text in the output language given by the user, except the words of the exercise, which stay as printed.
 ${STYLE}`;
@@ -527,6 +535,7 @@ const DRILL_SCHEMA = {
   properties: {
     supported: { type: "boolean" },
     reason: { type: "string" },
+    kind: { type: "string", enum: ["gaps", "match"] },
     subject: { type: "string", enum: ["math", "language", "reading", "english", "world"] },
     task: { type: "string" },
     rule: { type: "string" },
@@ -550,13 +559,14 @@ const DRILL_SCHEMA = {
       },
     },
   },
-  required: ["supported", "reason", "subject", "task", "rule", "example_frames", "items"],
+  required: ["supported", "reason", "kind", "subject", "task", "rule", "example_frames", "items"],
   additionalProperties: false,
 };
 
 export interface RawDrill {
   supported: boolean;
   reason: string;
+  kind?: Drill["kind"];
   subject: Subject;
   task: string;
   rule: string;
@@ -620,19 +630,32 @@ function giveaways(right: string, options: string[], prompt: string, context?: s
   return [before ? `${before} ${right}` : "", after ? `${right} ${after}` : ""].filter(Boolean);
 }
 
+/** In a matching exercise a sentence gives a pair away when it names both of its words. */
+function namesPair(text: string, prompt: string, right: string): boolean {
+  return text.split(/[.!?\n]+/).some((s) => hasWords(s, right) && hasWords(s, prompt));
+}
+
 /**
  * Checks the AI's mini-game: every item needs real options and a valid right
  * index, and no rule, slide or hint may give a right answer away.
  */
 export function checkDrill(raw: RawDrill, lang: Lang): DrillResult {
   if (!raw.supported) return { ok: false, reason: raw.reason || "unsupported" };
+  const match = raw.kind === "match";
   const items: DrillItem[] = [];
   for (const it of raw.items ?? []) {
-    const options = (it.options ?? []).map((o) => o.trim()).filter(Boolean);
-    if (!it.prompt?.trim() || options.length < 2 || options.length > 4 || !okInt(it.correct, 0, options.length - 1)) continue;
+    let options = (it.options ?? []).map((o) => o.trim()).filter(Boolean);
+    let correct = it.correct;
+    // The whole second column may come as options: the right pair and three others are enough.
+    if (match && options.length > 4 && okInt(correct, 0, options.length - 1)) {
+      const pair = options[correct];
+      options = [pair, ...shuffleFor(options.filter((o) => o !== pair), it.prompt ?? "").slice(0, 3)];
+      correct = 0;
+    }
+    if (!it.prompt?.trim() || options.length < 2 || options.length > 4 || !okInt(correct, 0, options.length - 1)) continue;
     if (new Set(options.map((o) => o.toLowerCase())).size !== options.length) continue;
     // Shuffle here too: models like to put the right word first.
-    const right = options[it.correct];
+    const right = options[correct];
     const shuffled = shuffleFor(options, it.prompt);
     items.push({
       prompt: it.prompt.trim(),
@@ -645,13 +668,16 @@ export function checkDrill(raw: RawDrill, lang: Lang): DrillResult {
   if (items.length < 2) return { ok: false, reason: "few-items" };
   items.splice(25);
 
-  const away = items.map((it) => giveaways(it.options[it.answer], it.options, it.prompt, it.context));
-  const leaks = (s: string) => away.some((list) => list.some((w) => hasWords(s, w)));
+  const away = match ? [] : items.map((it) => giveaways(it.options[it.answer], it.options, it.prompt, it.context));
+  const leaks = (s: string) =>
+    match
+      ? items.some((it) => namesPair(s, it.prompt, it.options[it.answer]))
+      : away.some((list) => list.some((w) => hasWords(s, w)));
   if (!raw.rule?.trim() || leaks(raw.rule)) return { ok: false, reason: "rule-leak" };
   // A hint is for its own word: naming the right choice there ("here we need «по»") gives it away.
   items.forEach((it) => {
     const right = it.options[it.answer];
-    if (it.hint && (leaks(it.hint) || (normalizeText(right).length >= 2 && hasWords(it.hint, right)))) it.hint = undefined;
+    if (it.hint && (leaks(it.hint) || (normalizeText(right).length >= (match ? 1 : 2) && hasWords(it.hint, right)))) it.hint = undefined;
   });
   const example: Frame[] = (raw.example_frames ?? [])
     .map((f) => f?.text?.trim())
@@ -662,6 +688,7 @@ export function checkDrill(raw: RawDrill, lang: Lang): DrillResult {
     ok: true,
     drill: {
       id: `drill:${raw.task}`,
+      ...(match ? { kind: "match" as const } : {}),
       lang,
       subject: raw.subject,
       task: raw.task?.trim() || items.map((it) => it.prompt).join(", "),
