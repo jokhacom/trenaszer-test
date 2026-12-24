@@ -111,6 +111,12 @@ export function recordPhotoTask(solved: boolean, maxLevel: number) {
   award(candiesFor(solved, maxLevel));
 }
 
+/** Tasks solved by the child and stories read, in all the time. */
+export function solvedCount(): number {
+  const stats = [...Object.values(loadProgress()), loadPhotoStat()];
+  return stats.reduce((n, s) => n + (s?.selfSolved ?? 0), 0) + loadReading().stories;
+}
+
 /** Topics the child handles well: mostly solved without the "together" step. */
 export function strongTopics(grade: Grade): Topic[] {
   const all = loadProgress();

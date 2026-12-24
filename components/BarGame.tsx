@@ -8,7 +8,6 @@ import { recordResult } from "@/lib/progress";
 import type { BarSpec, Grade, Lang, Topic } from "@/lib/types";
 import { fmt } from "@/lib/words";
 import BarDiagram from "./BarDiagram";
-import Celebrate from "./Celebrate";
 import Listen from "./Listen";
 import Mirodil from "./Mirodil";
 
@@ -98,10 +97,9 @@ export default function BarGame({ lang, grade }: { lang: Lang; grade: Grade }) {
 
   return (
     <div className="stack">
-      {stage === "done" && <Celebrate />}
       <div className="task-card">
         <div className="row" style={{ justifyContent: "space-between", marginBottom: 6 }}>
-          <span className="muted" style={{ fontWeight: 800 }}>{tr(lang, "yourTask")}</span>
+          <span className="muted" style={{ fontWeight: 600 }}>{tr(lang, "yourTask")}</span>
           <Listen text={lesson.task} lang={lang} label />
         </div>
         <div className="task-text long">{lesson.task}</div>
@@ -134,7 +132,7 @@ export default function BarGame({ lang, grade }: { lang: Lang; grade: Grade }) {
       {stage === "op" && (
         <div className="options">
           {ops.map((o) => (
-            <button key={o.sign} className="btn btn-blue" onClick={() => pickOp(o.sign)}>
+            <button key={o.sign} className="option" onClick={() => pickOp(o.sign)}>
               {o.sign} {o.name[lang]}
             </button>
           ))}

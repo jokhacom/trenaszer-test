@@ -8,7 +8,6 @@ import { loadProgress, recordResult, sessionTopics, weakTopics } from "@/lib/pro
 import { warmUpFor } from "@/lib/readiness";
 import { stopSpeaking } from "@/lib/speech";
 import type { Grade, Lang, Topic } from "@/lib/types";
-import Celebrate from "./Celebrate";
 import Ladder, { type Game, type LadderResult } from "./Ladder";
 import Loom from "./Loom";
 import Mirodil from "./Mirodil";
@@ -61,7 +60,6 @@ export default function Session({ lang, grade, onHome, onGame }: { lang: Lang; g
     const nextTopic = weakTopics(grade)[0];
     return (
       <div className="stack">
-        <Celebrate />
         <Loom done={results.length} total={results.length} label={tr(lang, "sessionDone")} />
         <div className="card stack" style={{ textAlign: "center", justifyItems: "center" }}>
           <Mirodil size={110} mood={self === results.length ? "cheer" : "praise"} />
@@ -69,7 +67,7 @@ export default function Session({ lang, grade, onHome, onGame }: { lang: Lang; g
           <div className="stars" aria-hidden>
             {"⭐".repeat(Math.max(self, 1))}
           </div>
-          <p style={{ margin: 0, fontWeight: 800 }}>
+          <p style={{ margin: 0, fontWeight: 600 }}>
             {tr(lang, "sessionSolved")} {self} / {results.length}
           </p>
           <b>{tr(lang, "summaryPractised")}</b>
@@ -90,11 +88,11 @@ export default function Session({ lang, grade, onHome, onGame }: { lang: Lang; g
 
   return (
     <div className="stack">
-      <Loom done={Math.max(i, results.length)} total={lessons.length} label={`${i + 1} / ${lessons.length}`} />
+      <Loom done={Math.max(i, results.length)} total={lessons.length} label={`${i + 1} / ${lessons.length}`} word={tr(lang, "yourTask")} at={i + 1} />
       {warmUp && i === 0 && (
-        <div className="bubble">
-          🤸 {tr(lang, "warmUp")}
-        </div>
+        <p className="muted" style={{ margin: 0, fontSize: 16 }}>
+          {tr(lang, "warmUp")}
+        </p>
       )}
       {lessons.slice(0, reached + 1).map((lesson, j) => (
         <div key={j} hidden={j !== i}>

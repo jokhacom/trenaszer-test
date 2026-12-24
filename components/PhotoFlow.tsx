@@ -338,7 +338,7 @@ export default function PhotoFlow({
             return (
               <button
                 key={i}
-                className={`btn ${solved ? "btn-light" : "btn-blue"} btn-wide`}
+                className="btn btn-light btn-wide"
                 style={{ justifyContent: "space-between", textAlign: "left", minHeight: tasks.length > 6 ? 56 : 68 }}
                 onClick={() => {
                   setCurrent(i);
@@ -396,7 +396,7 @@ export default function PhotoFlow({
             📷 {t("takePhoto")}
           </button>
           <div className="card stack">
-            <label htmlFor="typed" style={{ fontWeight: 800 }}>
+            <label htmlFor="typed" style={{ fontWeight: 600 }}>
               ✏️ {t("orType")}
             </label>
             <form
@@ -450,7 +450,7 @@ function MyTasks({ lang, list, onOpen }: { lang: Lang; list: HistoryEntry[]; onO
   const shown = all ? list : list.slice(0, 5);
   return (
     <section className="card stack">
-      <h2 style={{ margin: 0 }}>🕘 {tr(lang, "myTasks")}</h2>
+      <h2 style={{ margin: 0 }}>{tr(lang, "myTasks")}</h2>
       <p className="muted" style={{ margin: 0, fontSize: 15 }}>
         {tr(lang, "myTasksNote")}
       </p>

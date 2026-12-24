@@ -43,7 +43,6 @@ export default function ParentReport({
   lang,
   grade,
   onPractice,
-  onHome,
   cloud,
   notice,
   askPassword,
@@ -59,7 +58,6 @@ export default function ParentReport({
   /** A message after the login link brought the parent back. */
   notice?: string | null;
   onPractice: (l: Lesson) => void;
-  onHome: () => void;
 }) {
   const t = (k: Parameters<typeof tr>[1]) => tr(lang, k);
   const [r, setR] = useState<Report | null>(null);
@@ -71,8 +69,6 @@ export default function ParentReport({
 
   return (
     <div className="stack">
-      <h1>👨‍👩‍👧 {t("parentTitle")}</h1>
-
       {empty ? (
         <div className="mirodil-row">
           <Mirodil size={64} />
@@ -100,21 +96,21 @@ export default function ParentReport({
 
           {r.strong.length > 0 && (
             <section className="card stack">
-              <h2>✅ {t("parentGood")}</h2>
+              <h2>{t("parentGood")}</h2>
               <p style={{ margin: 0 }}>{names(r.strong)}</p>
             </section>
           )}
 
           {r.feelsHard.length > 0 && (
             <section className="card stack">
-              <h2>💬 {t("parentFeelsHard")}</h2>
+              <h2>{t("parentFeelsHard")}</h2>
               <p style={{ margin: 0 }}>{names(r.feelsHard)}</p>
             </section>
           )}
 
           {r.weak.length > 0 && (
             <section className="card stack">
-              <h2>🔁 {t("parentHard")}</h2>
+              <h2>{t("parentHard")}</h2>
               <p style={{ margin: 0 }}>{names(r.weak)}</p>
               <h3>{t("parentPractice")}</h3>
               <p className="muted" style={{ margin: 0 }}>
@@ -122,7 +118,7 @@ export default function ParentReport({
               </p>
               <div className="stack">
                 {r.weak.slice(0, 3).map((x) => (
-                  <button key={x} className="btn btn-blue btn-wide" style={{ justifyContent: "space-between" }} onClick={() => onPractice(makeLesson(x, lang, grade))}>
+                  <button key={x} className="btn btn-light btn-wide" style={{ justifyContent: "space-between" }} onClick={() => onPractice(makeLesson(x, lang, grade))}>
                     <span>{TOPIC_NAMES[x][lang]}</span>
                     <span aria-hidden>→</span>
                   </button>
@@ -145,9 +141,6 @@ export default function ParentReport({
       <p className="muted" style={{ margin: 0, fontSize: 15 }}>
         🔒 {t(cloud && loadSession() ? "parentPrivacyCloud" : "parentPrivacy")}
       </p>
-      <button className="btn btn-light" onClick={onHome}>
-        ← {t("home")}
-      </button>
     </div>
   );
 }

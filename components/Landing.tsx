@@ -178,7 +178,7 @@ export default function Landing() {
           </ul>
         </div>
         <div className="lp-hero-visual">
-          <Rosette size={460} colors={["#e8b84a", "#b92d42", "#46549a"]} />
+          <Rosette size={460} colors={["#d6ac58", "#b96a5a", "#526d91"]} />
           <PhoneDemo t={t} />
           <span className="lp-mascot" aria-hidden>
             <Mirodil size={120} mood="wave" />

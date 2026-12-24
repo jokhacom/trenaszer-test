@@ -1,56 +1,28 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
+import Icon, { type IconName } from "./Icon";
 
-export type SpoolIcon = "photo" | "session" | "bar" | "bonds" | "times" | "read";
+/** The thread colours of the activities, from the atlas. */
+export const THREADS = { violet: "#7655a6", indigo: "#526d91", jade: "#5f8a63", saffron: "#c1902f", terracotta: "#b0604f", turquoise: "#4b8488" };
 
-const ICONS: Record<SpoolIcon, ReactNode> = {
-  photo: (
-    <>
-      <path d="M4 8h4l2-3h4l2 3h4v11H4z" />
-      <circle cx="12" cy="13" r="3.4" />
-    </>
-  ),
-  session: (
-    <>
-      <circle cx="12" cy="13" r="8" />
-      <path d="M12 9v4l3 2M9 2h6" />
-    </>
-  ),
-  bar: <path d="M3 6h18v5H3zM3 14h11v5H3zM12 6v5" />,
-  bonds: <path d="M4 11l8-7 8 7v9H4zM12 13v7M4 13h16" />,
-  times: <path d="M6 6l12 12M18 6L6 18" />,
-  read: <path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14" />,
-};
-
-/** One thing to do on the home screen: a spool, whose own thread comes down from the cloth. */
-export default function Spool({
-  icon,
-  color,
-  place,
-  of,
-  title,
-  text,
-  onOpen,
-}: {
-  icon: SpoolIcon;
-  color: string;
-  place: number;
-  of: number;
-  title: string;
-  text: string;
-  onOpen: () => void;
-}) {
+/** A wooden spool wound with thread, the sign of one activity. */
+export default function Spool({ icon, color, size = 72 }: { icon?: IconName; color: string; size?: number }) {
   return (
-    <button className="spool" style={{ "--c": color, "--row": place, "--lane": of - 1 - place } as CSSProperties} onClick={onOpen}>
-      <span className="spool-thread" aria-hidden />
-      <span className="spool-body" aria-hidden>
-        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          {ICONS[icon]}
-        </svg>
-      </span>
-      <span className="spool-words">
-        <b>{title}</b>
-        <span>{text}</span>
-      </span>
-    </button>
+    <span className="spool" style={{ width: size, height: size * 1.1, "--c": color } as CSSProperties} aria-hidden>
+      <svg viewBox="0 0 100 110" width="100%" height="100%">
+        <path d="M18 24h64v62H18z" fill="var(--c)" />
+        <path d="M18 24h12v62H18zM76 24h6v62h-6z" fill="#000" opacity=".1" />
+        <path d="M18 32q32 7 64 0M18 41q32 7 64 0M18 50q32 7 64 0M18 59q32 7 64 0M18 68q32 7 64 0M18 77q32 7 64 0" fill="none" stroke="#fff" strokeWidth="1.6" opacity=".28" />
+        <path d="M8 86q42-9 84 0v9q0 11-42 11T8 95z" fill="#c98c4e" />
+        <path d="M8 86q42-9 84 0q-4 9-42 9T8 86z" fill="#e3b27a" />
+        <path d="M8 14v8q0 10 42 10t42-10v-8z" fill="#c98c4e" />
+        <ellipse cx="50" cy="14" rx="42" ry="11" fill="#e3b27a" />
+        <ellipse cx="50" cy="13" rx="11" ry="3.6" fill="#8f5b2c" />
+      </svg>
+      {icon && (
+        <span className="spool-icon">
+          <Icon name={icon} size={Math.round(size * 0.42)} />
+        </span>
+      )}
+    </span>
   );
 }

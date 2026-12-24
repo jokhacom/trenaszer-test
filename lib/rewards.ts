@@ -125,7 +125,7 @@ export function award(candies: number, today = new Date().toISOString().slice(0,
   const added = candies + (dayBonus ? 2 : 0);
   const after: Rewards = { candies: before.candies + added, bonusDay: today };
   write(after);
-  weaveRow(today);
+  weaveRow();
   const oldStickers = stickersFor(before.candies).length;
   const newLevel = levelOf(after.candies);
   const a: Award = {

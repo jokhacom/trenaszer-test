@@ -7,7 +7,7 @@ import Motion from "@/components/Motion";
 
 const rubik = Rubik({
   subsets: ["latin", "latin-ext", "cyrillic"],
-  weight: ["400", "700", "800"],
+  weight: ["400", "500", "600"],
   variable: "--font-main",
 });
 
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#ffffff",
+  themeColor: "#faf9f6",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

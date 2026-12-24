@@ -27,9 +27,23 @@ const S = {
   start: { uz: "Boshladik!", ru: "Начинаем!", en: "Let's go!" },
 
   // Home
-  homeHello: { uz: "Bugun nima qilamiz?", ru: "Что будем делать сегодня?", en: "What shall we do today?" },
-  wovenNone: { uz: "Masalani yech, atlasning birinchi qatori to‘qiladi", ru: "Реши задачу, и соткётся первый ряд атласа", en: "Solve a task to weave the first row of atlas" },
-  wovenToday: { uz: "Bugun to‘qilgan qatorlar: {n}", ru: "Соткано рядов за сегодня: {n}", en: "Rows woven today: {n}" },
+  navHome: { uz: "Bosh sahifa", ru: "Главная", en: "Home" },
+  navLessons: { uz: "Darslar", ru: "Уроки", en: "Lessons" },
+  navRewards: { uz: "Yutuqlar", ru: "Достижения", en: "Rewards" },
+  navParents: { uz: "Ota-onalar", ru: "Родителям", en: "Parents" },
+  greet: { uz: "Assalomu alaykum! Men — Mirodil!", ru: "Ассалому алайкум! Я — Миродил!", en: "Assalomu alaykum! I'm Mirodil!" },
+  greetMore: {
+    uz: "Keling, birga o‘rganamiz va bilimlar atlasini to‘qiymiz!",
+    ru: "Давай учиться и ткать наш атлас знаний!",
+    en: "Let's learn and weave our atlas of knowledge!",
+  },
+  atlasTitle: { uz: "Bilimlar atlasi", ru: "Твой атлас знаний", en: "Your atlas of knowledge" },
+  atlasRows: { uz: "Yechilgan masalalar", ru: "Решено задач", en: "Tasks solved" },
+  atlasFinished: { uz: "To‘qib bo‘lingan atlaslar: {n}", ru: "Готовых полотен атласа: {n}", en: "Finished atlas cloths: {n}" },
+  pickActivity: { uz: "Mashg‘ulotni tanla", ru: "Выбери занятие", en: "Choose an activity" },
+  photoShort: { uz: "Suratdan masala", ru: "Задача по фото", en: "Photo task" },
+  games: { uz: "O‘yinlar", ru: "Игры", en: "Games" },
+  anySubject: { uz: "Istalgan fan", ru: "Любой предмет", en: "Any subject" },
   photoTitle: { uz: "Masalani suratga ol", ru: "Сфотографируй задачу", en: "Take a photo of a problem" },
   photoDesc: { uz: "Bitta masala ham bo‘ladi", ru: "Можно даже одну задачу", en: "Even just one problem" },
   sessionTitle: { uz: "10 daqiqalik dars", ru: "Занятие на 10 минут", en: "10-minute lesson" },
@@ -256,7 +270,7 @@ const S = {
   },
   afterEasy: { uz: "Zo‘r! Demak, qiyinroq masalalarga tayyorsan.", ru: "Отлично! Значит, ты готов к задачам посложнее.", en: "Great! Then you are ready for harder ones." },
   afterOk: { uz: "Aytganing uchun rahmat!", ru: "Спасибо, что рассказал!", en: "Thanks for telling me!" },
-  stuckGame: { uz: "🎮 Keling, boshqacha — o‘yinda urinib ko‘ramiz", ru: "🎮 Давай попробуем по-другому — в игре", en: "🎮 Let's try another way — a game" },
+  stuckGame: { uz: "Keling, boshqacha — o‘yinda urinib ko‘ramiz", ru: "Давай попробуем по-другому — в игре", en: "Let's try another way — a game" },
 
   // Times tables ({a}, {b}, {a1}, {c} are filled in by the app)
   timesTitle: { uz: "Ko‘paytirish jadvali", ru: "Таблица умножения", en: "Times tables" },
@@ -359,7 +373,7 @@ const S = {
 
   // One rule + a mini-game ({i}, {n}, {a}, {k} are filled in by the app)
   drillRule: { uz: "Avval qoida", ru: "Сначала правило", en: "First, the rule" },
-  drillStart: { uz: "Tushunarli, o‘ynaymiz! 🎮", ru: "Понятно, играем! 🎮", en: "Got it, let's play! 🎮" },
+  drillStart: { uz: "Tushunarli, o‘ynaymiz!", ru: "Понятно, играем!", en: "Got it, let's play!" },
   drillPick: { uz: "To‘g‘ri yozilishini tanla:", ru: "Выбери, как пишется правильно:", en: "Choose the right spelling:" },
   drillPair: { uz: "Juftini top:", ru: "Найди пару:", en: "Find the pair:" },
   drillProgress: { uz: "{n} tadan {i}-so‘z", ru: "Слово {i} из {n}", en: "Word {i} of {n}" },

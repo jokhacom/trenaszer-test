@@ -9,7 +9,6 @@ import { award } from "@/lib/rewards";
 import { answerOf, choicesFor, factKey, makeFact, missedFacts, saveMissed, scaleOf, suitsGrade, tablesFor, type Fact } from "@/lib/times";
 import type { Grade, Lang } from "@/lib/types";
 import { fmt } from "@/lib/words";
-import Celebrate from "./Celebrate";
 import type { Mood } from "@/lib/mirodil";
 import Loom from "./Loom";
 import Mirodil from "./Mirodil";
@@ -51,7 +50,7 @@ export default function TimesGame({ lang, grade, onHome }: { lang: Lang; grade: 
   const [repeated, setRepeated] = useState(false);
   const [done, setDone] = useState(false);
   const [finished, setFinished] = useState(false);
-  const [note, setNote] = useState<{ text: string; good?: boolean; sticker?: string } | null>(null);
+  const [note, setNote] = useState<{ text: string; good?: boolean } | null>(null);
   const [mood, setMood] = useState<Mood>("happy");
   const seed = useRef(0);
 
@@ -87,7 +86,7 @@ export default function TimesGame({ lang, grade, onHome }: { lang: Lang; grade: 
       setDone(true);
       setMood("cheer");
       if (wrong === 0) setFirstTry((x) => x + 1);
-      setNote({ text: vary(PRAISE[lang], seed.current++), good: true, sticker: vary(["🎉", "🌟", "👏", "💪", "🚀"], seed.current++) });
+      setNote({ text: vary(PRAISE[lang], seed.current++), good: true });
       return;
     }
     if (wrong === 0) setMissed((m) => [...m, fact]);
@@ -119,7 +118,6 @@ export default function TimesGame({ lang, grade, onHome }: { lang: Lang; grade: 
   if (!tables) {
     return (
       <div className="stack">
-        <h1>✖️ {t("timesTitle")}</h1>
         <div className="mirodil-row">
           <Mirodil size={64} />
           <div className="bubble">{t("timesPick")}</div>
@@ -134,9 +132,6 @@ export default function TimesGame({ lang, grade, onHome }: { lang: Lang; grade: 
             {t("timesAll")}
           </button>
         </div>
-        <button className="btn btn-light" onClick={onHome}>
-          ← {t("home")}
-        </button>
       </div>
     );
   }
@@ -144,7 +139,6 @@ export default function TimesGame({ lang, grade, onHome }: { lang: Lang; grade: 
   if (finished) {
     return (
       <div className="stack">
-        <Celebrate />
         <div className="mirodil-row">
           <Mirodil size={80} mood={firstTry === ROUND ? "cheer" : "praise"} />
           <div className="bubble bubble-good">
@@ -152,7 +146,7 @@ export default function TimesGame({ lang, grade, onHome }: { lang: Lang; grade: 
           </div>
         </div>
         <button className="btn btn-primary btn-wide" onClick={() => start(tables)}>
-          🔁 {t("again")}
+          {t("again")}
         </button>
         <button className="btn btn-light" onClick={() => setTables(null)}>
           {t("timesPick")}
@@ -171,7 +165,6 @@ export default function TimesGame({ lang, grade, onHome }: { lang: Lang; grade: 
 
   return (
     <div className="stack">
-      <h1>✖️ {t("timesTitle")}</h1>
       <Loom done={pos} total={queue.length} label={`${pos + 1} / ${queue.length}`} />
       <div className="task-card" style={{ textAlign: "center" }}>
         <div className="task-text">{question}</div>
@@ -179,7 +172,7 @@ export default function TimesGame({ lang, grade, onHome }: { lang: Lang; grade: 
       </div>
       <div className="options">
         {choices.map((n) => (
-          <button key={n} className="btn btn-blue" style={{ minHeight: 64, fontSize: 24 }} onClick={() => choose(n)} disabled={done}>
+          <button key={n} className="option" onClick={() => choose(n)} disabled={done}>
             {fmt(n)}
           </button>
         ))}
@@ -189,13 +182,6 @@ export default function TimesGame({ lang, grade, onHome }: { lang: Lang; grade: 
           <Mirodil size={56} mood={mood} />
           <div className={`bubble${note.good ? " bubble-good" : ""}`} style={{ whiteSpace: "pre-line" }}>
             {note.text}
-            {note.sticker && (
-              <div>
-                <span className="sticker-pop" aria-hidden>
-                  {note.sticker}
-                </span>
-              </div>
-            )}
           </div>
         </div>
       )}
@@ -204,9 +190,6 @@ export default function TimesGame({ lang, grade, onHome }: { lang: Lang; grade: 
           {t("next")} →
         </button>
       )}
-      <button className="btn btn-light" onClick={onHome}>
-        ← {t("home")}
-      </button>
     </div>
   );
 }

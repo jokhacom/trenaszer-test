@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { GENTLE_WRONG, PRAISE, tr, type Key } from "@/lib/i18n";
 import { matchesText } from "@/lib/answers";
 import { classifyInput, sameNumber, vary, WRONG_BEFORE_STEP_UP, type Level } from "@/lib/ladder";
@@ -10,9 +10,9 @@ import { recordFeel, recordWay, type Feel, type Way } from "@/lib/reflect";
 import { award } from "@/lib/rewards";
 import { speak, stopSpeaking } from "@/lib/speech";
 import type { Frame, Grade, Lang, Lesson, Step, Visual as V } from "@/lib/types";
-import Celebrate from "./Celebrate";
 import Slides from "./Slides";
 import Visual from "./Visual";
+import Icon from "./Icon";
 import Listen from "./Listen";
 import type { Mood } from "@/lib/mirodil";
 import Mirodil from "./Mirodil";
@@ -44,6 +44,9 @@ const FEELS: [Feel, Key][] = [
   ["hard", "feelHard"],
 ];
 
+/** Under the size at which Mirodil moves: he stands still beside a task. */
+const LESSON_MIRODIL = 71;
+
 interface Msg {
   from: "mirodil" | "kid";
   text: string;
@@ -52,12 +55,7 @@ interface Msg {
   frames?: Frame[];
   visual?: V;
   good?: boolean;
-  /** A big sticker Mirodil sends with praise. */
-  sticker?: string;
 }
-
-/** Stickers Mirodil sends when the child solves a task. */
-const REACTIONS = ["🎉", "👏", "🌟", "💪", "🥳", "🏆", "🦁", "🚀"];
 
 type Pending = { kind: "question" } | { kind: "together"; i: number } | null;
 
@@ -115,6 +113,9 @@ export default function Ladder({
   const [feel, setFeel] = useState<Feel | null>(null);
   const game = onGame ? gameFor(lesson) : null;
   const [input, setInput] = useState("");
+  // The answer card the child has chosen; it is answered with "Check".
+  const [picked, setPicked] = useState<number | null>(null);
+  const form = useId();
   const [mood, setMood] = useState<Mood>("happy");
   const reported = useRef(false);
   const bottom = useRef<HTMLDivElement>(null);
@@ -134,7 +135,7 @@ export default function Ladder({
       lastSpoken.current = i;
       speak([m.text, ...(m.lines ?? [])].join(". "), lang);
     }
-    bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    if (i > 0) bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [msgs, grade, lang]);
 
   useEffect(() => () => stopSpeaking(), []);
@@ -146,7 +147,10 @@ export default function Ladder({
     onDone(r);
   }
 
-  const say = (...m: Msg[]) => setMsgs((xs) => [...xs, ...m]);
+  const say = (...m: Msg[]) => {
+    setPicked(null);
+    setMsgs((xs) => [...xs, ...m]);
+  };
 
   function stepPrompt(s: Step): Msg {
     return { from: "mirodil", text: s.prompt, visual: s.visual };
@@ -195,7 +199,6 @@ export default function Ladder({
       from: "mirodil",
       good: true,
       text: `${vary(PRAISE[lang], seed.current++)} ${t(helpUsed === 0 ? "praiseAlone" : helpUsed < 3 ? "praiseAfterHelp" : "praiseTogether")}`,
-      sticker: vary(REACTIONS, seed.current++),
     });
     report({ solved: true, maxLevel: helpUsed });
   }
@@ -280,30 +283,30 @@ export default function Ladder({
   // Buttons instead of typing: a step with options, or a "choice" lesson's final answer.
   const options =
     (pending?.kind === "question" ? lesson.question.options : pending?.kind === "together" ? lesson.together[pending.i].options : undefined) ??
-    (!pending && kind === "choice" ? (lesson.choices ?? []).map((label, value) => ({ label, value })) : undefined);
+    (!solved && !pending && kind === "choice" ? (lesson.choices ?? []).map((label, value) => ({ label, value })) : undefined);
   const step: Step | null =
     pending?.kind === "question" ? lesson.question : pending?.kind === "together" ? lesson.together[pending.i] : null;
-  const isLong = lesson.task.length > 40;
+  // The first words stand beside the big Mirodil, the rest of the talk under the task.
+  const [first, ...talk] = msgs;
   // Mirodil's face stands by the last of the messages in a row.
-  const hasFace = (i: number) => i === msgs.length - 1 || msgs[i + 1]?.from === "kid";
+  const hasFace = (i: number) => i === talk.length - 1 || talk[i + 1]?.from === "kid";
   const ownPicture: V | undefined = lesson.own ?? (lesson.bar ? { kind: "bar", spec: lesson.bar } : undefined);
 
   return (
     <div className="stack">
-      {solved && <Celebrate />}
-      <div className="task-card">
-        <div className="row" style={{ justifyContent: "space-between", marginBottom: 6 }}>
-          <span className="muted" style={{ fontWeight: 800 }}>
-            {t("yourTask")}
-          </span>
-          <Listen text={lesson.task} lang={lang} label />
-        </div>
-        <div className={`task-text${isLong ? " long" : ""}`}>{lesson.task}</div>
-        {levelIndex > 0 && ownPicture && <Visual v={ownPicture} lang={lang} />}
+      <div className="mirodil-row lesson-top">
+        <Mirodil size={LESSON_MIRODIL} mood={mood} />
+        <div className="bubble">{first.text}</div>
       </div>
+      <div className="task-card">
+        <div className="task-head">
+          <div className={`task-text${lesson.task.length > 40 ? " long" : lesson.task.length <= 16 ? " short" : ""}`}>{lesson.task}</div>
+          <Listen text={lesson.task} lang={lang} />
+        </div>
+        {levelIndex > 0 && ownPicture && <Visual v={ownPicture} lang={lang} />}
 
-      <div className="chat" aria-live="polite">
-        {msgs.map((m, i) =>
+        <div className={`chat${talk.length ? "" : " empty"}`} aria-live="polite">
+        {talk.map((m, i) =>
           m.from === "kid" ? (
             <div key={i} className="bubble bubble-kid">
               {m.text}
@@ -314,13 +317,6 @@ export default function Ladder({
               <div className={`bubble${m.good ? " bubble-good" : ""}`}>
                 {m.title && <span className="bubble-title">{m.title}</span>}
                 {m.text}
-                {m.sticker && (
-                  <div>
-                    <span className="sticker-pop" aria-hidden>
-                      {m.sticker}
-                    </span>
-                  </div>
-                )}
                 {m.frames && <Slides frames={m.frames} lang={lang} autoSpeak={grade === 1} />}
                 {m.visual && <Visual v={m.visual} lang={lang} />}
                 {m.lines && (
@@ -340,49 +336,73 @@ export default function Ladder({
             </div>
           ),
         )}
-        <div ref={bottom} />
+          <div ref={bottom} />
+        </div>
+
+        {options ? (
+          <div className="options" role="group" aria-label={t("tryChoose")}>
+            {options.map((o) => (
+              <button key={o.value} type="button" className={`option${picked === o.value ? " on" : ""}`} aria-pressed={picked === o.value} onClick={() => setPicked(o.value)}>
+                {o.label}
+              </button>
+            ))}
+          </div>
+        ) : solved && kind === "choice" ? (
+          <div className="options">
+            {(lesson.choices ?? []).map((label, value) => (
+              <button key={value} type="button" className={`option${value === lesson.answer ? " right" : ""}`} disabled>
+                {label}
+                {value === lesson.answer && <Icon name="check" size={22} />}
+              </button>
+            ))}
+          </div>
+        ) : solved ? null : (
+          <form
+            id={form}
+            onSubmit={(e) => {
+              e.preventDefault();
+              submit(input);
+            }}
+          >
+            <input
+              className="answer-input"
+              inputMode="text"
+              autoComplete="off"
+              placeholder={t("answerPlaceholder")}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              aria-label={t("answerPlaceholder")}
+            />
+          </form>
+        )}
       </div>
 
       {!solved && (
         <div className="stack">
-          {options ? (
-            <div className="options">
-              {options.map((o) => (
-                <button key={o.value} className="btn btn-blue" onClick={() => answerNumber(o.value, o.label)}>
-                  {o.label}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <form
-              className="answer-row"
-              onSubmit={(e) => {
-                e.preventDefault();
-                submit(input);
-              }}
-            >
-              <input
-                className="answer-input"
-                inputMode="text"
-                autoComplete="off"
-                placeholder={t("answerPlaceholder")}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                aria-label={t("answerPlaceholder")}
-              />
-              <button className="btn btn-primary" type="submit" disabled={!input.trim()}>
-                {t("check")}
+          <div className="action-row">
+            <button className="round-btn hint-btn" onClick={() => stepUp()} aria-label={t("helpMe")} title={t("helpMe")}>
+              <Icon name="bulb" size={28} />
+            </button>
+            {options ? (
+              <button
+                className="btn btn-primary"
+                disabled={picked === null}
+                onClick={() => {
+                  const o = options.find((x) => x.value === picked);
+                  if (o) answerNumber(o.value, o.label);
+                }}
+              >
+                {t("check")} <Icon name="arrow" />
               </button>
-            </form>
-          )}
-          <div className="row">
-            <button className="btn btn-light" onClick={() => stepUp()} style={{ flex: 1 }}>
-              🙋 {t("helpMe")}
-            </button>
-            <button className="btn btn-light" onClick={() => submit(t("dontKnow"))} style={{ flex: 1 }}>
-              🤔 {t("dontKnow")}
-            </button>
+            ) : (
+              <button className="btn btn-primary" type="submit" form={form} disabled={!input.trim()}>
+                {t("check")} <Icon name="arrow" />
+              </button>
+            )}
           </div>
+          <button className="link-btn dont-know" onClick={() => submit(t("dontKnow"))}>
+            {t("dontKnow")}
+          </button>
           {game && (ups >= 2 || paused) && (
             <button className="btn btn-pink btn-wide" onClick={() => onGame!(game)}>
               {t("stuckGame")}
@@ -435,7 +455,7 @@ export default function Ladder({
             say({ from: "mirodil", title: t("otherWayTitle"), text: lesson.otherWay! });
           }}
         >
-          💡 {t("otherWayAsk")}
+          {t("otherWayAsk")}
         </button>
       )}
 

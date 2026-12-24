@@ -8,7 +8,6 @@ import { recordReading } from "@/lib/progress";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { storiesFor, type Story } from "@/lib/stories";
 import type { Grade, Lang } from "@/lib/types";
-import Celebrate from "./Celebrate";
 import Listen from "./Listen";
 import Loom from "./Loom";
 import Mirodil from "./Mirodil";
@@ -18,7 +17,7 @@ import Mirodil from "./Mirodil";
  * then questions about it. A wrong answer highlights the sentence to reread —
  * Mirodil never names the right option.
  */
-export default function ReadTogether({ lang, grade, onHome }: { lang: Lang; grade: Grade; onHome: () => void }) {
+export default function ReadTogether({ lang, grade }: { lang: Lang; grade: Grade }) {
   const [story, setStory] = useState<Story | null>(null);
   // From a story back to the list.
   useBackSteps(1, story ? 1 : 0, () => setStory(null));
@@ -32,7 +31,7 @@ export default function ReadTogether({ lang, grade, onHome }: { lang: Lang; grad
         </div>
         <div className="stack">
           {storiesFor(grade).map((s) => (
-            <button key={s.id} className="btn btn-blue btn-wide" style={{ justifyContent: "space-between", minHeight: 76 }} onClick={() => setStory(s)}>
+            <button key={s.id} className="list-card" onClick={() => setStory(s)}>
               <span>
                 <span style={{ fontSize: 30, marginRight: 10 }}>{s.emoji}</span>
                 {s.text[lang].title}
@@ -41,9 +40,6 @@ export default function ReadTogether({ lang, grade, onHome }: { lang: Lang; grad
             </button>
           ))}
         </div>
-        <button className="btn btn-light" onClick={onHome}>
-          ← {tr(lang, "home")}
-        </button>
       </div>
     );
   }
@@ -109,7 +105,6 @@ function StoryView({ story, lang, grade, onBack }: { story: Story; lang: Lang; g
 
   return (
     <div className="stack">
-      {stage === "done" && <Celebrate />}
       <div className="task-card">
         <div className="row" style={{ justifyContent: "space-between", marginBottom: 6 }}>
           <h2>
@@ -163,7 +158,7 @@ function StoryView({ story, lang, grade, onBack }: { story: Story; lang: Lang; g
             {order.map((i) => (
               <button
                 key={i}
-                className={`btn ${wrongHere.includes(i) ? "btn-light" : "btn-blue"} btn-wide`}
+                className="option"
                 disabled={wrongHere.includes(i)}
                 onClick={() => answer(i)}
               >

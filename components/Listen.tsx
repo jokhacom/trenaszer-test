@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { tr } from "@/lib/i18n";
 import { canSpeak, onVoicesReady, speak } from "@/lib/speech";
 import type { Lang } from "@/lib/types";
+import Icon from "./Icon";
 
 export function useVoice(lang: Lang): boolean {
   const [ok, setOk] = useState(false);
@@ -34,7 +35,8 @@ export default function Listen({
       title={ok ? tr(lang, "listen") : tr(lang, "noVoice")}
       aria-label={tr(lang, "listen")}
     >
-      🔊{label && <span style={{ fontSize: 16 }}>{tr(lang, "listen")}</span>}
+      <Icon name="sound" size={22} />
+      {label && <span style={{ fontSize: 16 }}>{tr(lang, "listen")}</span>}
     </button>
   );
 }

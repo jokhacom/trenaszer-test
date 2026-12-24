@@ -1,30 +1,40 @@
-// The atlas of the day: every solved task or finished game weaves one row of
-// the cloth that hangs on the home screen. A new day starts a new cloth;
-// nothing is ever taken away for a missed day. Kept on this device only.
+// The atlas of knowledge: every solved task or finished game weaves one row of
+// the cloth on the home screen's loom. Ten rows make a whole cloth, then a new
+// one starts; nothing is ever taken away. The rows are kept on this device; on
+// a new one they start from the solved tasks that came with the progress.
 
 const KEY = "mirodil:woven";
 
-/** With this many rows the cloth of the day hangs at its full length. */
-export const FULL_ROWS = 5;
+/** Rows in a whole cloth. */
+export const CLOTH_ROWS = 10;
 
-export const dayOf = (d = new Date()) => d.toISOString().slice(0, 10);
-
-export function rowsWoven(today = dayOf()): number {
+export function rowsWoven(): number {
   try {
-    const w = JSON.parse(localStorage.getItem(KEY) ?? "null") as { day?: string; rows?: number } | null;
-    return w?.day === today ? Math.max(0, Math.floor(Number(w.rows) || 0)) : 0;
+    const w = JSON.parse(localStorage.getItem(KEY) ?? "null") as { rows?: number } | null;
+    return Math.max(0, Math.floor(Number(w?.rows) || 0));
   } catch {
     return 0;
   }
 }
 
-export function weaveRow(today = dayOf()) {
+function keep(rows: number) {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ day: today, rows: rowsWoven(today) + 1 }));
+    localStorage.setItem(KEY, JSON.stringify({ rows }));
   } catch {
     // Storage is off: the cloth is not kept, the app still works.
   }
 }
 
-/** How much of the cloth is woven, from 0 to 1. */
-export const wovenShare = (rows: number) => Math.min(1, Math.max(0, rows / FULL_ROWS));
+export const weaveRow = () => keep(rowsWoven() + 1);
+
+/** Tasks known to be solved are never fewer rows than that. */
+export function catchUp(solved: number) {
+  if (solved > rowsWoven()) keep(solved);
+}
+
+/** The cloth on the loom now, and how many whole ones came before it. A finished cloth stays until the next row. */
+export function clothOf(rows: number): { rows: number; finished: number } {
+  const finished = Math.floor(rows / CLOTH_ROWS);
+  const left = rows % CLOTH_ROWS;
+  return left === 0 && finished > 0 ? { rows: CLOTH_ROWS, finished } : { rows: left, finished };
+}
