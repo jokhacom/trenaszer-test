@@ -31,13 +31,14 @@ import Lessons, { ACTIVITIES, SubjectCards, Topics, type Activity } from "./Less
 import Loom from "./Loom";
 import Parents, { ParentGate } from "./Parents";
 import Results, { LearningHistory } from "./Results";
+import WorldLesson from "./WorldLesson";
 import RewardPop from "./RewardPop";
 import RewardsAlbum, { type AlbumTab } from "./RewardsAlbum";
 
 type Screen = "welcome" | "home" | "lessons" | "practice" | "parents" | "report" | "history" | "results" | "rewards" | Activity;
 
 /** Screens that keep the child's place while another one (a game, the rewards, the settings) is open over them. */
-const KEEP: Screen[] = ["photo", "session", "practice", "read", "english", "bar", "bonds", "times"];
+const KEEP: Screen[] = ["photo", "session", "practice", "read", "english", "world", "bar", "bonds", "times"];
 
 /** The sections of the bar at the bottom. */
 const TABS: { screen: Screen; icon: IconName; label: Key }[] = [
@@ -259,6 +260,8 @@ export default function App() {
         return <ReadTogether lang={lang} grade={grade} />;
       case "english":
         return <EnglishLesson lang={lang} grade={grade} />;
+      case "world":
+        return <WorldLesson lang={lang} grade={grade} />;
       case "parents":
         return adult ? (
           <Parents profile={p} cloud={cloud} notice={notice} askPassword={newPassword} onLoggedIn={() => afterLogin("ok")} onOpen={show} />
