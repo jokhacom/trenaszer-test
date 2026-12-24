@@ -1,6 +1,6 @@
-// Reading texts aloud: the device's own voice when it has one for the
-// language, otherwise the site's voice service (/api/tts). Browsers rarely
-// ship an Uzbek voice, so Uzbek goes to the service.
+// Reading texts aloud: the site's voice service (/api/tts) when it is set up,
+// because it sounds natural in all three languages and the same on every
+// device. Otherwise, or when the service fails, the best voice of the device.
 
 import { authHeader } from "./cloud";
 import type { Lang } from "./types";
@@ -13,14 +13,35 @@ const SIGNS: Record<Lang, [RegExp, string][]> = {
   en: [[/\+/g, " plus "], [/[−-]/g, " minus "], [/×/g, " times "], [/[:÷]/g, " divided by "], [/=/g, " equals "], [/\?/g, " what? "]],
 };
 
+// Device voices differ a lot: some are close to a person, some are harsh
+// robots, and Apple lists joke voices among the English ones.
+const NATURAL = /natural|neural|premium|enhanced|siri/i;
+const GOOD = /google|samantha|milena/i;
+const ROBOT = /espeak|compact|\b(albert|bad news|bahh|bells|boing|bubbles|cellos|eddy|flo|fred|good news|grandma|grandpa|jester|junior|kathy|organ|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox)\b/i;
+
+function score(v: SpeechSynthesisVoice): number {
+  const name = `${v.name} ${v.voiceURI}`;
+  if (ROBOT.test(name)) return -10;
+  let n = NATURAL.test(name) ? 10 : GOOD.test(name) ? 5 : 0;
+  if (/^en[-_](us|gb)/i.test(v.lang)) n += 1;
+  return n;
+}
+
+/** The most natural of the device's voices for the language. */
+export function pickVoice(voices: SpeechSynthesisVoice[], lang: Lang): SpeechSynthesisVoice | null {
+  const own = voices.filter((v) => v.lang.toLowerCase().split(/[-_]/)[0] === LOCALE[lang]);
+  // On equal scores the browser's own order stays (sort is stable).
+  return own.sort((a, b) => score(b) - score(a))[0] ?? null;
+}
+
 function voiceFor(lang: Lang): SpeechSynthesisVoice | null {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
-  const voices = window.speechSynthesis.getVoices();
-  return voices.find((v) => v.lang.toLowerCase().startsWith(LOCALE[lang])) ?? null;
+  return pickVoice(window.speechSynthesis.getVoices(), lang);
 }
 
 // Whether the site's voice service is set up (asked once from /api/status).
 let serverVoice = false;
+let answered = false;
 let asked: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
@@ -31,7 +52,10 @@ function askServer(): Promise<void> {
       serverVoice = Boolean(d.tts);
       listeners.forEach((cb) => cb());
     })
-    .catch(() => undefined);
+    .catch(() => undefined)
+    .finally(() => {
+      answered = true;
+    });
   return asked;
 }
 
@@ -57,14 +81,48 @@ export function forSpeech(text: string, lang: Lang): string {
   return s.replace(/\s+/g, " ").trim();
 }
 
-let audio: HTMLAudioElement | null = null;
+// One player for all clips. iPhones let a page play sound only from a tap, and
+// a clip arrives after the tap is over; a player that was started once inside a
+// tap may play later clips too, so the first tap starts it with silence.
+const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+let player: HTMLAudioElement | null = null;
+let unlocked = false;
+let clipPlaying = false;
 const clips = new Map<string, string>();
 
 // Only the latest request plays: with the mouse moving fast, an older clip may arrive later.
 let latest = 0;
 
-async function speakOnServer(text: string, lang: Lang) {
-  const ticket = ++latest;
+function getPlayer(): HTMLAudioElement {
+  if (!player) {
+    player = new Audio();
+    player.addEventListener("ended", () => {
+      clipPlaying = false;
+    });
+  }
+  return player;
+}
+
+function unlockPlayer() {
+  if (unlocked || !navigator.userActivation?.isActive) return;
+  unlocked = true;
+  const p = getPlayer();
+  p.src = SILENCE;
+  p.play().catch(() => undefined);
+}
+
+function speakOnDevice(text: string, lang: Lang): boolean {
+  const voice = voiceFor(lang);
+  if (!voice) return false;
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = voice;
+  u.lang = voice.lang;
+  u.rate = 0.9;
+  window.speechSynthesis.speak(u);
+  return true;
+}
+
+async function speakOnServer(text: string, lang: Lang, ticket: number) {
   const id = `${lang}|${text}`;
   let url = clips.get(id);
   if (!url) {
@@ -73,48 +131,50 @@ async function speakOnServer(text: string, lang: Lang) {
       headers: { "Content-Type": "application/json", ...(await authHeader()) },
       body: JSON.stringify({ text, lang }),
     }).catch(() => null);
-    if (!res?.ok) return;
-    url = URL.createObjectURL(await res.blob());
+    const blob = res?.ok ? await res.blob().catch(() => null) : null;
+    if (!blob) {
+      // No network or the month's quota is over: better a plain voice than silence.
+      if (ticket === latest) speakOnDevice(text, lang);
+      return;
+    }
+    url = URL.createObjectURL(blob);
     clips.set(id, url);
   }
   if (ticket !== latest) return;
-  stopSpeaking();
-  latest = ticket;
-  audio = new Audio(url);
+  const p = getPlayer();
+  p.src = url;
+  clipPlaying = true;
   // Autoplay may be blocked until the first tap: then the 🔊 button works.
-  audio.play().catch(() => undefined);
+  p.play().catch(() => {
+    if (ticket === latest) clipPlaying = false;
+  });
 }
 
 export function speak(text: string, lang: Lang): boolean {
-  const voice = voiceFor(lang);
-  if (!voice) {
-    // The first time, ask whether the site's voice service is there.
-    void askServer().then(() => {
-      if (serverVoice) void speakOnServer(forSpeech(text, lang).slice(0, 1200), lang);
-    });
-    return serverVoice;
-  }
   stopSpeaking();
-  const u = new SpeechSynthesisUtterance(forSpeech(text, lang));
-  u.voice = voice;
-  u.lang = voice.lang;
-  u.rate = 0.9;
-  window.speechSynthesis.speak(u);
-  return true;
+  const ticket = latest;
+  const words = forSpeech(text, lang);
+  if (answered && !serverVoice) return speakOnDevice(words, lang);
+  unlockPlayer();
+  // The first time, ask whether the site's voice service is there.
+  void askServer().then(() => {
+    if (ticket !== latest) return;
+    if (serverVoice) void speakOnServer(words.slice(0, 1200), lang, ticket);
+    else speakOnDevice(words, lang);
+  });
+  return canSpeak(lang);
 }
 
 export function stopSpeaking() {
   latest++;
-  if (audio) {
-    audio.pause();
-    audio = null;
-  }
+  if (clipPlaying) player?.pause();
+  clipPlaying = false;
   if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
 }
 
 /** Whether anything is being read aloud now. */
 export function isSpeaking(): boolean {
-  if (audio && !audio.paused && !audio.ended) return true;
+  if (clipPlaying) return true;
   return typeof window !== "undefined" && "speechSynthesis" in window && window.speechSynthesis.speaking;
 }
 

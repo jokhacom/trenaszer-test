@@ -1,7 +1,6 @@
-// Reading text aloud on the server (Azure Speech), for voices the browser
-// lacks: phones and computers almost never have an Uzbek voice, and a blind
-// parent or a child who cannot read yet needs one. Free tier: 0.5 million
-// characters a month.
+// Reading text aloud on the server (Azure Speech), in all three languages:
+// device voices often sound like a robot, and phones and computers almost
+// never have an Uzbek one. Free tier: 0.5 million characters a month.
 
 import type { Lang } from "../types";
 
@@ -38,7 +37,7 @@ export async function synthesize(text: string, lang: Lang): Promise<ArrayBuffer>
     headers: {
       "Ocp-Apim-Subscription-Key": key(),
       "Content-Type": "application/ssml+xml",
-      "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
+      "X-Microsoft-OutputFormat": "audio-24khz-96kbitrate-mono-mp3",
       "User-Agent": "mirodil",
     },
     body: ssml,
