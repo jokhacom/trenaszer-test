@@ -5,9 +5,7 @@ import { tr } from "@/lib/i18n";
 import { makeLesson, TOPIC_NAMES } from "@/lib/problems";
 import { activeDays, loadPhotoStat, loadProgress, loadReading, strongTopics, weakTopics } from "@/lib/progress";
 import type { Grade, Lang, Lesson, Topic } from "@/lib/types";
-import { loadSession } from "@/lib/cloud";
 import { feltHard } from "@/lib/reflect";
-import CloudCard from "./CloudCard";
 import Mirodil from "./Mirodil";
 
 interface Report {
@@ -43,26 +41,14 @@ export default function ParentReport({
   lang,
   grade,
   onPractice,
-  cloud,
-  notice,
-  askPassword,
-  onLoggedIn,
 }: {
   lang: Lang;
   grade: Grade;
-  /** Parents can log in and keep progress in the cloud. */
-  cloud: boolean;
-  /** Logged in by a "forgot password" letter: open the new-password form. */
-  askPassword?: boolean;
-  onLoggedIn?: () => void;
-  /** A message after the login link brought the parent back. */
-  notice?: string | null;
   onPractice: (l: Lesson) => void;
 }) {
   const t = (k: Parameters<typeof tr>[1]) => tr(lang, k);
   const [r, setR] = useState<Report | null>(null);
-  // Rebuilt after the cloud copy arrives (the notice comes with it).
-  useEffect(() => setR(build(grade)), [grade, notice]);
+  useEffect(() => setR(build(grade)), [grade]);
   if (!r) return null;
   const empty = r.self + r.helped + r.stories === 0;
   const names = (ts: Topic[]) => ts.map((x) => TOPIC_NAMES[x][lang]).join(", ");
@@ -128,19 +114,6 @@ export default function ParentReport({
           )}
         </>
       )}
-
-      {cloud ? (
-        <CloudCard lang={lang} notice={notice} askPassword={askPassword} onLoggedIn={onLoggedIn} onSynced={() => setR(build(grade))} />
-      ) : (
-        // Login is not set up on this site yet: tell the owner where to look instead of hiding it silently.
-        <p className="muted" style={{ margin: 0, fontSize: 15 }}>
-          ☁️ {t("cloudNotSetUp")} <a href="/check">/check</a>
-        </p>
-      )}
-
-      <p className="muted" style={{ margin: 0, fontSize: 15 }}>
-        🔒 {t(cloud && loadSession() ? "parentPrivacyCloud" : "parentPrivacy")}
-      </p>
     </div>
   );
 }

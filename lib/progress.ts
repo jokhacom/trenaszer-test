@@ -1,8 +1,10 @@
 // Child profile and progress, kept in the browser for the prototype.
 // The full version moves this to the database (accounts for child and parent).
 
+import { countToday } from "./daily";
 import { TOPICS_BY_GRADE } from "./problems";
 import { award, candiesFor } from "./rewards";
+import { storiesFor } from "./stories";
 import type { Grade, Lang, Topic } from "./types";
 
 export interface Profile {
@@ -72,6 +74,9 @@ export function markToday() {
   if (!days.includes(today)) write(DAYS_KEY, [...days, today].slice(-60));
 }
 
+/** Every day with practice that is still known, up to 60. */
+export const practiceDays = (): string[] => read<string[]>(DAYS_KEY) ?? [];
+
 /** Days with practice among the last `n` days. */
 export function activeDays(n = 7): number {
   const days = read<string[]>(DAYS_KEY) ?? [];
@@ -89,9 +94,19 @@ export function loadReading(): ReadingStat {
   return read<ReadingStat>(READING_KEY) ?? { stories: 0, firstTry: 0, questions: 0 };
 }
 
-export function recordReading(_storyId: string, firstTry: number, questions: number) {
+const STORIES_KEY = "mirodil:stories";
+
+/** The stories read to the end, by their ids. */
+export function storiesRead(): string[] {
+  const ids = read<string[]>(STORIES_KEY);
+  return Array.isArray(ids) ? ids : [];
+}
+
+export function recordReading(storyId: string, firstTry: number, questions: number) {
   const r = loadReading();
   write(READING_KEY, { stories: r.stories + 1, firstTry: r.firstTry + firstTry, questions: r.questions + questions });
+  if (!storiesRead().includes(storyId)) write(STORIES_KEY, [...storiesRead(), storyId]);
+  countToday("read");
   markToday();
   // A candy for the story, and one for each answer found on the first try.
   award(1 + firstTry);
@@ -107,14 +122,44 @@ export function loadPhotoStat(): TopicStat {
 export function recordPhotoTask(solved: boolean, maxLevel: number) {
   const s = loadPhotoStat();
   write(PHOTO_KEY, { tries: s.tries + 1, selfSolved: s.selfSolved + (solved && maxLevel < 3 ? 1 : 0), helpSum: s.helpSum + maxLevel });
+  if (solved) countToday("photo");
   markToday();
   award(candiesFor(solved, maxLevel));
 }
+
+/** Tasks solved by the child alone, in maths and from photos. */
+export const tasksSolved = () => solvedCount() - loadReading().stories;
 
 /** Tasks solved by the child and stories read, in all the time. */
 export function solvedCount(): number {
   const stats = [...Object.values(loadProgress()), loadPhotoStat()];
   return stats.reduce((n, s) => n + (s?.selfSolved ?? 0), 0) + loadReading().stories;
+}
+
+/** Tasks of one topic solved by the child alone that make the topic learned. */
+export const TOPIC_GOAL = 5;
+
+/** How far a topic is, 0 to 1. It only grows. */
+export const topicShare = (t: Topic) => Math.min(1, (loadProgress()[t]?.selfSolved ?? 0) / TOPIC_GOAL);
+
+export interface SubjectProgress {
+  done: number;
+  total: number;
+  share: number;
+}
+
+/** Topics of the grade learned in maths, and stories of the grade read. */
+export function subjectProgress(grade: Grade): { math: SubjectProgress; reading: SubjectProgress; all: number } {
+  const shares = TOPICS_BY_GRADE[grade].map(topicShare);
+  const have = storiesRead();
+  const stories = storiesFor(grade);
+  const read = stories.filter((s) => have.includes(s.id)).length;
+  const sum = shares.reduce((a, b) => a + b, 0);
+  return {
+    math: { done: shares.filter((x) => x >= 1).length, total: shares.length, share: sum / Math.max(shares.length, 1) },
+    reading: { done: read, total: stories.length, share: read / Math.max(stories.length, 1) },
+    all: (sum + read) / Math.max(shares.length + stories.length, 1),
+  };
 }
 
 /** Topics the child handles well: mostly solved without the "together" step. */
@@ -134,6 +179,7 @@ export function recordResult(topic: Topic, solved: boolean, maxLevel: number) {
   if (solved && maxLevel < 3) s.selfSolved += 1;
   s.helpSum += maxLevel;
   all[topic] = s;
+  if (solved) countToday("math");
   write(PROGRESS_KEY, all);
   award(candiesFor(solved, maxLevel));
 }

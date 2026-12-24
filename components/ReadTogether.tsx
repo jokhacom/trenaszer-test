@@ -9,7 +9,7 @@ import { speak, stopSpeaking } from "@/lib/speech";
 import { storiesFor, type Story } from "@/lib/stories";
 import type { Grade, Lang } from "@/lib/types";
 import Listen from "./Listen";
-import Loom from "./Loom";
+import Steps from "./Steps";
 import Mirodil from "./Mirodil";
 
 /**
@@ -135,7 +135,7 @@ function StoryView({ story, lang, grade, onBack }: { story: Story; lang: Lang; g
 
       {stage === "questions" && q && (
         <>
-          <Loom done={qi} total={text.questions.length} label={`${qi + 1} / ${text.questions.length}`} />
+          <Steps done={qi} total={text.questions.length} label={`${qi + 1} / ${text.questions.length}`} />
           {note && (
             <div className="mirodil-row">
               <Mirodil size={56} mood={highlight !== null ? "think" : "happy"} />

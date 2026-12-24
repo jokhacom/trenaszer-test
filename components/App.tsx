@@ -3,11 +3,12 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { BackLevel, goBack, useBackSteps } from "@/lib/back";
 import { catchUp, CLOTH_ROWS, clothOf, rowsWoven } from "@/lib/atlas";
+import { goalsToday, type Goal } from "@/lib/daily";
 import { gradeLabel, LANG_NAMES, tr, type Key } from "@/lib/i18n";
-import { makeLesson, TOPIC_NAMES } from "@/lib/problems";
+import { makeLesson } from "@/lib/problems";
 import { loadSession, startAutoSave, syncNow, takeLoginFromLink } from "@/lib/cloud";
-import { loadProfile, recordResult, saveProfile, solvedCount, weakTopics, type Profile } from "@/lib/progress";
-import { avatarsFor, loadRewards, onAward, type Rewards } from "@/lib/rewards";
+import { loadProfile, recordResult, saveProfile, solvedCount, type Profile } from "@/lib/progress";
+import { avatarsFor, loadRewards, onAward, stepOf, type Rewards } from "@/lib/rewards";
 import { stopSpeaking } from "@/lib/speech";
 import { LANGS, type Grade, type Lang, type Lesson } from "@/lib/types";
 import BarGame from "./BarGame";
@@ -23,12 +24,15 @@ import Session from "./Session";
 import Mirodil from "./Mirodil";
 import CloudCard from "./CloudCard";
 import Icon, { type IconName } from "./Icon";
-import { BigLoom } from "./Loom";
-import Spool, { THREADS } from "./Spool";
+import { Bar, Candy, Flower, StarArt, Tile, type Tone } from "./Art";
+import Lessons, { ACTIVITIES, SubjectCards, Topics, type Activity } from "./Lessons";
+import Loom from "./Loom";
+import Parents, { ParentGate } from "./Parents";
+import Results, { LearningHistory } from "./Results";
 import RewardPop from "./RewardPop";
-import RewardsAlbum from "./RewardsAlbum";
+import RewardsAlbum, { type AlbumTab } from "./RewardsAlbum";
 
-type Screen = "welcome" | "home" | "lessons" | "photo" | "session" | "bar" | "practice" | "read" | "parents" | "rewards" | "bonds" | "times";
+type Screen = "welcome" | "home" | "lessons" | "practice" | "parents" | "report" | "history" | "results" | "rewards" | Activity;
 
 /** Screens that keep the child's place while another one (a game, the rewards, the settings) is open over them. */
 const KEEP: Screen[] = ["photo", "session", "practice", "read", "bar", "bonds", "times"];
@@ -37,17 +41,27 @@ const KEEP: Screen[] = ["photo", "session", "practice", "read", "bar", "bonds", 
 const TABS: { screen: Screen; icon: IconName; label: Key }[] = [
   { screen: "home", icon: "home", label: "navHome" },
   { screen: "lessons", icon: "book", label: "navLessons" },
-  { screen: "rewards", icon: "star", label: "navRewards" },
+  { screen: "rewards", icon: "trophy", label: "navRewards" },
   { screen: "parents", icon: "people", label: "navParents" },
 ];
+
+/** The side menu of a wide screen has room for one more. */
+const SIDE: typeof TABS = [...TABS.slice(0, 3), { screen: "results", icon: "chart", label: "resultsTitle" }, TABS[3]];
 
 const TITLES: Partial<Record<Screen, Key>> = {
   welcome: "settings",
   lessons: "navLessons",
   rewards: "navRewards",
+  results: "resultsTitle",
   parents: "parentTitle",
+  report: "reportTitle",
+  history: "historyTitle",
   practice: "subjMath",
+  session: "subjMath",
 };
+
+/** A line under the title, on a wide screen. */
+const NOTES: Partial<Record<Screen, Key>> = { lessons: "lessonsMore", rewards: "rewardsMore", parents: "parentMore" };
 
 const AVATARS = ["🦁", "🐯", "🐼", "🦊", "🐰", "🦉", "🐢", "🐱"];
 const FLAGS: Record<Lang, string> = { uz: "🇺🇿", ru: "🇷🇺", en: "🇬🇧" };
@@ -84,6 +98,13 @@ export default function App() {
   // The language of the login screen when there is no profile yet (a new phone or a new site address).
   const [loginLang, setLoginLang] = useState<Lang | undefined>(undefined);
   const [rewards, setRewards] = useState<Rewards>({ candies: 0 });
+  const [album, setAlbum] = useState<AlbumTab>("medals");
+  // The parents' section is open until they leave it.
+  const [adult, setAdult] = useState(false);
+  const inParents = open.includes("parents");
+  useEffect(() => {
+    if (!inParents) setAdult(false);
+  }, [inParents]);
 
   useEffect(() => {
     setRewards(loadRewards());
@@ -112,7 +133,10 @@ export default function App() {
       const login = takeLoginFromLink();
       if (login === "error") {
         setNotice(tr(loadProfile()?.lang ?? "ru", "cloudBadLink"));
-        if (loadProfile()) setOpen(["parents"]);
+        if (loadProfile()) {
+          setAdult(true);
+          setOpen(["parents"]);
+        }
       } else if (login) afterLogin(login);
       else if (first && loadSession()) afterLogin(null);
     }
@@ -146,6 +170,7 @@ export default function App() {
       if (login === "recovery") {
         // Logged in by the reset letter: the parents' screen asks for the new password.
         setNewPassword(true);
+        setAdult(true);
         setNotice(tr(synced?.lang ?? lang, "pwChooseNew"));
         setOpen(synced ? ["parents"] : []);
       } else if (login === "ok" && r) {
@@ -156,7 +181,10 @@ export default function App() {
       } else if (login === "ok") {
         // The login worked but the cloud did not answer: say so instead of staying silent.
         setNotice(`${tr(lang, "cloudSyncFailed")} (${tr(lang, "errorCode")}: sync)`);
-        if (loadProfile()) setOpen(["parents"]);
+        if (loadProfile()) {
+          setAdult(true);
+          setOpen(["parents"]);
+        }
       }
     });
   }
@@ -208,9 +236,17 @@ export default function App() {
       case "bonds":
         return <BondsGame lang={lang} grade={grade} onHome={home} />;
       case "rewards":
-        return <RewardsAlbum lang={lang} rewards={rewards} />;
+        return <RewardsAlbum lang={lang} rewards={rewards} avatar={p.avatar} tab={album} onTab={setAlbum} onAvatar={(avatar) => change({ avatar })} />;
       case "lessons":
         return <Lessons profile={p} onOpen={show} onPractice={showPractice} />;
+      case "topics":
+        return <Topics profile={p} onOpen={show} onPractice={showPractice} />;
+      case "results":
+        return <Results profile={p} />;
+      case "report":
+        return <ParentReport lang={lang} grade={grade} onPractice={showPractice} />;
+      case "history":
+        return <LearningHistory lang={lang} />;
       case "photo":
         return <PhotoFlow lang={lang} grade={grade} ai={ai} onHome={home} onGame={openGame} />;
       case "session":
@@ -218,16 +254,10 @@ export default function App() {
       case "read":
         return <ReadTogether lang={lang} grade={grade} />;
       case "parents":
-        return (
-          <ParentReport
-            lang={lang}
-            grade={grade}
-            cloud={cloud}
-            notice={notice}
-            askPassword={newPassword}
-            onLoggedIn={() => afterLogin("ok")}
-            onPractice={showPractice}
-          />
+        return adult ? (
+          <Parents profile={p} cloud={cloud} notice={notice} askPassword={newPassword} onLoggedIn={() => afterLogin("ok")} onOpen={show} />
+        ) : (
+          <ParentGate profile={p} onOpen={() => setAdult(true)} />
         );
       case "bar":
         return <BarGame lang={lang} grade={grade} />;
@@ -249,13 +279,17 @@ export default function App() {
     }
   }
 
-  const tabs = !!profile && !mustLogin && TABS.some((x) => x.screen === screen);
-  const thing = screen === "practice" ? THINGS.find((x) => x.screen === "session") : THINGS.find((x) => x.screen === screen);
-  const title = TITLES[screen] ?? (screen === "session" ? "subjMath" : screen === "read" ? "subjReading" : thing?.title);
-  const setLang = (lang: Lang) => {
+  const inside = !!profile && !mustLogin;
+  const tabs = inside && SIDE.some((x) => x.screen === screen);
+  const activity = screen === "practice" || screen === "session" ? ACTIVITIES.topics : screen in ACTIVITIES ? ACTIVITIES[screen as Activity] : null;
+  const title = TITLES[screen] ?? activity?.title;
+  const note = NOTES[screen];
+  // Which section of the menu the open screen belongs to.
+  const section = screen === "welcome" ? null : open.find((s) => SIDE.some((x) => x.screen === s)) ?? (open.length ? "lessons" : "home");
+  const change = (part: Partial<Profile>) => {
     if (!profile) return;
     stopSpeaking();
-    const p = { ...profile, lang };
+    const p = { ...profile, ...part };
     saveProfile(p);
     setProfile(p);
   };
@@ -275,29 +309,52 @@ export default function App() {
 
   return (
     <>
-      <div className={`silk${!profile || mustLogin || screen === "home" ? "" : " low"}`} aria-hidden />
-      <main className={`shell${tabs ? " with-nav" : ""}`}>
-        {!profile || mustLogin || screen === "home" ? (
+      <div className={`sky${inside ? " beside" : ""}`} aria-hidden />
+      {inside && (
+        <nav className="side">
+          <span className="brand">
+            <Flower size={44} /> Mirodil
+          </span>
+          {SIDE.map((x) => (
+            <button key={x.screen} className={x.screen === section ? "on" : undefined} aria-current={x.screen === screen ? "page" : undefined} onClick={() => openTab(x.screen)}>
+              <Icon name={x.icon} size={26} />
+              {tr(profile.lang, x.label)}
+            </button>
+          ))}
+          <button className={`last${screen === "welcome" ? " on" : ""}`} onClick={() => show("welcome")}>
+            <Icon name="gear" size={26} />
+            {tr(profile.lang, "settings")}
+          </button>
+        </nav>
+      )}
+      <main data-screen={screen} className={`shell app${tabs ? " with-nav" : ""}${inside ? " beside" : ""}`}>
+        {!inside || screen === "home" ? (
           <header className="topbar">
-            <span className="brand">Mirodil</span>
-            {profile && !mustLogin && <LangPill lang={profile.lang} onPick={setLang} />}
+            <span className="brand">
+              <Flower /> Mirodil
+            </span>
+            {inside && (
+              <>
+                <TopChips profile={profile} candies={rewards.candies} onChange={change} />
+                <button className="round-btn home-gear" onClick={() => show("welcome")} aria-label={tr(profile.lang, "settings")}>
+                  <Icon name="gear" />
+                </button>
+              </>
+            )}
           </header>
         ) : (
           <header className="topbar">
-            <button className="round-btn" onClick={goBack} aria-label={tr(profile.lang, "back")}>
+            <button className={`round-btn${tabs ? " tab-back" : ""}`} onClick={goBack} aria-label={tr(profile.lang, "back")}>
               <Icon name="back" />
             </button>
-            <h1 className="top-title">
-              {thing && <Spool color={thing.color} size={34} />}
-              {title && tr(profile.lang, title)}
-            </h1>
-            {screen === "welcome" ? (
-              <span className="round-space" />
-            ) : (
-              <button className="round-btn" onClick={() => show("welcome")} aria-label={tr(profile.lang, "settings")}>
-                <Icon name="gear" />
-              </button>
-            )}
+            <div className="top-title">
+              {activity && <Tile icon={activity.icon} tone={activity.tone} size={42} />}
+              <div>
+                <h1>{title && tr(profile.lang, title)}</h1>
+                {note && <p>{tr(profile.lang, note)}</p>}
+              </div>
+            </div>
+            {tabs && <TopChips profile={profile} candies={rewards.candies} onChange={change} />}
           </header>
         )}
 
@@ -339,7 +396,17 @@ export default function App() {
 
         {!mustLogin && !profile && welcome}
 
-        {!mustLogin && profile && screen === "home" && <Home profile={profile} onOpen={show} onTab={openTab} />}
+        {!mustLogin && profile && screen === "home" && (
+          <Home
+            profile={profile}
+            candies={rewards.candies}
+            onOpen={show}
+            onAlbum={(t) => {
+              setAlbum(t);
+              openTab("rewards");
+            }}
+          />
+        )}
 
         {!mustLogin &&
           profile &&
@@ -440,119 +507,122 @@ function Welcome({
   );
 }
 
-/** Everything a child can do, each with the colour of its thread. */
-const THINGS: { screen: Screen; icon: IconName; color: string; title: Key; text: Key; subject: Key }[] = [
-  { screen: "session", icon: "timer", color: THREADS.violet, title: "sessionTitle", text: "sessionDesc", subject: "subjMath" },
-  { screen: "bar", icon: "bar", color: THREADS.terracotta, title: "barTitle", text: "barDesc", subject: "subjMath" },
-  { screen: "bonds", icon: "bonds", color: THREADS.saffron, title: "bondsTitle", text: "bondsDesc", subject: "subjMath" },
-  { screen: "times", icon: "times", color: THREADS.turquoise, title: "timesTitle", text: "timesDesc", subject: "subjMath" },
-  { screen: "read", icon: "book", color: THREADS.indigo, title: "readTitle", text: "readDesc", subject: "subjReading" },
-  { screen: "photo", icon: "photo", color: THREADS.jade, title: "photoTitle", text: "photoDesc", subject: "anySubject" },
-];
-
-/** The four spools of the home screen; the games are in the lessons section. */
-const SPOOLS: { screen: Screen; icon: IconName; color: string; label: Key }[] = [
-  { screen: "session", icon: "math", color: THREADS.violet, label: "subjMath" },
-  { screen: "read", icon: "book", color: THREADS.indigo, label: "subjReading" },
-  { screen: "photo", icon: "photo", color: THREADS.jade, label: "photoShort" },
-  { screen: "lessons", icon: "games", color: THREADS.saffron, label: "games" },
-];
-
-function LangPill({ lang, onPick }: { lang: Lang; onPick: (l: Lang) => void }) {
+/** The candies; on a wide screen also the level, the grade and the language. */
+function TopChips({ profile, candies, onChange }: { profile: Profile; candies: number; onChange: (p: Partial<Profile>) => void }) {
+  const { lang, grade } = profile;
   return (
-    <label className="lang-pill">
-      <Icon name="globe" size={22} />
-      {lang.toUpperCase()}
-      <Icon name="down" size={18} />
-      <select value={lang} onChange={(e) => onPick(e.target.value as Lang)} aria-label={tr(lang, "chooseLang")}>
-        {LANGS.map((l) => (
-          <option key={l} value={l}>
-            {LANG_NAMES[l]}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
-function Home({ profile, onOpen, onTab }: { profile: Profile; onOpen: (s: Screen) => void; onTab: (s: Screen) => void }) {
-  const { lang } = profile;
-  const cloth = clothOf(rowsWoven());
-
-  return (
-    <div className="stack home">
-      <div className="mirodil-row hero">
-        <Mirodil size={148} mood="wave" />
-        <div className="bubble">
-          <b>{tr(lang, "greet")}</b> {tr(lang, "greetMore")}
-        </div>
-        <button className="card atlas-card" onClick={() => onTab("rewards")}>
-          <b>{tr(lang, "atlasTitle")}</b>
-          <BigLoom share={cloth.rows / CLOTH_ROWS} />
-          <span>
-            {tr(lang, "atlasRows")}:{" "}
-            <b>
-              {cloth.rows} / {CLOTH_ROWS}
-            </b>
-          </span>
-          <span className="level-track" aria-hidden>
-            <i style={{ width: `${(cloth.rows / CLOTH_ROWS) * 100}%` }} />
-          </span>
-        </button>
-      </div>
-
-      <h2>{tr(lang, "pickActivity")}</h2>
-      <div className="spools">
-        {SPOOLS.map((x) => (
-          <button key={x.screen} className="spool-card" onClick={() => (x.screen === "lessons" ? onTab : onOpen)(x.screen)}>
-            <Spool icon={x.icon} color={x.color} />
-            {tr(lang, x.label)}
-          </button>
-        ))}
-      </div>
+    <div className="top-chips">
+      <span className="pill" aria-label={`${candies} ${tr(lang, "candies")}`}>
+        <Candy /> {candies}
+      </span>
+      <span className="pill wide-only">
+        <StarArt size={24} /> {tr(lang, "step").replace("{n}", String(stepOf(candies).step))}
+      </span>
+      <label className="pill wide-only">
+        {gradeLabel(lang, grade)}
+        <Icon name="down" size={18} />
+        <select value={grade} onChange={(e) => onChange({ grade: Number(e.target.value) as Grade })} aria-label={tr(lang, "chooseGrade")}>
+          {([1, 2, 3, 4] as Grade[]).map((g) => (
+            <option key={g} value={g}>
+              {gradeLabel(lang, g)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="pill wide-only">
+        <Icon name="globe" size={20} />
+        {lang.toUpperCase()}
+        <Icon name="down" size={18} />
+        <select value={lang} onChange={(e) => onChange({ lang: e.target.value as Lang })} aria-label={tr(lang, "chooseLang")}>
+          {LANGS.map((l) => (
+            <option key={l} value={l}>
+              {LANG_NAMES[l]}
+            </option>
+          ))}
+        </select>
+      </label>
     </div>
   );
 }
 
-/** Every activity, by subject, and the topics worth another look. */
-function Lessons({ profile, onOpen, onPractice }: { profile: Profile; onOpen: (s: Screen) => void; onPractice: (l: Lesson) => void }) {
-  const { lang, grade } = profile;
-  const weak = weakTopics(grade);
-  // Multiplication starts in grade 2.
-  const things = THINGS.filter((x) => x.screen !== "times" || grade > 1);
+const GOAL_TEXT: Record<Goal["id"], Key> = { math: "goalMath", read: "goalRead", sticker: "goalSticker", candies: "goalCandies" };
+
+function Home({ profile, candies, onOpen, onAlbum }: { profile: Profile; candies: number; onOpen: (s: Screen) => void; onAlbum: (t: AlbumTab) => void }) {
+  const { lang } = profile;
+  const cloth = clothOf(rowsWoven());
+  const goals = goalsToday(candies);
+  const quick: { icon: IconName; tone: Tone; label: Key; go: () => void }[] = [
+    { icon: "timer", tone: "violet", label: "tenMinutes", go: () => onOpen("session") },
+    { icon: "book", tone: "blue", label: "subjReading", go: () => onOpen("read") },
+    { icon: "photo", tone: "green", label: "photoShort", go: () => onOpen("photo") },
+    { icon: "smile", tone: "pink", label: "stickersTitle", go: () => onAlbum("stickers") },
+  ];
 
   return (
-    <div className="stack">
-      {[...new Set(things.map((x) => x.subject))].map((subject) => (
-        <section key={subject} className="stack lesson-group">
-          <h2>{tr(lang, subject)}</h2>
-          {things
-            .filter((x) => x.subject === subject)
-            .map((x) => (
-              <button key={x.screen} className="list-card" onClick={() => onOpen(x.screen)}>
-                <Spool icon={x.icon} color={x.color} size={54} />
-                <span className="list-words">
-                  <b>{tr(lang, x.title)}</b>
-                  <span className="muted">{tr(lang, x.text)}</span>
-                </span>
-                <Icon name="next" />
-              </button>
-            ))}
-        </section>
-      ))}
+    <div className="home">
+      <div className="mirodil-row hero">
+        <div className="hero-words">
+          <h1>
+            {tr(lang, "hi")} <span aria-hidden>👋</span>
+          </h1>
+          <p>{tr(lang, "hiMore")}</p>
+        </div>
+        <Mirodil size={158} mood="wave" />
+      </div>
 
-      {weak.length > 0 && (
-        <section className="card stack">
-          <h2>{tr(lang, "repeatTitle")}</h2>
-          <div className="row">
-            {weak.map((t) => (
-              <button key={t} className="btn btn-light" onClick={() => onPractice(makeLesson(t, lang, grade))}>
-                {TOPIC_NAMES[t][lang]}
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
+      <section className="card atlas-card">
+        <h2>
+          <Tile icon="book" tone="amber" size={38} />
+          {tr(lang, "atlasTitle")}
+          <span>
+            {cloth.rows} / {CLOTH_ROWS}
+          </span>
+        </h2>
+        <Loom share={cloth.rows / CLOTH_ROWS} />
+        <Bar share={cloth.rows / CLOTH_ROWS} label />
+        <small className="muted">
+          {tr(lang, "atlasRows")}: {cloth.rows}
+          {cloth.finished > 0 && ` · ${tr(lang, "atlasFinished").replace("{n}", String(cloth.finished))}`}
+        </small>
+      </section>
+
+      <section className="card goals">
+        <h2>
+          {tr(lang, "goalsTitle")}
+          <span>
+            {goals.filter((g) => g.done).length} / {goals.length}
+          </span>
+        </h2>
+        {goals.map((g) => (
+          <button key={g.id} onClick={() => (g.id === "math" ? onOpen("session") : g.id === "read" ? onOpen("read") : onAlbum("stickers"))}>
+            <i className={g.done ? "on" : undefined} aria-hidden>
+              {g.done && <Icon name="check" size={18} />}
+            </i>
+            <span>
+              {tr(lang, GOAL_TEXT[g.id])}
+              {g.done && <span className="sr-only"> — {tr(lang, "goalDone")}</span>}
+            </span>
+            <Icon name="next" size={20} />
+          </button>
+        ))}
+      </section>
+
+      <section className="phone-only">
+        <h2>{tr(lang, "quickTitle")}</h2>
+        <div className="quick">
+          {quick.map((x) => (
+            <button key={x.label} className={`wash-${x.tone}`} onClick={x.go}>
+              <Tile icon={x.icon} tone={x.tone} size={50} />
+              {tr(lang, x.label)}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="wide-only home-subjects">
+        <h2>{tr(lang, "pickActivity")}</h2>
+        <SubjectCards profile={profile} onOpen={onOpen} small />
+      </section>
     </div>
   );
 }

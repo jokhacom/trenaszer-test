@@ -10,7 +10,7 @@ import { answerOf, choicesFor, factKey, makeFact, missedFacts, saveMissed, scale
 import type { Grade, Lang } from "@/lib/types";
 import { fmt } from "@/lib/words";
 import type { Mood } from "@/lib/mirodil";
-import Loom from "./Loom";
+import Steps from "./Steps";
 import Mirodil from "./Mirodil";
 import Visual from "./Visual";
 
@@ -165,7 +165,7 @@ export default function TimesGame({ lang, grade, onHome }: { lang: Lang; grade: 
 
   return (
     <div className="stack">
-      <Loom done={pos} total={queue.length} label={`${pos + 1} / ${queue.length}`} />
+      <Steps done={pos} total={queue.length} label={`${pos + 1} / ${queue.length}`} />
       <div className="task-card" style={{ textAlign: "center" }}>
         <div className="task-text">{question}</div>
         {picture && <Visual v={{ kind: "groups", groups: fact.a, each: fact.b, emoji: EMOJI[fact.b % EMOJI.length] }} lang={lang} />}

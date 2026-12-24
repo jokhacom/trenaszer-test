@@ -2,6 +2,7 @@
 // progress from this phone and the progress already in the cloud (from
 // another phone, or from before the parent logged in).
 
+import { trimDaily, type Daily } from "./daily";
 import { mergeHistory, type HistoryEntry } from "./history";
 import type { TopicStat } from "./progress";
 
@@ -16,6 +17,8 @@ export const SYNCED_KEYS = [
   "mirodil:methods",
   "mirodil:reflect",
   "mirodil:history",
+  "mirodil:stories",
+  "mirodil:daily",
 ] as const;
 
 export type Snapshot = Partial<Record<(typeof SYNCED_KEYS)[number], unknown>>;
@@ -78,6 +81,16 @@ export function merge(local: Snapshot, remote: Snapshot): Snapshot {
     const joined = mergeHistory(Array.isArray(lh) ? (lh as HistoryEntry[]) : [], Array.isArray(rh) ? (rh as HistoryEntry[]) : []);
     if (joined.length) out["mirodil:history"] = joined;
   }
+
+  const ls = local["mirodil:stories"];
+  const rs = remote["mirodil:stories"];
+  const stories = [...new Set([...(Array.isArray(ls) ? ls : []), ...(Array.isArray(rs) ? rs : [])])].filter((x) => typeof x === "string" && x.length < 60).slice(0, 200);
+  if (stories.length) out["mirodil:stories"] = stories;
+
+  const ld = (local["mirodil:daily"] ?? {}) as Record<string, unknown>;
+  const rd = (remote["mirodil:daily"] ?? {}) as Record<string, unknown>;
+  const daily = trimDaily(Object.fromEntries([...new Set([...Object.keys(ld), ...Object.keys(rd)])].map((d) => [d, maxCounts(ld[d], rd[d]) ?? {}])) as Daily);
+  if (Object.keys(daily).length) out["mirodil:daily"] = daily;
 
   const days = [...new Set([...((local["mirodil:days"] as string[]) ?? []), ...((remote["mirodil:days"] as string[]) ?? [])])]
     .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))

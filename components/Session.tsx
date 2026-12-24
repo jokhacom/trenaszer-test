@@ -9,7 +9,7 @@ import { warmUpFor } from "@/lib/readiness";
 import { stopSpeaking } from "@/lib/speech";
 import type { Grade, Lang, Topic } from "@/lib/types";
 import Ladder, { type Game, type LadderResult } from "./Ladder";
-import Loom from "./Loom";
+import Steps from "./Steps";
 import Mirodil from "./Mirodil";
 
 const TASKS = 5;
@@ -60,7 +60,7 @@ export default function Session({ lang, grade, onHome, onGame }: { lang: Lang; g
     const nextTopic = weakTopics(grade)[0];
     return (
       <div className="stack">
-        <Loom done={results.length} total={results.length} label={tr(lang, "sessionDone")} />
+        <Steps done={results.length} total={results.length} label={tr(lang, "sessionDone")} />
         <div className="card stack" style={{ textAlign: "center", justifyItems: "center" }}>
           <Mirodil size={110} mood={self === results.length ? "cheer" : "praise"} />
           <h1>{tr(lang, finished === "time" ? "timeUp" : "sessionDone")}</h1>
@@ -88,7 +88,7 @@ export default function Session({ lang, grade, onHome, onGame }: { lang: Lang; g
 
   return (
     <div className="stack">
-      <Loom done={Math.max(i, results.length)} total={lessons.length} label={`${i + 1} / ${lessons.length}`} word={tr(lang, "yourTask")} at={i + 1} />
+      <Steps done={Math.max(i, results.length)} total={lessons.length} label={`${i + 1} / ${lessons.length}`} word={tr(lang, "yourTask")} at={i + 1} />
       {warmUp && i === 0 && (
         <p className="muted" style={{ margin: 0, fontSize: 16 }}>
           {tr(lang, "warmUp")}
