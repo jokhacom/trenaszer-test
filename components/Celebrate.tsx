@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 
-const COLORS = ["#c8102e", "#f2b90f", "#2b3a8c", "#0b7a53", "#0b7285"];
+const COLORS = ["#b92d42", "#e8b84a", "#46549a", "#2a7a5e", "#2f7a8a"];
 
 export default function Celebrate() {
   const pieces = useMemo(

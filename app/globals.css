@@ -1,15 +1,15 @@
 :root {
-  /* White, with the colours of the atlas: crimson, green, saffron and indigo. */
+  /* White, with the soft colours of the atlas: crimson, green, saffron and indigo. */
   --bg: #ffffff;
   --card: #ffffff;
   --ink: #231a10;
   --muted: #6b5f52;
   --line: #eadfc4;
-  --magenta: #c8102e;
-  --yellow: #f2b90f;
-  --blue: #2b3a8c;
-  --green: #0b7a53;
-  --turq: #0b7285;
+  --magenta: #b92d42;
+  --yellow: #e8b84a;
+  --blue: #46549a;
+  --green: #2a7a5e;
+  --turq: #2f7a8a;
   --soft-blue: #e9ecfa;
   --soft-green: #e2f3ea;
   --soft-pink: #fde9ea;
@@ -236,11 +236,14 @@ h2 {
   left: calc(4px + var(--lane) * 9px);
   width: calc(64px - var(--lane) * 9px);
   bottom: 50%;
-  height: calc((var(--row) + 0.5) * var(--step) + 86px);
+  height: calc((var(--row) + 0.5) * var(--step) + 70px);
   border: solid var(--c);
   border-width: 0 0 4px 4px;
   border-bottom-left-radius: 14px;
   pointer-events: none;
+  /* The thread appears out of the cloth. */
+  -webkit-mask: linear-gradient(transparent, #000 56px);
+  mask: linear-gradient(transparent, #000 56px);
 }
 
 .spool-body {
@@ -253,8 +256,8 @@ h2 {
   color: #fff;
   /* The wound thread between two wooden ends. */
   background:
-    linear-gradient(#6b3f1d 0 0) top / 100% 11px no-repeat,
-    linear-gradient(#6b3f1d 0 0) bottom / 100% 11px no-repeat,
+    linear-gradient(#8a6a4c 0 0) top / 100% 11px no-repeat,
+    linear-gradient(#8a6a4c 0 0) bottom / 100% 11px no-repeat,
     repeating-linear-gradient(transparent 0 5px, rgba(255, 255, 255, 0.28) 5px 7px) center / 50px 50px no-repeat,
     linear-gradient(var(--c) 0 0) center / 52px 100% no-repeat;
   border-radius: 5px;
@@ -445,59 +448,37 @@ textarea.answer-input {
   gap: 12px;
 }
 
-/* A strip of atlas on the loom (Loom): it moves only when a step is done. */
+/* A strip of soft atlas (Loom): it moves only when a step is done. */
 .loom {
   position: relative;
-  height: 104px;
-  border-radius: 18px;
+  height: 88px;
+  border-radius: 20px;
   overflow: hidden;
-  background: #fff;
 }
 
-.loom-threads,
+.loom::before,
 .loom-cloth {
+  content: "";
   position: absolute;
   inset: 0;
-  background: url("/atlas/strip.webp") 0 50% / 200px 196px;
+  background: url("/atlas/strip.webp") 0 50% / 200px 195px;
 }
 
-.loom-threads {
-  opacity: 0.5;
-  -webkit-mask: repeating-linear-gradient(#000 0 2px, transparent 2px 6px);
-  mask: repeating-linear-gradient(#000 0 2px, transparent 2px 6px);
+.loom::before {
+  opacity: 0.24;
 }
 
 .loom-cloth {
-  clip-path: inset(0 calc(100% - var(--woven)) 0 0);
-  transition: clip-path 1.4s linear;
+  right: auto;
+  width: var(--woven);
+  -webkit-mask: linear-gradient(to left, transparent, #000 36px);
+  mask: linear-gradient(to left, transparent, #000 36px);
+  transition: width 1.4s ease-in-out;
 }
 
-.loom-edge {
-  position: absolute;
-  inset: 0 auto 0 var(--woven);
-  width: 5px;
-  background: #6b3f1d;
-  transition: left 1.4s linear;
-}
-
-.loom-edge i {
-  position: absolute;
-  left: 7px;
-  bottom: 10px;
-  width: 13px;
-  height: 44px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--yellow) 55%, #6b3f1d 58%);
-}
-
-.loom-edge i.go {
-  animation: shuttle 0.35s ease-in-out 4 alternate;
-}
-
-@keyframes shuttle {
-  to {
-    transform: translateY(-40px);
-  }
+.loom-cloth.whole {
+  -webkit-mask: none;
+  mask: none;
 }
 
 .pick-grid {
@@ -2195,8 +2176,11 @@ div.level-card {
   position: absolute;
   top: 0;
   left: 0;
-  width: 100%;
+  right: 0;
   pointer-events: none;
+  background: var(--atlas) 50% 0 / 390px 200px;
+  -webkit-mask: linear-gradient(#000 45%, transparent);
+  mask: linear-gradient(#000 45%, transparent);
 }
 
 .topbar.on-cloth .brand {
@@ -2310,7 +2294,6 @@ button.level-card:active,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loom-edge i.go,
   .screen,
   .home .spool-body,
   .chat > .mirodil-row,
@@ -2321,7 +2304,6 @@ button.level-card:active,
   .btn,
   .spool-body,
   .loom-cloth,
-  .loom-edge,
   .pick,
   .chip,
   .level-card,

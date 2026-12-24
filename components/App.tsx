@@ -277,7 +277,7 @@ export default function App() {
     <>
       <div className="atlas-band" />
       {(screen === "home" || screen === "welcome" || mustLogin) && (
-        <AtlasCloth height={330} woven={screen === "home" && !mustLogin ? wovenShare(rowsWoven()) : 0} />
+        <AtlasCloth woven={screen === "home" && !mustLogin ? wovenShare(rowsWoven()) : 0} />
       )}
       <main className="shell">
         {profile && !mustLogin && screen !== "welcome" && (
@@ -440,12 +440,12 @@ function Welcome({
 
 /** What a child can do, each with the colour of its thread. */
 const THINGS: { screen: Screen; icon: SpoolIcon; color: string; title: Key; text: Key }[] = [
-  { screen: "photo", icon: "photo", color: "#c8102e", title: "photoTitle", text: "photoDesc" },
-  { screen: "session", icon: "session", color: "#0b7a53", title: "sessionTitle", text: "sessionDesc" },
-  { screen: "bar", icon: "bar", color: "#8a5a00", title: "barTitle", text: "barDesc" },
-  { screen: "bonds", icon: "bonds", color: "#2b3a8c", title: "bondsTitle", text: "bondsDesc" },
-  { screen: "times", icon: "times", color: "#0b7285", title: "timesTitle", text: "timesDesc" },
-  { screen: "read", icon: "read", color: "#8e2a6b", title: "readTitle", text: "readDesc" },
+  { screen: "photo", icon: "photo", color: "#b8404f", title: "photoTitle", text: "photoDesc" },
+  { screen: "session", icon: "session", color: "#2f7d62", title: "sessionTitle", text: "sessionDesc" },
+  { screen: "bar", icon: "bar", color: "#94692a", title: "barTitle", text: "barDesc" },
+  { screen: "bonds", icon: "bonds", color: "#4a5899", title: "bondsTitle", text: "bondsDesc" },
+  { screen: "times", icon: "times", color: "#2f7a8a", title: "timesTitle", text: "timesDesc" },
+  { screen: "read", icon: "read", color: "#8a4a78", title: "readTitle", text: "readDesc" },
 ];
 
 function Home({
