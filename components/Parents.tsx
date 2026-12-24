@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { loadSession } from "@/lib/cloud";
 import { gradeLabel, tr } from "@/lib/i18n";
+import { setVoiceInput, voiceInputOn } from "@/lib/listen";
 import type { Profile } from "@/lib/progress";
+import type { Lang } from "@/lib/types";
 import CloudCard from "./CloudCard";
 import Icon, { type IconName } from "./Icon";
 import Results from "./Results";
@@ -14,8 +16,7 @@ const example = () => {
 };
 
 /** A question that a child of grades 1–4 does not answer quickly: the parents' section stays closed for them. */
-export function ParentGate({ profile, onOpen }: { profile: Profile; onOpen: () => void }) {
-  const { lang } = profile;
+export function ParentGate({ lang, title, note, button, onOpen }: { lang: Lang; title?: string; note?: string; button?: string; onOpen: () => void }) {
   const [q, setQ] = useState(example);
   const [text, setText] = useState("");
   const [wrong, setWrong] = useState(false);
@@ -33,8 +34,13 @@ export function ParentGate({ profile, onOpen }: { profile: Profile; onOpen: () =
       <span className="gate-lock">
         <Icon name="lock" size={40} />
       </span>
-      <h2>{tr(lang, "gateTitle")}</h2>
-      <p role="status">{tr(lang, wrong ? "gateWrong" : "gateText")}</p>
+      <h2>{title ?? tr(lang, "gateTitle")}</h2>
+      {note && (
+        <p>
+          {note} <a href={`/privacy?lang=${lang}`}>{tr(lang, "privacyLink")}</a>
+        </p>
+      )}
+      <p role="status">{tr(lang, wrong ? "gateWrong" : note ? "voiceGateSolve" : "gateText")}</p>
       <label>
         <b>
           {q[0]} × {q[1]} =
@@ -42,7 +48,7 @@ export function ParentGate({ profile, onOpen }: { profile: Profile; onOpen: () =
         <input className="answer-input" inputMode="numeric" autoComplete="off" value={text} onChange={(e) => setText(e.target.value)} aria-label={`${q[0]} × ${q[1]}`} />
       </label>
       <button className="btn btn-primary btn-wide" disabled={!text.trim()}>
-        {tr(lang, "gateOpen")} <Icon name="arrow" />
+        {button ?? tr(lang, "gateOpen")} <Icon name="arrow" />
       </button>
     </form>
   );
@@ -70,6 +76,7 @@ export default function Parents({
   const { lang } = profile;
   // The numbers are read again after the cloud copy arrives.
   const [, setSynced] = useState(0);
+  const [voice, setVoice] = useState(voiceInputOn);
   const rows: { to: "report" | "history" | "welcome"; icon: IconName; label: string }[] = [
     { to: "report", icon: "chart", label: tr(lang, "reportTitle") },
     { to: "history", icon: "timer", label: tr(lang, "historyTitle") },
@@ -95,6 +102,17 @@ export default function Parents({
             <Icon name="next" />
           </button>
         ))}
+        {voice && (
+          <button
+            onClick={() => {
+              setVoiceInput(false);
+              setVoice(false);
+            }}
+          >
+            <Icon name="mic" size={28} />
+            <span>{tr(lang, "voiceTurnOff")}</span>
+          </button>
+        )}
       </nav>
       {cloud && !(notice || askPassword) && <CloudCard lang={lang} onLoggedIn={onLoggedIn} onSynced={() => setSynced((n) => n + 1)} />}
       {!cloud && (

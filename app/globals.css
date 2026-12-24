@@ -541,7 +541,13 @@ h2 {
   font-size: 21px;
 }
 
-.photo-card .photo-card-gallery {
+.photo-card-more {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 10px;
+}
+
+.photo-card .photo-card-more .btn {
   min-height: 52px;
   padding-inline: 12px;
   background: var(--card);
@@ -3883,6 +3889,88 @@ button.chip:active,
   outline-offset: 3px;
 }
 
+/* Reading a task aloud */
+.voice-card {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding-block: 24px;
+  text-align: center;
+}
+
+.voice-card p {
+  margin: 0;
+}
+
+.voice-langs,
+.voice-options {
+  justify-content: center;
+}
+
+.voice-text {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.voice-text mark {
+  display: inline-block;
+  min-width: 44px;
+  border-radius: 12px;
+  background: var(--soft-pink);
+  color: var(--accent);
+  text-align: center;
+}
+
+.voice-text mark.now {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.voice-mic {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 6px 20px;
+  border: none;
+  border-radius: 28px;
+  background: none;
+  font-size: 22px;
+}
+
+.voice-mic i {
+  display: grid;
+  place-items: center;
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  background: var(--button);
+  box-shadow: 0 8px 22px rgba(91, 45, 182, 0.3);
+  color: #fff;
+}
+
+.voice-mic.on i {
+  background: linear-gradient(#4fae47, #3f9638);
+  box-shadow: 0 0 0 12px rgba(85, 185, 77, 0.2);
+}
+
+.voice-options .btn {
+  min-width: 96px;
+  font-size: 26px;
+}
+
+.answer-input.voice-own {
+  font-size: 22px;
+}
+
+.voice-others {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 12px;
+}
+
 /* The camera over the whole screen */
 .camera {
   position: fixed;
@@ -4385,11 +4473,15 @@ button.chip:active,
     margin: 0 0 -16px;
   }
 
-  .photo-card .photo-card-gallery {
+  .photo-card-more {
     grid-area: 1 / 4 / 3 / 5;
-    max-width: 210px;
-    min-height: 66px;
-    padding: 8px 20px;
+    max-width: 230px;
+  }
+
+  .photo-card .photo-card-more .btn {
+    justify-content: flex-start;
+    min-height: 62px;
+    padding: 6px 20px;
     border-radius: 24px;
     text-align: left;
     line-height: 1.25;
@@ -4487,14 +4579,17 @@ button.chip:active,
   }
 
   .photo-ways {
-    grid-template-columns: repeat(2, minmax(250px, auto));
-    gap: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
   }
 
   .photo-ways .btn,
   .photo-ways .btn-camera {
     min-height: 68px;
-    font-size: 21px;
+    font-size: 20px;
+    white-space: nowrap;
   }
 
   .camera-frame {
@@ -4771,6 +4866,10 @@ button.chip:active,
     font-size: 19px;
   }
 
+  .photo-card .photo-card-more .btn {
+    min-height: 54px;
+  }
+
   .phone-art {
     margin-bottom: -10px;
   }
@@ -4820,9 +4919,8 @@ button.chip:active,
     font-size: 18px;
   }
 
-  .photo-card .photo-card-gallery {
-    max-width: 180px;
-    padding: 8px 14px;
+  .photo-card .photo-card-more .btn {
+    padding: 6px 14px;
     font-size: 16px;
   }
 

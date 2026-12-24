@@ -47,6 +47,12 @@ const PATHS = {
   arrow: <path d="M4 12h15M13 6l6 6-6 6" />,
   check: <path d="M5 12.500l4.5 4.500L19 7.5" />,
   sound: <path d="M4 9.500v5h3.500L12 19V5L7.5 9.500zM15.5 9a4.5 4.5 0 010 6M18.2 6.500a8 8 0 010 11" />,
+  mic: (
+    <>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5.500 11a6.500 6.500 0 0013 0M12 17.500V21M9 21h6" />
+    </>
+  ),
   photo: (
     <>
       <path d="M3 8h4.500L9 5h6l1.5 3H21v11H3z" />
