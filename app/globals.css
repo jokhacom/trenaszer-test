@@ -1,29 +1,30 @@
 :root {
-  /* The family's palette: violet, lilac, sand, green and sky blue on a soft lilac page. */
-  --bg: #f3effd;
+  /* The brand board: violet #5b2db6 and #8a5ae6, yellow #ffc542, blue #4db6ff, green #55b94d on #f8f5ff.
+     --blue and --green are darker, because words are written in them. */
+  --bg: #f8f5ff;
   --card: #ffffff;
-  --ink: #2a1a55;
-  --muted: #675f86;
-  --line: #e7e0f7;
-  --deep: #59318f;
-  --accent: #6a3fb8;
-  --violet: #8969dc;
+  --ink: #2b1160;
+  --muted: #645b85;
+  --line: #e9e2f9;
+  --deep: #492588;
+  --accent: #5b2db6;
+  --violet: #8a5ae6;
   --lilac: #c9b6f5;
   --sand: #f6d18f;
   --terracotta: #c0567f;
-  --yellow: #f0b63f;
-  --blue: #3f74c4;
-  --green: #3d8f3a;
-  --leaf: #66bb5a;
+  --yellow: #ffc542;
+  --blue: #1f74cc;
+  --green: #36852f;
+  --leaf: #55b94d;
   --turq: #3c8a96;
   --soft-blue: #e6f0fd;
   --soft-green: #e8f6e4;
-  --soft-pink: #efe8fd;
+  --soft-pink: #efe7fe;
   --soft-yellow: #fdf2da;
   --radius: 26px;
-  --shadow: 0 4px 16px rgba(89, 49, 143, 0.1);
+  --shadow: 0 4px 16px rgba(91, 45, 182, 0.1);
   --atlas: url("/atlas/cloth.webp");
-  --button: linear-gradient(#8558d8, #6235ad);
+  --button: linear-gradient(#7e45dc, #5b2db6);
 }
 
 * {
@@ -71,7 +72,7 @@ button {
   pointer-events: none;
   background:
     url("/atlas/clouds.svg") 50% 0 / max(100%, 700px) auto no-repeat,
-    linear-gradient(#bdb0fa, #dcd3fd 45%, var(--bg));
+    linear-gradient(#cbbcfb, #e3d9fe 45%, var(--bg));
 }
 
 h1,
@@ -80,7 +81,8 @@ h3,
 b,
 button,
 .btn,
-.brand {
+.lp-btn,
+.lp-top-login {
   font-family: var(--font-main), system-ui, sans-serif;
 }
 
@@ -119,13 +121,15 @@ button,
   align-items: center;
   gap: 7px;
   margin-right: auto;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 26px;
   line-height: 1.2;
 }
 
-.flower {
-  flex: none;
+.brand img {
+  display: block;
+  width: auto;
+  height: 42px;
 }
 
 .top-title {
@@ -169,7 +173,7 @@ button,
   box-shadow: var(--shadow);
   font-family: var(--font-main), system-ui, sans-serif;
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -220,8 +224,8 @@ button,
   bottom: 0;
   z-index: 40;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
   max-width: 760px;
   margin: 0 auto;
   padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
@@ -229,7 +233,7 @@ button,
   border-bottom: none;
   border-radius: 24px 24px 0 0;
   background: var(--card);
-  box-shadow: 0 -2px 14px rgba(89, 49, 143, 0.07);
+  box-shadow: 0 -2px 14px rgba(91, 45, 182, 0.07);
 }
 
 .tabs button {
@@ -242,12 +246,32 @@ button,
   border-radius: 18px;
   background: none;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .tabs button.on {
   background: var(--soft-pink);
   color: var(--accent);
+}
+
+/* The photo task: a round button in the middle that rises over the bar. */
+.tabs button.tab-photo {
+  align-content: end;
+  padding-top: 0;
+  color: var(--accent);
+}
+
+.tab-photo i {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin-top: -30px;
+  border: 4px solid var(--card);
+  border-radius: 50%;
+  background: var(--button);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(91, 45, 182, 0.32);
 }
 
 .shell.with-nav {
@@ -264,7 +288,7 @@ button,
   background: var(--card);
   border-radius: 999px;
   padding: 8px 14px;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 16px;
 }
 
@@ -298,12 +322,12 @@ h3 {
 
 h1 {
   font-size: 30px;
-  font-weight: 600;
+  font-weight: 800;
 }
 
 h2 {
   font-size: 24px;
-  font-weight: 600;
+  font-weight: 800;
 }
 
 .muted {
@@ -316,7 +340,7 @@ h2 {
   border-radius: 999px;
   border: none;
   padding: 12px 24px;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 20px;
   display: inline-flex;
   align-items: center;
@@ -337,7 +361,7 @@ h2 {
 .btn-primary {
   background: var(--button);
   color: #fff;
-  box-shadow: 0 6px 16px rgba(98, 53, 173, 0.28);
+  box-shadow: 0 6px 16px rgba(91, 45, 182, 0.28);
 }
 
 .btn-pink {
@@ -367,20 +391,20 @@ h2 {
 }
 
 .tone-violet {
-  --a: #9a72ea;
-  --b: #6a3cc0;
+  --a: #9a5cf0;
+  --b: #5b2db6;
 }
 .tone-blue {
-  --a: #62b2fa;
-  --b: #2f79dc;
+  --a: #4db6ff;
+  --b: #1f7fe0;
 }
 .tone-green {
-  --a: #85cf5c;
-  --b: #449f40;
+  --a: #6fcd5c;
+  --b: #3f9f38;
 }
 .tone-amber {
-  --a: #ffc64d;
-  --b: #ee8f1d;
+  --a: #ffc542;
+  --b: #f1921a;
 }
 .tone-pink {
   --a: #ff96b8;
@@ -460,7 +484,7 @@ h2 {
 .home .card h2 > span:last-child {
   flex: none;
   margin-left: auto;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 /* The photo task: the first and the biggest thing after the greeting */
@@ -497,7 +521,7 @@ h2 {
   align-items: center;
   gap: 4px;
   font-size: 23px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.2;
 }
 
@@ -517,11 +541,12 @@ h2 {
   font-size: 21px;
 }
 
-.photo-card-gallery {
+.photo-card .photo-card-gallery {
   min-height: 52px;
+  padding-inline: 12px;
   background: var(--card);
-  color: #7048ae;
-  font-size: min(17px, 4.2vw);
+  color: var(--accent);
+  font-size: min(16px, 3.9vw);
   box-shadow: var(--shadow);
 }
 
@@ -607,7 +632,7 @@ h2 {
   border-radius: 22px;
   box-shadow: var(--shadow);
   font-size: min(13.5px, 3.3vw);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.2;
 }
 
@@ -662,7 +687,7 @@ h2 {
   background: var(--soft-pink);
   color: var(--accent);
   font-size: 21px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .topic-n.done {
@@ -720,7 +745,7 @@ h2 {
   border-radius: 999px;
   background: none;
   font-size: 17px;
-  font-weight: 500;
+  font-weight: 600;
   transition: background-color 0.18s ease, color 0.18s ease;
 }
 
@@ -744,7 +769,7 @@ h2 {
   min-width: 44px;
   text-align: right;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* Achievements */
@@ -779,7 +804,7 @@ h2 {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .badges {
@@ -879,7 +904,7 @@ h2 {
 }
 
 .ring text {
-  font: 600 22px var(--font-main), sans-serif;
+  font: 800 22px var(--font-main), sans-serif;
   fill: var(--ink);
 }
 
@@ -966,6 +991,64 @@ h2 {
   flex: 1;
 }
 
+/* A long title on a phone: the candies wait on the other screens. */
+@media (max-width: 899px) {
+  [data-screen="results"] .top-chips {
+    display: none;
+  }
+}
+
+/* The child's profile on a phone */
+.profile-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.profile-top .face {
+  width: 84px;
+  height: 84px;
+  font-size: 46px;
+}
+
+.profile-candies {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.profile-parents {
+  width: 62px;
+  height: 62px;
+  border-radius: 19px;
+}
+
+/* A row with a choice: the phone's own list opens over it. */
+.menu-list label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 62px;
+}
+
+.menu-list label + label {
+  border-top: 1px solid var(--line);
+}
+
+.menu-list label:focus-within {
+  outline: 3px solid var(--accent);
+  border-radius: 12px;
+}
+
+.menu-list select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
 .day-list {
   display: grid;
   gap: 16px;
@@ -1027,7 +1110,7 @@ h2 {
   border: 2px solid #fff;
   border-radius: 24px;
   background: linear-gradient(120deg, #ffeef4, #fff3da);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .won span {
@@ -1050,7 +1133,7 @@ h2 {
   background: var(--card);
   box-shadow: var(--shadow);
   text-align: left;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .list-words {
@@ -1061,7 +1144,7 @@ h2 {
 }
 
 .list-words b {
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.2;
 }
 
@@ -1113,7 +1196,7 @@ h2 {
 .bubble-title {
   display: block;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--accent);
   margin-bottom: 4px;
 }
@@ -1124,7 +1207,7 @@ h2 {
   flex: none;
   background: var(--soft-blue);
   border-color: #c4dafa;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .bubble-kid::before {
@@ -1141,7 +1224,7 @@ h2 {
   padding: 10px 14px;
   background: var(--soft-yellow);
   border-radius: 14px;
-  font-weight: 600;
+  font-weight: 700;
   list-style: none;
 }
 
@@ -1205,7 +1288,7 @@ h2 {
 
 .task-text {
   font-size: 28px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.3;
 }
 
@@ -1257,7 +1340,7 @@ h2 {
   justify-content: center;
   gap: 6px;
   padding: 0 12px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .listen:disabled {
@@ -1279,7 +1362,7 @@ h2 {
   border: 3px solid var(--line);
   padding: 8px 18px;
   font-size: 30px;
-  font-weight: 600;
+  font-weight: 700;
   background: #fff;
 }
 
@@ -1290,7 +1373,7 @@ h2 {
 
 textarea.answer-input {
   font-size: 22px;
-  font-weight: 600;
+  font-weight: 700;
   min-height: 110px;
   resize: vertical;
 }
@@ -1319,7 +1402,7 @@ textarea.answer-input {
   border-radius: 22px;
   background: var(--card);
   font-size: 24px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.25;
   transition: background-color 0.18s ease, border-color 0.18s ease;
 }
@@ -1363,7 +1446,7 @@ textarea.answer-input {
 }
 
 .steps b {
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -1442,7 +1525,7 @@ textarea.answer-input {
   border: 3px solid var(--line);
   background: var(--card);
   font-size: 22px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .pick.on {
@@ -1467,7 +1550,7 @@ textarea.answer-input {
   grid-template-columns: 90px 1fr;
   align-items: center;
   gap: 8px;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 16px;
 }
 
@@ -1484,7 +1567,7 @@ textarea.answer-input {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 18px;
   min-width: 40px;
 }
@@ -1523,7 +1606,7 @@ textarea.answer-input {
 
 .brace {
   text-align: center;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 16px;
   border-top: 3px solid var(--ink);
   border-radius: 10px 10px 0 0;
@@ -1620,7 +1703,7 @@ textarea.answer-input {
   height: 26px;
   border-radius: 50%;
   border: 1px solid var(--line);
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236a3fb8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4.5 4.5 0 010 6'/%3E%3C/svg%3E") center / 16px no-repeat;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b2db6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4.5 4.5 0 010 6'/%3E%3C/svg%3E") center / 16px no-repeat;
 }
 
 /* A small portrait is all face: the speaker stands under it. */
@@ -1706,7 +1789,7 @@ textarea.answer-input {
 
 .split-sum text {
   font-size: 32px;
-  font-weight: 600;
+  font-weight: 700;
   fill: var(--ink);
   text-anchor: middle;
 }
@@ -1879,7 +1962,7 @@ textarea.answer-input {
 .vis-bond text,
 .vis-line text {
   font-size: 26px;
-  font-weight: 600;
+  font-weight: 700;
   fill: var(--ink);
   text-anchor: middle;
 }
@@ -1943,7 +2026,7 @@ textarea.answer-input {
 
 .place-head {
   font-size: min(13px, 7cqw);
-  font-weight: 600;
+  font-weight: 700;
   background: #f1ecfb;
 }
 
@@ -2002,7 +2085,7 @@ textarea.answer-input {
   padding-bottom: 10px;
   color: var(--accent);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -2084,7 +2167,7 @@ textarea.answer-input {
 .vis-svg text,
 .vis-clocks text {
   fill: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
   text-anchor: middle;
 }
 
@@ -2247,7 +2330,7 @@ textarea.answer-input {
   padding-top: 6px;
   border-top: 1px solid var(--line);
   text-align: center;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .vis-table table {
@@ -2340,7 +2423,7 @@ textarea.answer-input {
 .col-grid {
   display: grid;
   font-size: 34px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.25;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -2417,7 +2500,7 @@ textarea.answer-input {
   left: 4px;
   top: -2px;
   color: #c0262d;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* Example slides */
@@ -2428,7 +2511,7 @@ textarea.answer-input {
 .equation {
   margin: 8px 0;
   font-size: 26px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
   overflow-x: auto;
 }
@@ -2511,7 +2594,7 @@ textarea.answer-input {
   background: none;
   border: none;
   color: var(--blue);
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: underline;
   padding: 8px 0;
 }
@@ -2519,7 +2602,7 @@ textarea.answer-input {
 /* "Delete account": quiet link, then a red confirm box */
 .link-danger {
   color: #b3261e;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .del-confirm {
@@ -2530,7 +2613,7 @@ textarea.answer-input {
 
 .report-link {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--muted);
 }
 
@@ -2602,7 +2685,7 @@ div.level-card {
 
 .sticker.locked {
   font-size: 22px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--muted);
   background: var(--bg);
   border: 2px dashed var(--line);
@@ -2623,7 +2706,7 @@ div.level-card {
   background: var(--ink);
   color: #fff;
   font-size: 24px;
-  font-weight: 600;
+  font-weight: 700;
   box-shadow: var(--shadow);
   animation: toast-in 0.35s ease both;
   max-width: calc(100vw - 32px);
@@ -2637,7 +2720,7 @@ body:has(.won:not([hidden] *)) .toast {
 
 .toast small {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .toast-candy {
@@ -2801,12 +2884,18 @@ body:has(.won:not([hidden] *)) .toast {
   gap: 10px;
 }
 
+.lp-brand img {
+  display: block;
+  width: auto;
+  height: 44px;
+}
+
 .lp-brand {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 26px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--ink);
   text-decoration: none;
 }
@@ -2833,7 +2922,7 @@ body:has(.won:not([hidden] *)) .toast {
   padding: 6px 12px;
   font: inherit;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--muted);
   cursor: pointer;
 }
@@ -2849,7 +2938,7 @@ body:has(.won:not([hidden] *)) .toast {
   border: 2px solid var(--accent);
   color: var(--accent);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
 }
 
@@ -2870,7 +2959,7 @@ body:has(.won:not([hidden] *)) .toast {
   background: var(--soft-pink);
   color: var(--accent);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .lp-hero h1 {
@@ -2882,7 +2971,7 @@ body:has(.won:not([hidden] *)) .toast {
 
 .lp-mark {
   color: var(--accent);
-  background: linear-gradient(transparent 68%, #f3e3bd 68%);
+  background: linear-gradient(transparent 68%, #ffe6a8 68%);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -2913,15 +3002,15 @@ body:has(.won:not([hidden] *)) .toast {
   background: var(--accent);
   color: #fff;
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 10px 24px rgba(118, 85, 166, 0.28);
+  box-shadow: 0 10px 24px rgba(91, 45, 182, 0.28);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .lp-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 28px rgba(118, 85, 166, 0.34);
+  box-shadow: 0 14px 28px rgba(91, 45, 182, 0.34);
 }
 
 .lp-btn-light {
@@ -2943,7 +3032,7 @@ body:has(.won:not([hidden] *)) .toast {
   flex-wrap: wrap;
   gap: 8px 22px;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .lp-trust i {
@@ -3014,7 +3103,7 @@ body:has(.won:not([hidden] *)) .toast {
   max-width: 85%;
   padding: 10px 14px;
   border-radius: 18px;
-  font-weight: 600;
+  font-weight: 700;
   animation: pop-in 0.4s ease both;
 }
 
@@ -3041,7 +3130,7 @@ body:has(.won:not([hidden] *)) .toast {
   border-radius: 16px;
   background: #fff;
   border: 2px solid var(--yellow);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .lp-dots {
@@ -3129,7 +3218,7 @@ body:has(.won:not([hidden] *)) .toast {
 }
 
 .lp-compare-head span {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--muted);
 }
 
@@ -3147,7 +3236,7 @@ body:has(.won:not([hidden] *)) .toast {
 }
 
 .lp-good {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .lp-compare-row i {
@@ -3159,7 +3248,7 @@ body:has(.won:not([hidden] *)) .toast {
   border-radius: 50%;
   font-style: normal;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .lp-bad i {
@@ -3318,7 +3407,7 @@ body:has(.won:not([hidden] *)) .toast {
   gap: 12px;
   padding: 18px 0;
   font-size: 19px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   list-style: none;
 }
@@ -3469,8 +3558,8 @@ body:has(.won:not([hidden] *)) .toast {
 }
 
 @media (max-width: 380px) {
-  .topbar .flower {
-    display: none;
+  .topbar .brand img {
+    height: 36px;
   }
   .quick button {
     font-size: 12px;
@@ -3490,8 +3579,8 @@ body:has(.won:not([hidden] *)) .toast {
 }
 
 @media (max-width: 360px) {
-  .lp-brand span {
-    display: none;
+  .lp-brand img {
+    height: 32px;
   }
 }
 
@@ -3533,7 +3622,7 @@ body:has(.won:not([hidden] *)) .toast {
   gap: 12px;
   color: var(--muted);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .pw-or::before,
@@ -3558,7 +3647,7 @@ body:has(.won:not([hidden] *)) .toast {
   background: var(--card);
   color: var(--accent);
   cursor: pointer;
-  box-shadow: 0 3px 12px rgba(89, 49, 143, 0.16);
+  box-shadow: 0 3px 12px rgba(91, 45, 182, 0.16);
 }
 
 /* In the app it stands in the top row, so that it never covers a card. */
@@ -3722,7 +3811,7 @@ button.chip:active,
   align-self: center;
   min-height: 44px;
   margin: 0;
-  color: #7048ae;
+  color: var(--accent);
 }
 
 .photo-drop {
@@ -3742,7 +3831,7 @@ button.chip:active,
   padding: 24px 20px;
   border-radius: 32px;
   background: var(--card);
-  box-shadow: 0 10px 30px rgba(112, 72, 174, 0.1);
+  box-shadow: 0 10px 30px rgba(91, 45, 182, 0.1);
   text-align: center;
 }
 
@@ -3765,7 +3854,7 @@ button.chip:active,
 }
 
 .btn-camera {
-  background: #55b94d;
+  background: linear-gradient(#4fae47, #3f9638);
   color: #fff;
   box-shadow: 0 8px 20px rgba(85, 185, 77, 0.34);
 }
@@ -3776,15 +3865,15 @@ button.chip:active,
 }
 
 .btn-violet {
-  background: #7048ae;
+  background: var(--accent);
   color: #fff;
-  box-shadow: 0 8px 20px rgba(112, 72, 174, 0.28);
+  box-shadow: 0 8px 20px rgba(91, 45, 182, 0.28);
 }
 
 .btn-outline {
   border: 2px solid #d9c9f3;
   background: var(--card);
-  color: #7048ae;
+  color: var(--accent);
 }
 
 .btn-camera:focus-visible,
@@ -3873,7 +3962,7 @@ button.chip:active,
   background: rgba(28, 18, 48, 0.62);
   font-family: var(--font-main), system-ui, sans-serif;
   font-size: 18px;
-  font-weight: 500;
+  font-weight: 600;
   text-align: center;
 }
 
@@ -3948,7 +4037,7 @@ button.chip:active,
   border: 6px solid #fff;
   border-radius: 50%;
   background: #fff;
-  box-shadow: inset 0 0 0 5px #7048ae;
+  box-shadow: inset 0 0 0 5px var(--accent);
   transition: transform 0.14s ease-out;
 }
 
@@ -3995,7 +4084,7 @@ button.chip:active,
   height: 76px;
   border-radius: 24px;
   background: #f1eaff;
-  color: #7048ae;
+  color: var(--accent);
 }
 
 /* A phone on its side: the shutter goes to the right, the frame takes the height. */
@@ -4059,16 +4148,17 @@ button.chip:active,
     width: 224px;
     padding: 22px 14px;
     overflow-y: auto;
-    background: linear-gradient(#4a2a7c, #2f1a57);
+    background: linear-gradient(#4a2589, #33156a);
     color: #fff;
   }
 
   .side .brand {
-    display: grid;
-    justify-items: center;
-    gap: 4px;
+    justify-content: center;
     margin: 0 0 18px;
-    font-size: 28px;
+  }
+
+  .side .brand img {
+    height: 104px;
   }
 
   .side button {
@@ -4082,7 +4172,7 @@ button.chip:active,
     background: none;
     color: #efe8ff;
     font-size: 17px;
-    font-weight: 500;
+    font-weight: 600;
     text-align: left;
     transition: background-color 0.18s ease;
   }
@@ -4104,9 +4194,21 @@ button.chip:active,
     margin-top: auto;
   }
 
+  /* The ornament of the brand in the corner, under the last button. */
+  @media (min-height: 640px) {
+    .side {
+      background:
+        url("/brand/ornament.svg") 100% 100% / 216px no-repeat,
+        linear-gradient(#4a2589, #33156a);
+    }
+
+    .side .last {
+      margin-bottom: 88px;
+    }
+  }
+
   .tabs,
   .tab-back,
-  .home-gear,
   .phone-only {
     display: none;
   }
@@ -4234,7 +4336,7 @@ button.chip:active,
     min-height: var(--photo);
     padding: 16px 28px;
     border-radius: 32px;
-    box-shadow: 0 10px 28px rgba(89, 49, 143, 0.14);
+    box-shadow: 0 10px 28px rgba(91, 45, 182, 0.14);
   }
 
   .photo-card .tile {
@@ -4364,12 +4466,12 @@ button.chip:active,
     border: 3px dashed #cdb8f0;
     border-radius: 36px;
     background: var(--card);
-    box-shadow: 0 14px 40px rgba(112, 72, 174, 0.1);
+    box-shadow: 0 14px 40px rgba(91, 45, 182, 0.1);
     transition: border-color 0.18s ease, background-color 0.18s ease;
   }
 
   .photo-drop.over {
-    border-color: #7048ae;
+    border-color: var(--accent);
     background: #faf7ff;
   }
 
@@ -4463,7 +4565,7 @@ button.chip:active,
 .en-line p {
   margin: 0;
   font-size: 30px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.3;
 }
 
@@ -4574,7 +4676,7 @@ button.chip:active,
 .en-goal {
   flex-basis: 100%;
   text-align: center;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .en-built,
@@ -4600,7 +4702,7 @@ button.chip:active,
   border-radius: 18px;
   background: var(--card);
   font-size: 26px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .en-tile:disabled {
@@ -4750,7 +4852,7 @@ button.chip:active,
   justify-content: flex-start;
   text-align: left;
   font-size: 20px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .world-look {

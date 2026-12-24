@@ -1,17 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Rubik } from "next/font/google";
+import { Inter, Nunito } from "next/font/google";
 import "./globals.css";
 import VoiceMode from "@/components/VoiceMode";
 import ServiceWorker from "@/components/ServiceWorker";
 import Motion from "@/components/Motion";
 
-const rubik = Rubik({
-  subsets: ["latin", "latin-ext", "cyrillic"],
-  weight: ["400", "500", "600"],
-  variable: "--font-main",
-});
+const nunito = Nunito({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-main" });
 
-// The text; headings and buttons are in Rubik.
+// The text; headings and buttons are in Nunito.
 const inter = Inter({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-text" });
 
 export const metadata: Metadata = {
@@ -31,12 +27,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#bdb0fa",
+  themeColor: "#cbbcfb",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="uz" className={`${rubik.variable} ${inter.variable}`}>
+    <html lang="uz" className={`${nunito.variable} ${inter.variable}`}>
       <body>
         {children}
         <VoiceMode />

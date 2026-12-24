@@ -26,13 +26,13 @@ def twaManifest = [
     launchUrl: '/app', // The start path for the TWA. Must be relative to the domain.
     name: 'Mirodil', // The application name.
     launcherName: 'Mirodil', // The name shown on the Android Launcher.
-    themeColor: '#FFF7EA', // The color used for the status bar.
-    themeColorDark: '#FFF7EA', // The color used for the dark status bar.
-    navigationColor: '#FFF7EA', // The color used for the navigation bar.
-    navigationColorDark: '#FFF7EA', // The color used for the dark navbar.
-    navigationDividerColor: '#FFF7EA', // The navbar divider color.
-    navigationDividerColorDark: '#FFF7EA', // The dark navbar divider color.
-    backgroundColor: '#FFF7EA', // The color used for the splash screen background.
+    themeColor: '#F8F5FF', // The color used for the status bar.
+    themeColorDark: '#F8F5FF', // The color used for the dark status bar.
+    navigationColor: '#F8F5FF', // The color used for the navigation bar.
+    navigationColorDark: '#F8F5FF', // The color used for the dark navbar.
+    navigationDividerColor: '#F8F5FF', // The navbar divider color.
+    navigationDividerColorDark: '#F8F5FF', // The dark navbar divider color.
+    backgroundColor: '#34166A', // The color used for the splash screen background.
     enableNotifications: false, // Set to true to enable notification delegation.
     // Every shortcut must include the following fields:
     // - name: String that will show up in the shortcut.

@@ -27,9 +27,14 @@ const S = {
   start: { uz: "Boshladik!", ru: "Начинаем!", en: "Let's go!" },
 
   // Home
-  navHome: { uz: "Bosh sahifa", ru: "Главная", en: "Home" },
+  navHome: { uz: "Asosiy", ru: "Главная", en: "Home" },
   navLessons: { uz: "Darslar", ru: "Уроки", en: "Lessons" },
-  navRewards: { uz: "Yutuqlar", ru: "Достижения", en: "Rewards" },
+  navRewards: { uz: "Yutuqlar", ru: "Награды", en: "Rewards" },
+  navPhoto: { uz: "Surat", ru: "Фото", en: "Photo" },
+  navProfile: { uz: "Profil", ru: "Профиль", en: "Profile" },
+  profileGrade: { uz: "Sinf", ru: "Класс", en: "Grade" },
+  profileLang: { uz: "Til", ru: "Язык", en: "Language" },
+  profileSettings: { uz: "Qahramon va tovushlar", ru: "Герой и звуки", en: "Hero and sounds" },
   navParents: { uz: "Ota-onalar", ru: "Родителям", en: "Parents" },
   greet: { uz: "Assalomu alaykum! Men — Mirodil!", ru: "Ассалому алайкум! Я — Миродил!", en: "Assalomu alaykum! I'm Mirodil!" },
   greetMore: {
