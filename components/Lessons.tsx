@@ -32,8 +32,8 @@ export function SubjectCards({ profile, onOpen, small }: { profile: Profile; onO
   const cards: { id: Activity; note: string; share?: number }[] = [
     { id: "topics", note: fill(tr(lang, "topicsDone"), p.math.done, p.math.total), share: p.math.share },
     { id: "read", note: fill(tr(lang, "storiesDone"), p.reading.done, p.reading.total), share: p.reading.share },
-    // The home screen keeps its three cards; the newer subjects are in the lessons section. English is for grades that have books.
-    ...(!small && p.english.total ? [{ id: "english" as const, note: fill(tr(lang, "englishDone"), p.english.done, p.english.total), share: p.english.share }] : []),
+    // The home screen keeps its three cards; the newer subjects are in the lessons section.
+    ...(!small ? [{ id: "english" as const, note: fill(tr(lang, "englishDone"), p.english.done, p.english.total), share: p.english.share }] : []),
     ...(!small ? [{ id: "world" as const, note: fill(tr(lang, "topicsDone"), p.world.done, p.world.total), share: p.world.share }] : []),
     { id: "photo", note: small ? fill(tr(lang, "photoDone"), loadPhotoStat().selfSolved) : tr(lang, "photoDesc") },
   ];
