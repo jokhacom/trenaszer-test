@@ -7,6 +7,7 @@
 // Solving alone earns the most, but finishing with help still earns.
 
 import { weaveRow } from "./atlas";
+import { countToday } from "./daily";
 import type { Lang } from "./types";
 
 const KEY = "mirodil:rewards";
@@ -73,6 +74,13 @@ export function levelOf(candies: number): Level {
   return level;
 }
 
+/** Every 25 candies are one step up: the number on the medal. */
+export const CANDIES_PER_STEP = 25;
+export function stepOf(candies: number): { step: number; from: number; to: number } {
+  const n = Math.floor(candies / CANDIES_PER_STEP);
+  return { step: n + 1, from: n * CANDIES_PER_STEP, to: (n + 1) * CANDIES_PER_STEP };
+}
+
 /** The next level and how many candies are still needed, or null after gold. */
 export function nextLevel(candies: number): { level: Exclude<Level, "none">; need: number } | null {
   const next = LEVELS.find((l) => candies < l.at);
@@ -135,6 +143,8 @@ export function award(candies: number, today = new Date().toISOString().slice(0,
     level: newLevel !== levelOf(before.candies) && newLevel !== "none" ? newLevel : undefined,
     dayBonus,
   };
+  countToday("candies", added, today);
+  countToday("stickers", a.stickers.length, today);
   listeners.forEach((fn) => fn(a));
   return a;
 }

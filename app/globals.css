@@ -1,23 +1,29 @@
 :root {
-  /* Milk white and graphite, one violet accent, and the muted colours of the atlas. */
-  --bg: #faf9f6;
+  /* The family's palette: violet, lilac, sand, green and sky blue on a soft lilac page. */
+  --bg: #f3effd;
   --card: #ffffff;
-  --ink: #282522;
-  --muted: #6f6b65;
-  --line: #ebe5dc;
-  --accent: #7655a6;
-  --terracotta: #a85a4b;
-  --yellow: #d6ac58;
-  --blue: #526d91;
-  --green: #4d7a50;
-  --turq: #4b8488;
-  --soft-blue: #e8edf4;
-  --soft-green: #e9f2e7;
-  --soft-pink: #f1ecf8;
-  --soft-yellow: #f8efd9;
+  --ink: #2a1a55;
+  --muted: #675f86;
+  --line: #e7e0f7;
+  --deep: #59318f;
+  --accent: #6a3fb8;
+  --violet: #8969dc;
+  --lilac: #c9b6f5;
+  --sand: #f6d18f;
+  --terracotta: #c0567f;
+  --yellow: #f0b63f;
+  --blue: #3f74c4;
+  --green: #3d8f3a;
+  --leaf: #66bb5a;
+  --turq: #3c8a96;
+  --soft-blue: #e6f0fd;
+  --soft-green: #e8f6e4;
+  --soft-pink: #efe8fd;
+  --soft-yellow: #fdf2da;
   --radius: 26px;
-  --shadow: 0 2px 10px rgba(70, 52, 30, 0.06);
+  --shadow: 0 4px 16px rgba(89, 49, 143, 0.1);
   --atlas: url("/atlas/cloth.webp");
+  --button: linear-gradient(#8558d8, #6235ad);
 }
 
 * {
@@ -32,7 +38,7 @@ body {
 }
 
 body {
-  font-family: var(--font-main), system-ui, sans-serif;
+  font-family: var(--font-text), var(--font-main), system-ui, sans-serif;
   font-size: 20px;
   line-height: 1.4;
   -webkit-tap-highlight-color: transparent;
@@ -55,27 +61,41 @@ button {
   background: var(--atlas) 0 -40px / 238px 108px;
 }
 
-/* The blurred silk across the top of every screen. It never moves. */
-.silk {
+/* The lilac sky with clouds behind the top of every screen. It never moves. */
+.sky {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: min(48vw, 230px);
+  height: 420px;
   pointer-events: none;
-  background: url("/atlas/ribbon.webp") 0 0 / 100% 100% no-repeat;
+  background:
+    url("/atlas/clouds.svg") 50% 0 / max(100%, 700px) auto no-repeat,
+    linear-gradient(#bdb0fa, #dcd3fd 45%, var(--bg));
 }
 
-/* Under a title bar there is less of it, so that it never lies behind the words of a screen. */
-.silk.low {
-  height: min(30vw, 130px);
-  opacity: 0.8;
+h1,
+h2,
+h3,
+b,
+button,
+.btn,
+.brand {
+  font-family: var(--font-main), system-ui, sans-serif;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .shell {
   max-width: 760px;
   margin: 0 auto;
-  /* Above the silk, which stands earlier in the page. */
+  /* Above the sky, which stands earlier in the page. */
   position: relative;
   /* Room at the bottom for the round voice-mode button. */
   padding: 16px 16px 88px;
@@ -84,27 +104,91 @@ button {
 .topbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
+  min-height: 50px;
   margin-bottom: 16px;
 }
 
+/* The round voice button always stands at the right end of this row. */
+.app > .topbar {
+  padding-right: 58px;
+}
+
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-right: auto;
   font-weight: 600;
-  font-size: 38px;
+  font-size: 26px;
   line-height: 1.2;
-  letter-spacing: -0.01em;
-  text-shadow: 0 0 12px #fff, 0 0 24px #fff;
+}
+
+.flower {
+  flex: none;
 }
 
 .top-title {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
-  font-size: 22px;
   text-align: center;
+}
+
+/* No back button on the sections: the title keeps to the middle all the same. */
+.tab-back + .top-title {
+  padding-left: 0;
+}
+
+.top-title h1 {
+  font-size: 23px;
+}
+
+.top-title p {
+  display: none;
+}
+
+.top-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 13px 0 9px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  font-family: var(--font-main), system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pill select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pill:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.side,
+.wide-only {
+  display: none;
 }
 
 .round-btn,
@@ -128,34 +212,6 @@ button {
   flex: none;
 }
 
-.lang-pill {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 0 16px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--card);
-  box-shadow: var(--shadow);
-  font-size: 17px;
-  font-weight: 500;
-}
-
-.lang-pill select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.lang-pill:focus-within {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
 /* The sections of the app, always at the bottom of the first screens. */
 .tabs {
   position: fixed;
@@ -173,7 +229,7 @@ button {
   border-bottom: none;
   border-radius: 24px 24px 0 0;
   background: var(--card);
-  box-shadow: 0 -2px 14px rgba(70, 52, 30, 0.07);
+  box-shadow: 0 -2px 14px rgba(89, 49, 143, 0.07);
 }
 
 .tabs button {
@@ -279,8 +335,9 @@ h2 {
 }
 
 .btn-primary {
-  background: var(--accent);
+  background: var(--button);
   color: #fff;
+  box-shadow: 0 6px 16px rgba(98, 53, 173, 0.28);
 }
 
 .btn-pink {
@@ -300,117 +357,615 @@ h2 {
   width: 100%;
 }
 
-/* Home: Mirodil, his words, and the loom with the atlas of knowledge */
-.hero.mirodil-row {
+/* The coloured picture of a subject or an activity */
+.tile {
+  flex: none;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: end;
-  gap: 12px 10px;
+  place-items: center;
+  color: #fff;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), inset 0 -3px 0 rgba(42, 26, 85, 0.16);
 }
 
-.hero > .mirodil {
-  grid-row: 1 / 3;
-  align-self: center;
+.tone-violet {
+  --a: #9a72ea;
+  --b: #6a3cc0;
+}
+.tone-blue {
+  --a: #62b2fa;
+  --b: #2f79dc;
+}
+.tone-green {
+  --a: #85cf5c;
+  --b: #449f40;
+}
+.tone-amber {
+  --a: #ffc64d;
+  --b: #ee8f1d;
+}
+.tone-pink {
+  --a: #ff96b8;
+  --b: #e2537f;
 }
 
-.hero .bubble {
-  text-align: center;
-  font-size: 17px;
-  line-height: 1.35;
+.tile {
+  background: linear-gradient(var(--a), var(--b));
 }
 
-.hero .bubble b {
+.wash-violet {
+  background: linear-gradient(120deg, #fff, #f1eafe);
+}
+.wash-blue {
+  background: linear-gradient(120deg, #fff, #e6f2ff);
+}
+.wash-green {
+  background: linear-gradient(120deg, #fff, #eaf7e4);
+}
+.wash-amber {
+  background: linear-gradient(120deg, #fff, #fff2d9);
+}
+.wash-pink {
+  background: linear-gradient(120deg, #fff, #ffebf2);
+}
+
+/* Home: Mirodil before the old city, the loom, today's goals */
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.hero.mirodil-row {
+  position: relative;
   display: block;
-  font-weight: 600;
+  height: 256px;
+  margin: -16px -16px -16px;
+  padding: 4px 16px 0;
+  overflow: hidden;
+  background: url("/atlas/city.svg") 100% 100% / auto 200px no-repeat;
 }
 
-.hero .bubble::before {
-  bottom: 32px;
+.hero h1 {
+  font-size: 25px;
+}
+
+.hero-words {
+  max-width: 250px;
+}
+
+.hero-words p {
+  margin: 4px 0 0;
+  line-height: 1.3;
+}
+
+/* He stands behind the card of the atlas. */
+.hero > .mirodil {
+  position: absolute;
+  left: 14px;
+  top: 84px;
+}
+
+.home .card {
+  position: relative;
+  padding: 16px;
+}
+
+.home .card h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+}
+
+.home .card h2 > span:last-child {
+  margin-left: auto;
+  font-weight: 500;
 }
 
 .atlas-card {
   display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 14px 12px;
-  font-size: 15px;
-  line-height: 1.25;
+  gap: 10px;
 }
 
-.atlas-card > b {
+.atlas-card small {
+  font-size: 14px;
+}
+
+.goals {
+  display: grid;
+}
+
+.home .goals h2 {
+  margin: -16px -16px 4px;
+  padding: 13px 16px;
+  border-radius: 25px 25px 0 0;
+  background: #e9defc;
+}
+
+.goals button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  text-align: left;
   font-size: 17px;
 }
 
-.atlas-card .level-track {
-  width: 100%;
-  height: 10px;
+.goals button + button,
+.menu-list button + button {
+  border-top: 1px solid var(--line);
 }
 
-.big-loom {
-  position: relative;
-  display: block;
-  width: 100%;
-  max-width: 230px;
-  aspect-ratio: 382 / 272;
-  background: url("/atlas/loom.webp") 0 0 / 100% 100%;
+.goals button > span {
+  flex: 1;
 }
 
-.big-loom > span {
-  position: absolute;
-  left: 10.47%;
-  top: 35.3%;
-  width: 79.84%;
-  height: 43.4%;
-  background: url("/atlas/loom-cloth.webp") 0 0 / 100% 100%;
-  transition: clip-path 0.9s ease-in-out;
-}
-
-.atlas-album {
+.goals i {
   display: grid;
-  grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
-  align-items: center;
-  gap: 16px;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #bdb2da;
+  border-radius: 50%;
 }
 
-.spools {
+.goals i.on {
+  border-color: transparent;
+  background: linear-gradient(#77cc5e, #459f3f);
+  color: #fff;
+}
+
+.phone-only h2,
+.home-subjects h2 {
+  margin-bottom: 10px;
+  font-size: 21px;
+}
+
+.quick {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: 9px;
 }
 
-.spool-card {
+.quick button {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-content: start;
-  gap: 8px;
+  gap: 7px;
   padding: 12px 2px;
-  border: 1px solid var(--line);
+  border: 2px solid #fff;
   border-radius: 22px;
-  background: var(--card);
   box-shadow: var(--shadow);
   font-size: 13.5px;
   font-weight: 500;
   line-height: 1.2;
 }
 
-.spool {
-  position: relative;
+/* Subjects, activities and topics */
+.subjects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.subject {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 92px;
+  padding: 14px 14px 14px 16px;
+  border: 2px solid #fff;
+  border-radius: 24px;
+  background-color: var(--card);
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+
+.subject .list-words {
+  gap: 5px;
+}
+
+.subject .list-words b {
+  font-size: 20px;
+}
+
+.subjects.small {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.subject.topic {
+  min-height: 76px;
+}
+
+.subject.topic .list-words b {
+  font-size: 18px;
+}
+
+.topic-n {
   flex: none;
-  display: block;
-  max-width: 100%;
-}
-
-.spool > svg {
-  display: block;
-}
-
-.spool-icon {
-  position: absolute;
-  inset: 6% 0 0;
   display: grid;
   place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  background: var(--soft-pink);
+  color: var(--accent);
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.topic-n.done {
+  background: linear-gradient(#77cc5e, #459f3f);
   color: #fff;
+}
+
+.face {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: var(--soft-pink);
+  font-size: 36px;
+}
+
+.prize {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+  padding: 22px;
+  border: 2px solid #fff;
+  border-radius: var(--radius);
+  background: linear-gradient(#e0d2fd, #f3ecff);
+  box-shadow: var(--shadow);
+  text-align: center;
+  font-size: 21px;
+  line-height: 1.25;
+}
+
+.small-note {
+  margin: 0;
+  font-size: 15px;
+}
+
+/* Two or three choices in one row */
+.segments {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.segments button {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  font-size: 17px;
+  font-weight: 500;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.segments button.on {
+  background: var(--button);
+  color: #fff;
+}
+
+.bar-line-p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bar-line-p .level-track {
+  flex: 1;
+}
+
+.bar-line-p b,
+.subject .bar-line-p b {
+  min-width: 44px;
+  text-align: right;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* Achievements */
+.album {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.album-top {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  padding: 8px 0 0;
+  background: radial-gradient(closest-side, #fff6dc, rgba(255, 246, 220, 0));
+}
+
+.album-top h2 {
+  font-size: 28px;
+}
+
+.candy-bar {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 20px;
+}
+
+.candy-bar > span:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 16px 8px;
+}
+
+.badges > div {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.badge {
+  display: grid;
+  padding: 6px;
+  background: linear-gradient(#ffdf7a, #f0a02c);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.badge > span {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(var(--a), var(--b));
+  color: #fff;
+  clip-path: inherit;
+}
+
+.badge.off {
+  --a: #e9e4f5;
+  --b: #d9d1ec;
+  background: #cfc6e6;
+}
+
+.badge.off > span {
+  color: #8d82ad;
+}
+
+.next-goal {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: linear-gradient(120deg, #fff, #efe6ff);
+}
+
+.next-goal svg {
+  flex: none;
+}
+
+.hero-pick {
+  min-width: 56px;
+  min-height: 56px;
+  font-size: 30px;
+}
+
+/* Results and the parents' section */
+.results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.overall {
+  display: grid;
+  gap: 14px;
+}
+
+.results h2 {
+  font-size: 20px;
+}
+
+.overall > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+}
+
+.ring {
+  flex: none;
+  width: 116px;
+}
+
+.ring circle {
+  fill: none;
+  stroke: #e4def2;
+  stroke-width: 13;
+}
+
+.ring .on {
+  stroke: var(--leaf);
+}
+
+.ring text {
+  font: 600 22px var(--font-main), sans-serif;
+  fill: var(--ink);
+}
+
+.stats {
+  flex: 1;
+  min-width: 190px;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.stats li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stats .icon,
+.menu-list .icon:first-child,
+.day-list .icon {
+  color: var(--accent);
+}
+
+.stats span {
+  flex: 1;
+}
+
+.stats b {
+  white-space: nowrap;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  align-items: end;
+  gap: 8px;
+  height: 142px;
+}
+
+.week > div {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.week i {
+  width: min(26px, 70%);
+  min-height: 4px;
+  border-radius: 7px 7px 3px 3px;
+  background: linear-gradient(#83cf66, #4ea547);
+}
+
+.by-subject {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 12px;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.menu-list {
+  display: grid;
+  padding: 4px 18px;
+}
+
+.menu-list button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 62px;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+}
+
+.menu-list span {
+  flex: 1;
+}
+
+.day-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  list-style: none;
+}
+
+.day-list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.day-list li > span {
+  display: grid;
+}
+
+.day-list .muted {
+  font-size: 16px;
+}
+
+.gate {
+  justify-items: center;
+  text-align: center;
+}
+
+.gate p {
+  margin: 0;
+}
+
+.gate-lock {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--soft-pink);
+  color: var(--accent);
+}
+
+.gate label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 28px;
+  white-space: nowrap;
+}
+
+.gate .answer-input {
+  max-width: 130px;
+}
+
+/* What a solved task brought */
+.won {
+  display: flex;
+  justify-content: space-around;
+  gap: 10px;
+  padding: 12px;
+  border: 2px solid #fff;
+  border-radius: 24px;
+  background: linear-gradient(120deg, #ffeef4, #fff3da);
+  font-weight: 600;
+}
+
+.won span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* A wide card of a list: an activity, a story */
@@ -500,7 +1055,7 @@ h2 {
   max-width: 70%;
   flex: none;
   background: var(--soft-blue);
-  border-color: #cfdae7;
+  border-color: #c4dafa;
   font-weight: 600;
 }
 
@@ -526,14 +1081,35 @@ h2 {
   margin-top: 4px;
 }
 
-/* A lesson: Mirodil looks over the card with the task */
+/* A lesson: Mirodil looks over the card with the task, the old city behind him */
 .lesson-top {
-  margin-bottom: -16px;
+  margin: -6px -16px -20px;
+  padding: 0 16px;
+  background: url("/atlas/city.svg") 100% 100% / auto 158px no-repeat;
 }
 
 .lesson-top .bubble {
-  margin-bottom: 30px;
+  margin-bottom: 52px;
   text-align: center;
+}
+
+/* Gold corners, as on an old page */
+.lesson-card:has(.task-text.short)::before,
+.lesson-card:has(.task-text.short)::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  width: 34px;
+  height: 34px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34' fill='none' stroke='%23efc878' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2 32V16Q2 2 16 2h16M8 22q0-14 14-14M8 22q7 0 7-7M22 8q0 7-7 7'/%3E%3Ccircle cx='15' cy='15' r='1.500' fill='%23efc878'/%3E%3C/svg%3E") 0 0 / 100% no-repeat;
+  pointer-events: none;
+}
+
+.lesson-card:has(.task-text.short)::after {
+  left: auto;
+  right: 9px;
+  transform: scaleX(-1);
 }
 
 .task-card {
@@ -589,7 +1165,7 @@ h2 {
 .hint-btn {
   width: 64px;
   height: 64px;
-  color: #b07d1e;
+  color: #d18a00;
 }
 
 .dont-know {
@@ -671,7 +1247,7 @@ textarea.answer-input {
   width: 100%;
   min-height: 66px;
   padding: 10px 14px;
-  border: 2px solid #dcd6cd;
+  border: 2px solid #d5caee;
   border-radius: 22px;
   background: var(--card);
   font-size: 24px;
@@ -706,19 +1282,47 @@ textarea.answer-input {
   }
 }
 
-/* The narrow loom of a lesson: wood around bare threads, the atlas grows from the left. */
-.loom-row {
+/* The steps of a lesson or a game */
+.steps {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  font-size: 17px;
 }
 
+.steps b {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.steps > span {
+  flex: 1;
+  display: flex;
+  gap: 5px;
+}
+
+.steps i {
+  flex: 1;
+  height: 11px;
+  border-radius: 999px;
+  background: #ddd6ee;
+  transition: background-color 0.4s ease;
+}
+
+.steps i.on {
+  background: linear-gradient(#83cf66, #4ea547);
+}
+
+/* The loom of the atlas: wood around bare threads, the cloth grows from the left. */
 .loom {
   --wood: linear-gradient(#d39a5c, #a8672f);
   position: relative;
-  flex: 1;
-  min-width: 0;
-  height: 72px;
+  display: block;
+  height: 84px;
   padding: 13px 16px;
   background:
     var(--wood) 0 6px / 100% 9px no-repeat,
@@ -753,26 +1357,9 @@ textarea.answer-input {
   display: block;
   width: var(--woven);
   height: 100%;
-  background: var(--atlas) 0 0 / 220px 100px;
+  background: var(--atlas) 0 0 / 240px 109px;
+  filter: saturate(1.7);
   transition: width 0.9s ease-in-out;
-}
-
-.loom-count {
-  flex: none;
-  display: grid;
-  justify-items: center;
-  min-width: 68px;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--card);
-  font-size: 14px;
-  line-height: 1.3;
-}
-
-.loom-count b {
-  font-size: 18px;
-  font-weight: 600;
 }
 
 .pick-grid {
@@ -900,7 +1487,7 @@ textarea.answer-input {
   max-height: 320px;
   object-fit: contain;
   border-radius: 18px;
-  background: #f4ede0;
+  background: #ece6fa;
 }
 
 .file-hidden {
@@ -965,7 +1552,7 @@ textarea.answer-input {
   height: 26px;
   border-radius: 50%;
   border: 1px solid var(--line);
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237655a6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4.5 4.5 0 010 6'/%3E%3C/svg%3E") center / 16px no-repeat;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236a3fb8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4.5 4.5 0 010 6'/%3E%3C/svg%3E") center / 16px no-repeat;
 }
 
 .mirodil-talk:focus-visible {
@@ -986,9 +1573,6 @@ textarea.answer-input {
   }
   .pick {
     font-size: 19px;
-  }
-  .spool-card {
-    font-size: 12.5px;
   }
   .task-text {
     font-size: 24px;
@@ -1012,7 +1596,7 @@ textarea.answer-input {
 .vis {
   margin: 10px 0 2px;
   padding: 12px;
-  background: #fffaf0;
+  background: #faf7ff;
   border: 2px dashed var(--line);
   border-radius: 16px;
 }
@@ -1365,16 +1949,16 @@ div.level-card {
 
 .level-track {
   display: block;
-  height: 14px;
+  height: 12px;
   border-radius: 999px;
-  background: var(--line);
+  background: #ddd6ee;
   overflow: hidden;
 }
 
 .level-track i {
   display: block;
   height: 100%;
-  background: #7da380;
+  background: linear-gradient(#83cf66, #4ea547);
   border-radius: 999px;
   transition: width 0.6s ease;
 }
@@ -1429,6 +2013,11 @@ div.level-card {
   text-align: center;
 }
 
+/* A solved task shows its candies itself. */
+body:has(.won:not([hidden] *)) .toast {
+  display: none;
+}
+
 .toast small {
   font-size: 14px;
   font-weight: 600;
@@ -1446,7 +2035,7 @@ div.level-card {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(35, 26, 16, 0.45);
+  background: rgba(42, 26, 85, 0.5);
 }
 
 .pop-card {
@@ -2263,18 +2852,17 @@ div.level-card {
 }
 
 @media (max-width: 380px) {
-  .hero .bubble,
-  .atlas-card > b {
-    font-size: 15px;
+  .topbar .flower {
+    display: none;
   }
-  .hero .bubble {
-    padding: 10px;
-  }
-  .spool-card {
+  .quick button {
     font-size: 12px;
   }
-  .top-title {
-    font-size: 19px;
+  .segments button {
+    font-size: 15px;
+  }
+  .top-title h1 {
+    font-size: 20px;
   }
   .task-card {
     padding: 14px;
@@ -2353,35 +2941,15 @@ div.level-card {
   background: var(--card);
   color: var(--accent);
   cursor: pointer;
-  box-shadow: 0 3px 12px rgba(70, 52, 30, 0.16);
+  box-shadow: 0 3px 12px rgba(89, 49, 143, 0.16);
 }
 
-/* It stands above the sections of the app. */
-body:has(.tabs) .vm-toggle {
-  bottom: calc(92px + env(safe-area-inset-bottom));
-}
-
-/* On the home screen it stands in the top row, so that it never covers a spool. */
-body:has(.home) .vm-toggle {
+/* In the app it stands in the top row, so that it never covers a card. */
+body:has(.app) .vm-toggle {
   position: absolute;
-  top: 15px;
+  top: 17px;
   right: max(16px, calc(50% - 364px));
   bottom: auto;
-}
-
-body:has(.home) .lang-pill {
-  margin-right: 58px;
-}
-
-@media (max-width: 380px) {
-  body:has(.home) .brand {
-    font-size: 32px;
-  }
-
-  body:has(.home) .lang-pill {
-    padding: 0 12px;
-    gap: 6px;
-  }
 }
 
 .vm-toggle.on {
@@ -2442,25 +3010,23 @@ body:has(.home) .lang-pill {
   }
 }
 
-.spool-card,
+.subject,
+.quick button,
 .list-card,
 .pick,
 .chip,
 .round-btn,
-.level-card,
-.atlas-card,
 .listen,
 .mirodil-talk {
   transition: transform 0.14s ease-out;
 }
 
-.spool-card:active,
+.subject:active,
+.quick button:active,
 .list-card:active,
 .pick:active,
 button.chip:active,
 .round-btn:active,
-button.level-card:active,
-.atlas-card:active,
 .listen:active,
 .mirodil-talk:active {
   transform: scale(0.97);
@@ -2480,18 +3046,214 @@ button.level-card:active,
   }
   .btn,
   .option,
-  .big-loom > span,
   .loom-cloth,
   .level-track i,
-  .spool-card,
+  .subject,
+  .quick button,
+  .steps i,
+  .segments button,
   .list-card,
   .pick,
   .chip,
   .round-btn,
-  .level-card,
-  .atlas-card,
   .listen,
   .mirodil-talk {
     transition: none;
+  }
+}
+
+/* A long title and nothing for a parent to collect. */
+@media (max-width: 899px) {
+  [data-screen="parents"] .top-chips {
+    display: none;
+  }
+}
+
+/* ---------- A tablet on its side, a computer: a dark side menu in place of the bar at the bottom ---------- */
+@media (min-width: 900px) {
+  .side {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 224px;
+    padding: 22px 14px;
+    overflow-y: auto;
+    background: linear-gradient(#4a2a7c, #2f1a57);
+    color: #fff;
+  }
+
+  .side .brand {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    margin: 0 0 18px;
+    font-size: 28px;
+  }
+
+  .side button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 16px;
+    background: none;
+    color: #efe8ff;
+    font-size: 17px;
+    font-weight: 500;
+    text-align: left;
+    transition: background-color 0.18s ease;
+  }
+
+  .side button:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .side button.on {
+    background: linear-gradient(#fff, #e9defd);
+    color: var(--deep);
+  }
+
+  .side button:focus-visible {
+    outline: 3px solid var(--sand);
+  }
+
+  .side .last {
+    margin-top: auto;
+  }
+
+  .tabs,
+  .tab-back,
+  .home-gear,
+  .phone-only {
+    display: none;
+  }
+
+  .wide-only {
+    display: block;
+  }
+
+  .pill.wide-only {
+    display: inline-flex;
+  }
+
+  .sky.beside {
+    left: 224px;
+    background:
+      url("/atlas/clouds.svg") 50% 0 / 100% auto no-repeat,
+      linear-gradient(#cfd6fd, #e6e0fe 45%, var(--bg));
+  }
+
+  .sky.beside::before {
+    content: "";
+    position: absolute;
+    width: 330px;
+    height: 104px;
+    background: url("/atlas/ribbon.webp") 0 0 / 100% 100% no-repeat;
+    -webkit-mask: linear-gradient(100deg, #000 45%, transparent 85%);
+    mask: linear-gradient(100deg, #000 45%, transparent 85%);
+  }
+
+  .beside .lesson-top {
+    margin: 0 0 -20px;
+    padding: 0;
+    border-radius: 24px;
+  }
+
+  .beside .top-chips {
+    align-self: flex-start;
+  }
+
+  .shell.beside {
+    max-width: none;
+    margin-left: 224px;
+    padding: 20px max(28px, calc((100vw - 224px - 1080px) / 2)) 48px;
+  }
+
+  body:has(.shell.beside) .vm-toggle {
+    top: 20px;
+    right: max(28px, calc((100vw - 224px - 1080px) / 2));
+  }
+
+  .beside .topbar .brand {
+    visibility: hidden;
+  }
+
+  .beside.with-nav .top-title {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .beside .top-title h1 {
+    font-size: 30px;
+  }
+
+  .beside .top-title p {
+    display: block;
+    margin: 2px 0 0;
+    font-size: 17px;
+  }
+
+  /* A lesson keeps to the middle: long lines are hard for a child. */
+  .shell.beside:not(.with-nav) > .screen > .stack:not(.with-side) {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .home {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .hero.mirodil-row {
+    grid-column: 1 / -1;
+    height: 270px;
+    margin: -20px calc(-1 * max(28px, (100vw - 224px - 1080px) / 2)) -36px 0;
+    padding: 14px 0 0;
+    background-position: 100% 100%;
+    background-size: auto 262px;
+  }
+
+  .hero h1 {
+    font-size: 34px;
+  }
+
+  .hero-words {
+    max-width: 280px;
+  }
+
+  .hero > .mirodil {
+    left: 330px;
+    top: 24px;
+  }
+
+  .home-subjects {
+    grid-column: 1 / -1;
+  }
+
+  .with-side {
+    grid-template-columns: minmax(0, 1fr) 270px;
+    align-items: start;
+  }
+
+  .album,
+  .results {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: start;
+  }
+
+  .results > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .segments {
+    justify-self: start;
+    min-width: 420px;
   }
 }

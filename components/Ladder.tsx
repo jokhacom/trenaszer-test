@@ -7,11 +7,12 @@ import { classifyInput, sameNumber, vary, WRONG_BEFORE_STEP_UP, type Level } fro
 import { helpOrder, preferredHelp, recordHelp, type Method } from "@/lib/methods";
 import { WORD_TOPICS } from "@/lib/problems";
 import { recordFeel, recordWay, type Feel, type Way } from "@/lib/reflect";
-import { award } from "@/lib/rewards";
+import { award, onAward, type Award } from "@/lib/rewards";
 import { speak, stopSpeaking } from "@/lib/speech";
 import type { Frame, Grade, Lang, Lesson, Step, Visual as V } from "@/lib/types";
 import Slides from "./Slides";
 import Visual from "./Visual";
+import { Candy, StarArt } from "./Art";
 import Icon from "./Icon";
 import Listen from "./Listen";
 import type { Mood } from "@/lib/mirodil";
@@ -115,6 +116,8 @@ export default function Ladder({
   const form = useId();
   const [mood, setMood] = useState<Mood>("happy");
   const reported = useRef(false);
+  // What this task brought, shown under it.
+  const [won, setWon] = useState<Award | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const seed = useRef(0);
 
@@ -141,7 +144,9 @@ export default function Ladder({
     if (reported.current) return;
     reported.current = true;
     recordHelp(shown, r.solved);
+    const off = onAward(setWon);
     onDone(r);
+    off();
   }
 
   const say = (...m: Msg[]) => {
@@ -292,10 +297,10 @@ export default function Ladder({
   return (
     <div className="stack">
       <div className="mirodil-row lesson-top">
-        <Mirodil size={104} mood={talk.length ? mood : "think"} bust />
+        <Mirodil size={132} mood={talk.length ? mood : "think"} bust />
         <div className="bubble">{first.text}</div>
       </div>
-      <div className="task-card">
+      <div className="task-card lesson-card">
         <div className="task-head">
           <div className={`task-text${lesson.task.length > 40 ? " long" : lesson.task.length <= 16 ? " short" : ""}`}>{lesson.task}</div>
           <Listen text={lesson.task} lang={lang} />
@@ -409,6 +414,19 @@ export default function Ladder({
             <button className="btn btn-pink btn-wide" onClick={leave}>
               {nextLabel ?? t("skip")}
             </button>
+          )}
+        </div>
+      )}
+
+      {won && (
+        <div className="won" role="status">
+          <span>
+            <Candy size={34} /> +{won.added} {t("candies")}
+          </span>
+          {won.stickers.length > 0 && (
+            <span>
+              <StarArt size={30} /> +{won.stickers.length} {t("earnedSticker")}
+            </span>
           )}
         </div>
       )}

@@ -10,7 +10,7 @@ import type { Grade, Lang } from "@/lib/types";
 import { fmt } from "@/lib/words";
 import Listen from "./Listen";
 import type { Mood } from "@/lib/mirodil";
-import Loom from "./Loom";
+import Steps from "./Steps";
 import Mirodil from "./Mirodil";
 import Visual from "./Visual";
 
@@ -131,7 +131,7 @@ export default function BondsGame({ lang, grade, onHome }: { lang: Lang; grade: 
 
   return (
     <div className="stack">
-      <Loom done={round} total={ROUNDS} label={t("bondsRound").replace("{i}", String(round + 1)).replace("{n}", String(ROUNDS))} />
+      <Steps done={round} total={ROUNDS} label={t("bondsRound").replace("{i}", String(round + 1)).replace("{n}", String(ROUNDS))} />
       <div className="task-card" style={{ textAlign: "center" }}>
         <div className="row" style={{ justifyContent: "space-between" }}>
           <span className="muted" style={{ fontWeight: 600 }}>

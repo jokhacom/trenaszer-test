@@ -8,7 +8,7 @@ import { speak, stopSpeaking } from "@/lib/speech";
 import type { Drill as DrillData, Grade, Lang } from "@/lib/types";
 import Listen from "./Listen";
 import type { Mood } from "@/lib/mirodil";
-import Loom from "./Loom";
+import Steps from "./Steps";
 import Mirodil from "./Mirodil";
 import Slides from "./Slides";
 
@@ -153,7 +153,7 @@ export default function Drill({
 
       {phase === "play" && item && (
         <>
-          <Loom done={solved.length} total={n} label={t("drillProgress", { i: Math.min(solved.length + 1, n), n })} />
+          <Steps done={solved.length} total={n} label={t("drillProgress", { i: Math.min(solved.length + 1, n), n })} />
           <div className="task-card" style={{ textAlign: "center" }}>
             <div className="muted" style={{ fontWeight: 600 }}>
               {t("drillProgress", { i: Math.min(solved.length + 1, n), n })} · {tr(lang, drill.kind === "match" ? "drillPair" : "drillPick")}

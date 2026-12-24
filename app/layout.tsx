@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Rubik } from "next/font/google";
+import { Inter, Rubik } from "next/font/google";
 import "./globals.css";
 import VoiceMode from "@/components/VoiceMode";
 import ServiceWorker from "@/components/ServiceWorker";
@@ -10,6 +10,9 @@ const rubik = Rubik({
   weight: ["400", "500", "600"],
   variable: "--font-main",
 });
+
+// The text; headings and buttons are in Rubik.
+const inter = Inter({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-text" });
 
 export const metadata: Metadata = {
   title: "Mirodil — o‘zing yech!",
@@ -28,12 +31,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#faf9f6",
+  themeColor: "#bdb0fa",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="uz" className={rubik.variable}>
+    <html lang="uz" className={`${rubik.variable} ${inter.variable}`}>
       <body>
         {children}
         <VoiceMode />
