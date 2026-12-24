@@ -63,7 +63,7 @@ export default function RewardsAlbum({
             <span>
               <Candy size={30} /> {candies} / {step.to} {tr(lang, "candies")}
             </span>
-            <Bar share={(candies - step.from) / (step.to - step.from)} />
+            <Bar share={candies / step.to} />
           </div>
         </section>
 
