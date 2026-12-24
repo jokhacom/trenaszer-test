@@ -3,6 +3,7 @@ import { Nunito } from "next/font/google";
 import "./globals.css";
 import VoiceMode from "@/components/VoiceMode";
 import ServiceWorker from "@/components/ServiceWorker";
+import Motion from "@/components/Motion";
 
 const nunito = Nunito({
   subsets: ["latin", "latin-ext", "cyrillic"],
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <VoiceMode />
         <ServiceWorker />
+        <Motion />
       </body>
     </html>
   );

@@ -58,6 +58,8 @@ button {
 .shell {
   max-width: 760px;
   margin: 0 auto;
+  /* Above the sky, which stands earlier in the page. */
+  position: relative;
   /* Room at the bottom for the round voice-mode button. */
   padding: 16px 16px 88px;
 }
@@ -164,7 +166,7 @@ h2 {
   justify-content: center;
   gap: 10px;
   box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  transition: transform 0.35s cubic-bezier(0.3, 2.2, 0.5, 1), box-shadow 0.12s ease;
 }
 
 .btn:active {
@@ -2135,4 +2137,243 @@ div.level-card {
 }
 .lp-footer a {
   color: inherit;
+}
+
+/* ---------- A light background and soft motion ----------
+   Only transform and opacity move, so phones draw it cheaply. While a child
+   solves a task nothing in the background moves. */
+.sky {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  right: 0;
+  height: 330px;
+  overflow: hidden;
+  background: #d3f0ef;
+  pointer-events: none;
+}
+
+.sky-sun {
+  position: absolute;
+  top: 74px;
+  right: 9%;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #ffd769;
+}
+
+.sky-city {
+  position: absolute;
+  inset: auto 0 20px;
+  height: 150px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 150'%3E%3Cg fill='%23a9dcdb'%3E%3Cpath d='M-10 150v-85h22v-24q18-34 36 0v24h26v85zM86 150v-106h14v-8h12v8h14v106zM244 150v-75h24v-28q24-42 48 0v28h20v75zM346 150v-119h12v-8h12v8h12v119z'/%3E%3C/g%3E%3Cg fill='%2384cbca'%3E%3Cpath d='M27 8h6v14h-6zM289 10h6v18h-6zM90 50h32v6h-32zM350 37h28v6h-28zM150 150v-63h60v63z'/%3E%3C/g%3E%3Cpath d='M165 150v-39q15-18 30 0v39z' fill='%23d3f0ef'/%3E%3C/svg%3E") center bottom / 390px 150px repeat-x;
+}
+
+.sky-hill {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 60px;
+}
+
+.sky-cloud {
+  position: absolute;
+  width: 110px;
+  animation: drift 18s ease-in-out infinite;
+}
+
+.sky-cloud.a {
+  top: 76px;
+  left: -3%;
+}
+
+.sky-cloud.b {
+  top: 112px;
+  right: 3%;
+  width: 84px;
+  animation-duration: 24s;
+  animation-delay: -9s;
+}
+
+.sky-cloud.c {
+  top: 58px;
+  left: 56%;
+  width: 66px;
+  opacity: 0.85;
+  animation-duration: 30s;
+  animation-delay: -16s;
+}
+
+.sky-kite {
+  position: absolute;
+  top: 72px;
+  left: 44%;
+  width: 34px;
+  animation: sway 7s ease-in-out infinite;
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translateX(-14px);
+  }
+  50% {
+    transform: translateX(34px);
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(8deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(-6deg);
+  }
+}
+
+/* Room for the sky above the greeting. */
+.home > .mirodil-row:first-child {
+  padding-top: 34px;
+}
+
+.home > .mirodil-row:first-child .bubble {
+  margin-bottom: 22px;
+}
+
+/* A new screen, tile or message slides in; nothing is left transformed after it,
+   because a transformed parent would break the fixed confetti inside. */
+.screen,
+.home .tile {
+  animation: slide-in 0.4s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+
+.chat > .mirodil-row,
+.chat > .bubble {
+  animation: slide-in 0.3s ease-out backwards;
+}
+
+.home .tile:nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+.home .tile:nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+.home .tile:nth-child(n + 4) {
+  animation-delay: 0.15s;
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* Springy answers to a tap. */
+.tile,
+.pick,
+.chip,
+.level-card,
+.listen,
+.mirodil-talk {
+  transition: transform 0.35s cubic-bezier(0.3, 2.2, 0.5, 1);
+}
+
+.tile:active,
+.pick:active,
+button.chip:active,
+button.level-card:active,
+.listen:active,
+.mirodil-talk:active {
+  transform: scale(0.95);
+}
+
+@media (hover: hover) {
+  .tile:hover {
+    transform: translateY(-4px);
+  }
+  .tile:hover:active {
+    transform: scale(0.95);
+  }
+}
+
+/* Candies fly from the "+3 🍬" note to the counter (RewardPop). */
+.candy-flight i {
+  position: fixed;
+  left: 50%;
+  bottom: 34px;
+  z-index: 55;
+  margin-left: -16px;
+  font-size: 32px;
+  font-style: normal;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  animation: candy-fly 1s cubic-bezier(0.5, -0.2, 0.6, 1);
+}
+
+@keyframes candy-fly {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-40px, -90px) scale(1.4);
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.6);
+  }
+}
+
+.candy-bump {
+  display: inline-block;
+  animation: candy-bump 0.5s ease-out;
+}
+
+@keyframes candy-bump {
+  50% {
+    transform: scale(1.6) rotate(-16deg);
+  }
+}
+
+/* Beside a task Mirodil stands still. */
+.topbar .mirodil-bob,
+.chat .mirodil-bob {
+  animation: none;
+}
+
+/* A weak phone (lib/motion.ts): nothing moves by itself. */
+[data-motion="lite"] :is(.mirodil-bob, .sky-cloud, .sky-kite, .screen, .home .tile) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-cloud,
+  .sky-kite,
+  .screen,
+  .home .tile,
+  .chat > .mirodil-row,
+  .chat > .bubble,
+  .candy-bump {
+    animation: none;
+  }
+  .btn,
+  .tile,
+  .pick,
+  .chip,
+  .level-card,
+  .listen,
+  .mirodil-talk {
+    transition: none;
+  }
 }
