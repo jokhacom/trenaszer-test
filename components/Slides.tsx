@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { tr } from "@/lib/i18n";
 import { speak } from "@/lib/speech";
 import { splitEquation } from "@/lib/equation";
+import { slideText } from "@/lib/slides";
 import type { Frame, Lang } from "@/lib/types";
 import Listen from "./Listen";
 import Visual from "./Visual";
@@ -12,13 +13,14 @@ import Visual from "./Visual";
 export default function Slides({ frames, lang, autoSpeak }: { frames: Frame[]; lang: Lang; autoSpeak: boolean }) {
   const [i, setI] = useState(0);
   const f = frames[i];
+  const text = slideText(f.text);
   const last = i === frames.length - 1;
   // The equation goes on its own line, in big print, so "300 + 50 = 350" is never split.
-  const { words, equation } = splitEquation(f.text);
+  const { words, equation } = splitEquation(text);
 
   useEffect(() => {
-    if (autoSpeak) speak(f.text, lang);
-  }, [i, autoSpeak, f.text, lang]);
+    if (autoSpeak) speak(text, lang);
+  }, [i, autoSpeak, text, lang]);
 
   return (
     <div className="slides">
@@ -34,7 +36,7 @@ export default function Slides({ frames, lang, autoSpeak }: { frames: Frame[]; l
             <i key={j} className={j === i ? "on" : ""} />
           ))}
         </div>
-        <Listen text={f.text} lang={lang} hideIfUnavailable />
+        <Listen text={text} lang={lang} hideIfUnavailable />
         {last ? (
           <span style={{ width: 64 }} />
         ) : (

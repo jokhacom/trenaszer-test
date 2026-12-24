@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useBackSteps } from "@/lib/back";
 import { GENTLE_WRONG, PRAISE, tr } from "@/lib/i18n";
 import { vary } from "@/lib/ladder";
 import { recordReading } from "@/lib/progress";
@@ -18,6 +19,8 @@ import Mirodil from "./Mirodil";
  */
 export default function ReadTogether({ lang, grade, onHome }: { lang: Lang; grade: Grade; onHome: () => void }) {
   const [story, setStory] = useState<Story | null>(null);
+  // From a story back to the list.
+  useBackSteps(1, story ? 1 : 0, () => setStory(null));
 
   if (!story) {
     return (
@@ -71,6 +74,9 @@ function StoryView({ story, lang, grade, onBack }: { story: Story; lang: Lang; g
   const q = text.questions[qi];
   const order = useMemo(() => (q ? shuffled(q.options.length, `${story.id}${lang}${qi}`) : []), [q, story.id, lang, qi]);
   const whole = text.sentences.join(" ");
+
+  // From the questions back to reading; the answers given stay.
+  useBackSteps(2, stage === "questions" ? 1 : 0, () => setStage("read"));
 
   // First-graders often can't read yet: the story is read aloud by itself.
   useEffect(() => {
@@ -148,9 +154,12 @@ function StoryView({ story, lang, grade, onBack }: { story: Story; lang: Lang; g
             {!note && <Mirodil size={56} />}
             <div className="bubble">
               <b>{q.q}</b>
-              <div style={{ marginTop: 8 }}>
-                <Listen text={q.q} lang={lang} hideIfUnavailable />
-              </div>
+              {/* Without a note Mirodil is beside the question and reads it. */}
+              {note && (
+                <div style={{ marginTop: 8 }}>
+                  <Listen text={q.q} lang={lang} hideIfUnavailable />
+                </div>
+              )}
             </div>
           </div>
           <div className="stack">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useBackSteps } from "@/lib/back";
 import { authHeader } from "@/lib/cloud";
 import { tr, type Key } from "@/lib/i18n";
 import type { Grade, Lang, Subject } from "@/lib/types";
@@ -91,6 +92,9 @@ export default function Books({ lang, grade, onFound }: { lang: Lang; grade: Gra
   const [busy, onBusy] = useState<string | null>(null);
   const alive = useRef(true);
   useEffect(() => () => void (alive.current = false), []);
+
+  // From adding a book back to the list.
+  useBackSteps(2, adding ? 1 : 0, () => setAdding(false));
 
   async function load(select?: string) {
     try {

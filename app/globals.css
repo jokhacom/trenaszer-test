@@ -70,6 +70,11 @@ button {
   margin-bottom: 16px;
 }
 
+/* One step back, on every screen but the first. */
+.back-btn {
+  margin-bottom: 14px;
+}
+
 .brand {
   display: flex;
   text-align: left;
@@ -310,6 +315,7 @@ h2 {
   padding: 14px 16px;
   box-shadow: var(--shadow);
   flex: 1;
+  min-width: 0;
   white-space: pre-line;
 }
 
@@ -955,6 +961,23 @@ textarea.answer-input {
   align-items: center;
   gap: 10px;
   margin-top: 8px;
+}
+
+.slide-nav .btn {
+  white-space: nowrap;
+}
+
+/* On a phone the dots get their own line, so the buttons fit and the page is not wider than the screen. */
+@media (max-width: 560px) {
+  .slide-nav {
+    flex-wrap: wrap;
+  }
+
+  .slide-nav .slide-dots {
+    order: -1;
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 .slide-dots {

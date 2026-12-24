@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useBackSteps } from "@/lib/back";
 import { tr } from "@/lib/i18n";
 import { LEVEL_AVATARS, LEVEL_NAMES, LEVELS, onAward, type Award } from "@/lib/rewards";
 import type { Lang } from "@/lib/types";
@@ -31,6 +32,7 @@ export default function RewardPop({ lang }: { lang: Lang }) {
     setBig(null);
     setToast(null);
   };
+  useBackSteps(0, big ? 1 : 0, close);
 
   const medal = big?.level ? LEVELS.find((l) => l.level === big.level)?.medal : null;
 

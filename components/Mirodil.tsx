@@ -5,7 +5,7 @@
 // Next to a speech bubble, tapping Mirodil reads the bubble aloud, so a child
 // who cannot read yet, or a blind parent, can listen to it.
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { tr } from "@/lib/i18n";
 import { canSpeak, isSpeaking, onVoicesReady, speak, stopSpeaking } from "@/lib/speech";
 import { LANGS, type Lang } from "@/lib/types";
@@ -17,10 +17,10 @@ const pageLang = (): Lang => {
   return LANGS.includes(l) ? l : "uz";
 };
 
-/** The words in Mirodil's bubble: what a reader would see, without buttons and pictures. */
+/** The words in Mirodil's bubble: what a reader would see, without buttons, pictures and slides (each slide has its own 🔊). */
 function rowText(row: Element): string {
   const copy = row.cloneNode(true) as HTMLElement;
-  copy.querySelectorAll(".mirodil, button, input, select, textarea, svg, [aria-hidden='true']").forEach((n) => n.remove());
+  copy.querySelectorAll(".mirodil, .slides, button, input, select, textarea, svg, [aria-hidden='true']").forEach((n) => n.remove());
   // Measured off screen, so line breaks between blocks become pauses.
   copy.style.cssText = "position:fixed;left:-9999px;top:0;width:600px";
   document.body.appendChild(copy);
@@ -31,6 +31,8 @@ function rowText(row: Element): string {
 
 export default function Mirodil({ size = 96, mood = "happy" }: { size?: number; mood?: Mood }) {
   const ref = useRef<HTMLSpanElement>(null);
+  // One pattern per picture: a shared one disappears when its first owner is on a hidden screen.
+  const atlas = useId();
   const [lang, setLang] = useState<Lang | null>(null);
   const [voice, setVoice] = useState(false);
 
@@ -80,14 +82,14 @@ export default function Mirodil({ size = 96, mood = "happy" }: { size?: number; 
         aria-hidden={talks || undefined}
       >
         <defs>
-          <pattern id="z-atlas" width="16" height="24" patternUnits="userSpaceOnUse">
+          <pattern id={atlas} width="16" height="24" patternUnits="userSpaceOnUse">
             <rect width="16" height="24" fill="#1e6bd6" />
             <path d="M4 0l4 6-2 0 2 6-4 6-4-6 2-6-2 0z" fill="#d81b6a" />
             <path d="M12 6l4 6-2 0 2 6-4 6-4-6 2-6-2 0z" fill="#f6b71a" />
           </pattern>
         </defs>
         {/* chapan */}
-        <path d="M18 140 Q20 104 60 100 Q100 104 102 140 Z" fill="url(#z-atlas)" stroke="#2b2340" strokeWidth="3" />
+        <path d="M18 140 Q20 104 60 100 Q100 104 102 140 Z" fill={`url(#${atlas})`} stroke="#2b2340" strokeWidth="3" />
         <path d="M50 101 L60 122 L70 101" fill="#fff7ea" stroke="#2b2340" strokeWidth="3" strokeLinejoin="round" />
         {/* ears */}
         <circle cx="26" cy="66" r="8" fill="#f0bf93" stroke="#2b2340" strokeWidth="3" />

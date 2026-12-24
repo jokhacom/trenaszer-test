@@ -1,10 +1,12 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { useBackSteps } from "@/lib/back";
 import { tr } from "@/lib/i18n";
 import { makeLesson, TOPIC_NAMES } from "@/lib/problems";
 import { loadProgress, recordResult, sessionTopics, weakTopics } from "@/lib/progress";
 import { warmUpFor } from "@/lib/readiness";
+import { stopSpeaking } from "@/lib/speech";
 import type { Grade, Lang, Topic } from "@/lib/types";
 import Celebrate from "./Celebrate";
 import Ladder, { type Game, type LadderResult } from "./Ladder";
@@ -27,8 +29,13 @@ export default function Session({ lang, grade, onHome, onGame }: { lang: Lang; g
   const lessons = useMemo(() => topics.map((t) => makeLesson(t, lang, grade)), [topics, lang, grade]);
   const started = useRef(Date.now());
   const [i, setI] = useState(0);
+  // The furthest task so far: going back to an earlier one keeps the later ones as they are.
+  const [reached, setReached] = useState(0);
   const [results, setResults] = useState<(LadderResult & { topic: Topic })[]>([]);
   const [finished, setFinished] = useState<"" | "done" | "time">("");
+
+  // Back to the previous task, as the child left it.
+  useBackSteps(1, finished ? 0 : i, () => setI((n) => n - 1));
 
   function done(r: LadderResult) {
     const topic = topics[i];
@@ -39,7 +46,11 @@ export default function Session({ lang, grade, onHome, onGame }: { lang: Lang; g
   function next() {
     const timeUp = Date.now() - started.current > MINUTES * 60_000;
     if (i + 1 >= lessons.length || timeUp) setFinished(timeUp ? "time" : "done");
-    else setI(i + 1);
+    else {
+      stopSpeaking();
+      setI(i + 1);
+      setReached((n) => Math.max(n, i + 1));
+    }
   }
 
   if (finished) {
@@ -87,15 +98,18 @@ export default function Session({ lang, grade, onHome, onGame }: { lang: Lang; g
           🤸 {tr(lang, "warmUp")}
         </div>
       )}
-      <Ladder
-        key={i}
-        onGame={onGame}
-        lesson={lessons[i]}
-        grade={grade}
-        onDone={done}
-        onNext={next}
-        nextLabel={i + 1 >= lessons.length ? tr(lang, "sessionDone") : tr(lang, "next")}
-      />
+      {lessons.slice(0, reached + 1).map((lesson, j) => (
+        <div key={j} hidden={j !== i}>
+          <Ladder
+            onGame={onGame}
+            lesson={lesson}
+            grade={grade}
+            onDone={done}
+            onNext={next}
+            nextLabel={j + 1 >= lessons.length ? tr(lang, "sessionDone") : tr(lang, "next")}
+          />
+        </div>
+      ))}
     </div>
   );
 }
