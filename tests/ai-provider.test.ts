@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const anthropicCreate = vi.fn();
-const filesUpload = vi.fn();
 vi.mock("@anthropic-ai/sdk", () => {
   class APIError extends Error {
     status?: number;
@@ -11,12 +10,11 @@ vi.mock("@anthropic-ai/sdk", () => {
     static APIConnectionTimeoutError = class extends APIError {};
     static RateLimitError = class extends APIError {};
     beta = { messages: { create: anthropicCreate } };
-    files = { upload: filesUpload };
   }
-  return { default: Anthropic, toFile: async (b: Blob, name: string, o: { type: string }) => ({ b, name, type: o.type }) };
+  return { default: Anthropic };
 });
 
-const { findInBook, hearTask, provider, readTask, uploadBookFile } = await import("../lib/server/ai");
+const { hearTask, provider, readTask } = await import("../lib/server/ai");
 const Anthropic = (await import("@anthropic-ai/sdk")).default;
 
 const KEYS = ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "GEMINI_API_KEY", "AI_PROVIDER"];
@@ -28,7 +26,6 @@ function env(vars: Record<string, string>) {
 afterEach(() => {
   env({});
   anthropicCreate.mockReset();
-  filesUpload.mockReset();
 });
 
 describe("AI provider", () => {
@@ -138,18 +135,3 @@ describe("a task read aloud", () => {
     expect(content.text).toContain("1. Azizda o‘n besh\n   or: Azizda ellik\n2. ta olma bor");
   });
 });
-
-describe("textbooks", () => {
-  it("uploads the PDF to Claude's file store and searches it by file id", async () => {
-    env({ ANTHROPIC_API_KEY: "a" });
-    filesUpload.mockResolvedValue({ id: "file_abc" });
-    expect(await uploadBookFile(new Blob(["%PDF"]), "Matematika 2/1")).toBe("file_abc");
-    expect(filesUpload.mock.calls[0][0].file).toMatchObject({ name: "Matematika 21.pdf", type: "application/pdf" });
-
-    anthropicCreate.mockResolvedValue(answer({ readable: true, tasks: [{ number: "5", instruction: "", text: "12 + 5" }] }));
-    const out = await findInBook("file_abc", "21", "5");
-    expect(out.tasks).toEqual([{ title: "12 + 5", text: "12 + 5" }]);
-    expect(anthropicCreate.mock.calls[0][0].messages[0].content[0]).toMatchObject({ type: "document", source: { type: "file", file_id: "file_abc" } });
-  });
-});
-

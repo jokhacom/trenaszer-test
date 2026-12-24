@@ -8,7 +8,7 @@ import type { Lesson } from "@/lib/types";
 import { Bar, Tile, Trophy, type Tone } from "./Art";
 import Icon, { type IconName } from "./Icon";
 
-export type Activity = "topics" | "session" | "bar" | "bonds" | "times" | "read" | "english" | "world" | "photo";
+export type Activity = "topics" | "session" | "bar" | "bonds" | "times" | "read" | "english" | "world" | "photo" | "books";
 
 /** Every activity with its picture and colour. */
 export const ACTIVITIES: Record<Activity, { icon: IconName; tone: Tone; title: Key; text: Key }> = {
@@ -18,6 +18,7 @@ export const ACTIVITIES: Record<Activity, { icon: IconName; tone: Tone; title: K
   english: { icon: "letters", tone: "amber", title: "subjEnglish", text: "englishDesc" },
   world: { icon: "leaf", tone: "green", title: "subjWorld", text: "worldDesc" },
   photo: { icon: "photo", tone: "green", title: "photoShort", text: "photoDesc" },
+  books: { icon: "book", tone: "violet", title: "bookTitle", text: "bookLead" },
   bar: { icon: "bar", tone: "pink", title: "barTitle", text: "barDesc" },
   bonds: { icon: "bonds", tone: "amber", title: "bondsTitle", text: "bondsDesc" },
   times: { icon: "times", tone: "blue", title: "timesTitle", text: "timesDesc" },
@@ -35,8 +36,13 @@ export function SubjectCards({ profile, onOpen, small }: { profile: Profile; onO
     { id: "world", note: fill(tr(lang, "topicsDone"), p.world.done, p.world.total), share: p.world.share },
     // For grades that have books.
     ...(p.english.total ? [{ id: "english" as const, note: fill(tr(lang, "englishDone"), p.english.done, p.english.total), share: p.english.share }] : []),
-    // On the home screen the photo task has its own big card.
-    ...(small ? [] : [{ id: "photo" as const, note: tr(lang, "photoDesc") }]),
+    // On the home screen the photo task and the textbooks have their own big cards.
+    ...(small
+      ? []
+      : [
+          { id: "photo" as const, note: tr(lang, "photoDesc") },
+          { id: "books" as const, note: tr(lang, "bookLead") },
+        ]),
   ];
   return (
     <div className={small ? "subjects small" : "subjects"}>

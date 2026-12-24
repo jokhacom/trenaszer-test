@@ -1,21 +1,19 @@
-import { requireLogin } from "@/lib/server/auth";
+import { whoAsks } from "@/lib/server/auth";
+import { createBook, deleteBook, listBooks } from "@/lib/server/books";
+import { bookFamily, booksEnabled, failure, isId, noBook, toCover, toGrade, toLang, toPage, toSubject } from "@/lib/server/books-api";
 import { db } from "@/lib/server/db";
-import { createBook, listBooks } from "@/lib/server/books";
-import { booksEnabled, failure, toGrade, toLang, toSubject } from "@/lib/server/books-api";
 import { MAX_BOOK_BYTES } from "@/lib/server/storage";
 import { allow, clientIp } from "@/lib/server/store";
 
 export const runtime = "nodejs";
 
-/** Textbooks for a grade. */
+/** The family's textbooks, for all grades. */
 export async function GET(req: Request) {
-  const denied = await requireLogin(req, Boolean(db()));
-  if (denied) return denied;
+  const who = await whoAsks(req, Boolean(db()));
+  if (who instanceof Response) return who;
   if (!booksEnabled()) return Response.json({ enabled: false, books: [] });
-  const grade = toGrade(new URL(req.url).searchParams.get("grade"));
-  if (!grade) return Response.json({ error: "bad_request" }, { status: 400 });
   try {
-    return Response.json({ enabled: true, books: await listBooks(grade) });
+    return Response.json({ enabled: true, books: await listBooks(who) });
   } catch (e) {
     return failure("list", e);
   }
@@ -23,9 +21,8 @@ export async function GET(req: Request) {
 
 /** Adds a textbook: saves its details and returns a one-time upload URL for the PDF. */
 export async function POST(req: Request) {
-  const denied = await requireLogin(req, Boolean(db()));
-  if (denied) return denied;
-  if (!booksEnabled()) return Response.json({ error: "books_off" }, { status: 503 });
+  const family = await bookFamily(req);
+  if ("denied" in family) return family.denied;
   if (!allow(clientIp(req), "book-add", 10)) return Response.json({ error: "limit" }, { status: 429 });
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   const title = typeof body?.title === "string" ? body.title.trim().slice(0, 120) : "";
@@ -36,8 +33,21 @@ export async function POST(req: Request) {
   if (!title || !grade || !lang || !subject) return Response.json({ error: "bad_request" }, { status: 400 });
   if (!Number.isFinite(size) || size <= 0 || size > MAX_BOOK_BYTES) return Response.json({ error: "too_big" }, { status: 413 });
   try {
-    return Response.json(await createBook({ title, grade, lang, subject }, size));
+    return Response.json(await createBook({ title, grade, lang, subject, cover: toCover(body?.cover), pages: toPage(body?.pages) }, size, family.owner));
   } catch (e) {
     return failure("create", e);
+  }
+}
+
+/** Deletes one of the family's textbooks: /api/books?id=… */
+export async function DELETE(req: Request) {
+  const family = await bookFamily(req);
+  if ("denied" in family) return family.denied;
+  const id = new URL(req.url).searchParams.get("id");
+  if (!isId(id)) return Response.json({ error: "bad_request" }, { status: 400 });
+  try {
+    return (await deleteBook(id, family.owner)) ? Response.json({ deleted: true }) : noBook();
+  } catch (e) {
+    return failure("delete", e);
   }
 }

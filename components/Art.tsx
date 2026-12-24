@@ -184,43 +184,22 @@ export function CameraArt() {
   );
 }
 
-/** The photo card of the home screen: a phone looks at a task in its frame. */
-export function PhoneArt() {
+/** An open book: the textbooks screen while it is empty. */
+export function OpenBookArt() {
   return (
-    <svg className="phone-art" viewBox="0 0 340 230" aria-hidden>
-      <defs>
-        <linearGradient id="ph-body" x1="0" x2="1" y1="0" y2="1">
-          <stop offset="0" stopColor="#6a55a8" />
-          <stop offset="1" stopColor="#3b2a6c" />
-        </linearGradient>
-        <linearGradient id="ph-screen" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#b9a4e0" />
-          <stop offset="1" stopColor="#7a5fb6" />
-        </linearGradient>
-      </defs>
-      <path d="M262 74c40-20 66 14 56 60-6 36-20 70-42 104h-70z" fill="#cfeac3" />
-      <g transform="rotate(-14 96 170)">
-        <rect x="44" y="104" width="104" height="150" rx="16" fill="#fff" />
-        <rect x="54" y="114" width="84" height="140" rx="10" fill="#d9c9f8" />
+    <svg className="open-book-art" viewBox="0 0 300 220" aria-hidden>
+      <ellipse cx="150" cy="128" rx="140" ry="84" fill="#e4d8fb" />
+      <g fill="none" stroke="#ffc542" strokeWidth="11" strokeLinecap="round">
+        <path d="M150 14v30M108 24l12 26M192 24l-12 26" />
       </g>
-      <g transform="rotate(16 268 190)">
-        <rect x="212" y="122" width="100" height="140" rx="16" fill="#fff" />
-        <rect x="222" y="132" width="80" height="130" rx="10" fill="#d9c9f8" />
-      </g>
-      <g transform="rotate(6 186 140)">
-        <rect x="98" y="10" width="182" height="290" rx="30" fill="#b79df0" />
-        <rect x="92" y="10" width="182" height="290" rx="30" fill="url(#ph-body)" />
-        <rect x="160" y="22" width="46" height="8" rx="4" fill="#2a1a55" />
-        <rect x="102" y="42" width="162" height="260" rx="14" fill="url(#ph-screen)" />
-        <rect x="116" y="82" width="134" height="86" rx="10" fill="#f6f1fd" />
-        <path d="M116 104h134M116 126h134M116 148h134M140 82v86M164 82v86M188 82v86M212 82v86M236 82v86" stroke="#d8cbee" strokeWidth="1.500" />
-        <text x="183" y="136" textAnchor="middle" fontSize="30" fontStyle="italic" fontWeight="500" fill="#3b2a6c">
-          12 + 7 = ?
-        </text>
-        <path d="M112 96V84a12 12 0 0112-12h12M230 72h12a12 12 0 0112 12v12M254 154v12a12 12 0 01-12 12h-12M136 178h-12a12 12 0 01-12-12v-12" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
-      </g>
-      <g fill="none" stroke="#f9b52f" strokeWidth="10" strokeLinecap="round">
-        <path d="M76 48L70 24M50 62L32 40M36 86l-20-7" />
+      <path d="M36 94l114 22 114-22 12 92-126 18-126-18z" fill="#5b2db6" />
+      <path d="M36 94l114 22v88L24 186z" fill="#7440cf" />
+      <path d="M150 112c-26-28-64-34-102-28L40 172c40-6 80-2 110 20z" fill="#fff" />
+      <path d="M150 112c26-28 64-34 102-28l8 88c-40-6-80-2-110 20z" fill="#f6f0ff" />
+      <path d="M150 112v80" stroke="#d6c6f5" strokeWidth="4" />
+      <g fill="none" stroke="#c9b6f5" strokeWidth="6" strokeLinecap="round">
+        <path d="M66 104c20-1 42 3 62 16M63 124c22-1 44 4 65 17M61 145c22-1 46 4 67 17" />
+        <path d="M234 104c-20-1-42 3-62 16M237 124c-22-1-44 4-65 17M239 145c-22-1-46 4-67 17" />
       </g>
     </svg>
   );

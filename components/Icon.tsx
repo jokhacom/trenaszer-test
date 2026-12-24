@@ -77,6 +77,16 @@ const PATHS = {
   bar: <path d="M3 6h18v5H3zM3 14h11v5H3zM12 6v5" />,
   bonds: <path d="M4 11l8-7 8 7v9H4zM12 13v7M4 13h16" />,
   times: <path d="M6 6l12 12M18 6L6 18" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
+  swap: <path d="M4 9a8 8 0 0114-3.500L20 8M20 3.500V8h-4.500M20 15a8 8 0 01-14 3.500L4 16M4 20.500V16h4.500" />,
+  trash: <path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5" />,
+  info: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5.500M12 7.500v.01" />
+    </>
+  ),
   games: <path d="M8 7h8a5 5 0 015 5v2a3.5 3.5 0 01-6.5 1.800h-5A3.5 3.5 0 013 14v-2a5 5 0 015-5zM8 10v4M6 12h4M16 11v.01M17.5 13v.01" />,
 } satisfies Record<string, ReactNode>;
 

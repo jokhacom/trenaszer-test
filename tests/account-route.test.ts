@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const deleted: string[] = [];
 const rows: unknown[] = [];
+const booksOf: string[] = [];
 
 vi.mock("@/lib/server/auth", async (orig) => {
   const real = await orig<typeof import("@/lib/server/auth")>();
@@ -25,12 +26,19 @@ vi.mock("@/lib/server/db", () => ({
   migrate: async () => {},
 }));
 
+vi.mock("@/lib/server/books", () => ({
+  deleteFamilyBooks: async (owner: string) => {
+    booksOf.push(owner);
+  },
+}));
+
 const req = (token: string | null) => new Request("http://test/api/account", { method: "DELETE", headers: token ? { Authorization: `Bearer ${token}` } : {} });
 
 describe("/api/account DELETE", () => {
   beforeEach(() => {
     deleted.length = 0;
     rows.length = 0;
+    booksOf.length = 0;
   });
 
   it("refuses without a valid login", async () => {
@@ -39,14 +47,16 @@ describe("/api/account DELETE", () => {
     expect((await DELETE(req("stranger"))).status).toBe(401);
     expect(deleted).toEqual([]);
     expect(rows).toEqual([]);
+    expect(booksOf).toEqual([]);
   });
 
-  it("removes the family's data and the login", async () => {
+  it("removes the family's data, textbooks and the login", async () => {
     const { DELETE } = await import("@/app/api/account/route");
     const res = await DELETE(req("mom"));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ deleted: true });
     expect(rows).toEqual([["delete from family_data where user_id = ?", "11111111-1111-1111-1111-111111111111"]]);
+    expect(booksOf).toEqual(["11111111-1111-1111-1111-111111111111"]);
     expect(deleted).toEqual(["11111111-1111-1111-1111-111111111111"]);
   });
 });

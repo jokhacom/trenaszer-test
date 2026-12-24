@@ -100,9 +100,9 @@ export const PRIVACY: Block[] = [
         en: "Voice input (optional): the child reads a task aloud and the browser turns the voice into text. Usually the browser sends the sound to its maker's service for this: for example, Chrome to Google, Safari to Apple. The recording does not reach our server and we do not keep it. We send the recognised text to the AI service to correct mistakes; after that it is used like any other task text.",
       },
       {
-        uz: "Darsliklar: kattalar yuklagan PDF darsliklar saqlanadi va shu sinfning barcha foydalanuvchilariga ko‘rinadi.",
-        ru: "Учебники: PDF-учебники, которые загрузил взрослый, хранятся и доступны всем пользователям этого класса.",
-        en: "Textbooks: PDF textbooks uploaded by an adult are stored and are visible to all users of that grade.",
+        uz: "Darsliklar: kattalar yuklagan PDF darsliklar saqlanadi va faqat shu oilaga ko‘rinadi. Bola ochgan sahifadan topshiriq so‘raganda, shu sahifaning surati topshiriqlarni o‘qish uchun AI xizmatiga yuboriladi.",
+        ru: "Учебники: PDF-учебники, которые загрузил взрослый, хранятся и видны только этой семье. Когда ребёнок просит задания с открытой страницы, картинка этой страницы отправляется сервису ИИ, чтобы прочитать задания.",
+        en: "Textbooks: PDF textbooks uploaded by an adult are stored and are visible only to that family. When the child asks for the exercises of an open page, a picture of that page is sent to the AI service to read them.",
       },
       {
         uz: "Ovozli o‘qish: ekrandagi matn ovozga aylantirish uchun yuboriladi va saqlanmaydi.",
@@ -193,9 +193,9 @@ export const PRIVACY: Block[] = [
         en: "Vercel — website hosting.",
       },
       {
-        uz: "Anthropic Claude — sun’iy intellekt: suratdagi matnni o‘qiydi va dars tuzadi. Unga faqat topshiriq matni yoki surati boriladi, pochta yoki hisob ma’lumotlari emas.",
-        ru: "Anthropic Claude — искусственный интеллект: читает текст на фото и составляет урок. Ему уходит только текст или фото задания, без почты и данных аккаунта.",
-        en: "Anthropic Claude — artificial intelligence: reads the text in a photo and builds the lesson. It receives only the task text or photo, never the email or account data.",
+        uz: "Anthropic Claude — sun’iy intellekt: suratdagi matnni o‘qiydi va dars tuzadi. Unga faqat topshiriq matni, surati yoki darslik sahifasi boriladi, pochta yoki hisob ma’lumotlari emas.",
+        ru: "Anthropic Claude — искусственный интеллект: читает текст на фото и составляет урок. Ему уходит только текст или фото задания либо страница учебника, без почты и данных аккаунта.",
+        en: "Anthropic Claude — artificial intelligence: reads the text in a photo and builds the lesson. It receives only the task text, its photo or a page of a textbook, never the email or account data.",
       },
       {
         uz: "Brauzer ishlab chiquvchisi (Chrome’da Google, Safari’da Apple va hokazo) — ovozni matnga aylantirish, faqat ovoz bilan kiritish yoqilgan bo‘lsa. Bu xizmat ovoz bilan nima qilishini uning o‘z maxfiylik siyosati belgilaydi.",
@@ -255,9 +255,9 @@ export const PRIVACY: Block[] = [
         en: "Task texts and lessons not linked to anyone — indefinitely, for other children.",
       },
       {
-        uz: "Darslik PDF nusxasi AI xizmatida — darslik saytda turguncha.",
-        ru: "Копия PDF-учебника в сервисе ИИ — пока учебник есть на сайте.",
-        en: "The copy of a PDF textbook at the AI service — as long as the textbook is on the site.",
+        uz: "PDF darsliklar va ulardan o‘qilgan topshiriqlar — siz darslikni yoki hisobni o‘chirguningizcha.",
+        ru: "PDF-учебники и прочитанные из них задания — пока вы не удалите учебник или аккаунт.",
+        en: "PDF textbooks and the exercises read from them — until you delete the textbook or the account.",
       },
       {
         uz: "Qurilmadagi ma’lumotlar — siz ularni tozalaguningizcha yoki ilovani o‘chirguningizcha.",
@@ -282,9 +282,9 @@ export const PRIVACY: Block[] = [
     h: { uz: "Ma’lumotlarni o‘chirish", ru: "Удаление данных", en: "Deleting your data" },
     p: [
       {
-        uz: "Hisob va unga bog‘liq barcha ma’lumotlarni (pochta, parol, o‘quv natijalari, «Mening topshiriqlarim») ilovaning o‘zida o‘chirish mumkin: «Natijalarni saqlash» bo‘limida «Hisobni o‘chirish» tugmasini bosing va tasdiqlang. Hammasi darhol o‘chiriladi, telefondagi ma’lumotlar ham tozalanadi.",
-        ru: "Аккаунт и все связанные с ним данные (почту, пароль, прогресс, «Мои задания») можно удалить в самом приложении: в разделе «Сохранять прогресс» нажмите «Удалить аккаунт» и подтвердите. Всё удаляется сразу, данные на телефоне тоже очищаются.",
-        en: "You can delete the account and all data linked to it (email, password, progress, “My tasks”) in the app itself: in the “Save progress” section press “Delete account” and confirm. Everything is deleted at once, and the data on the phone is cleared too.",
+        uz: "Hisob va unga bog‘liq barcha ma’lumotlarni (pochta, parol, o‘quv natijalari, «Mening topshiriqlarim», darsliklar) ilovaning o‘zida o‘chirish mumkin: «Natijalarni saqlash» bo‘limida «Hisobni o‘chirish» tugmasini bosing va tasdiqlang. Hammasi darhol o‘chiriladi, telefondagi ma’lumotlar ham tozalanadi.",
+        ru: "Аккаунт и все связанные с ним данные (почту, пароль, прогресс, «Мои задания», учебники) можно удалить в самом приложении: в разделе «Сохранять прогресс» нажмите «Удалить аккаунт» и подтвердите. Всё удаляется сразу, данные на телефоне тоже очищаются.",
+        en: "You can delete the account and all data linked to it (email, password, progress, “My tasks”, textbooks) in the app itself: in the “Save progress” section press “Delete account” and confirm. Everything is deleted at once, and the data on the phone is cleared too.",
       },
       {
         uz: `Ilovaga kira olmasangiz, hisob ochilgan pochtadan ${PRIVACY_EMAIL} manziliga «Hisobni o‘chirish» mavzusida xat yozing. Biz 30 kun ichida hammasini o‘chiramiz va javob yozamiz.`,

@@ -74,8 +74,31 @@ export async function signedUpload(path: string): Promise<{ url: string; apikey:
   return { url: `${base()}/storage/v1${data.url}`, apikey: anonKey() };
 }
 
-export async function downloadBook(path: string): Promise<Blob> {
-  const res = await fetch(`${base()}/storage/v1/object/${BUCKET}/${path}`, { headers: headers() });
-  if (!res.ok) throw new Error(`download ${res.status}`);
-  return await res.blob();
+/** A URL the family's browser reads the PDF from, valid for `seconds`. */
+export async function signedDownload(path: string, seconds: number): Promise<string> {
+  const res = await fetch(`${base()}/storage/v1/object/sign/${BUCKET}/${path}`, {
+    method: "POST",
+    headers: headers({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ expiresIn: seconds }),
+  });
+  if (!res.ok) throw new Error(`sign ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const data = (await res.json()) as { signedURL: string };
+  return `${base()}/storage/v1${data.signedURL}`;
+}
+
+/** Whether the PDF has arrived in Storage. */
+export async function hasFile(path: string): Promise<boolean> {
+  const res = await fetch(`${base()}/storage/v1/object/${BUCKET}/${path}`, { method: "HEAD", headers: headers() });
+  return res.ok;
+}
+
+/** Deletes PDFs; the ones already gone are fine. */
+export async function deleteFiles(paths: string[]): Promise<void> {
+  if (paths.length === 0) return;
+  const res = await fetch(`${base()}/storage/v1/object/${BUCKET}`, {
+    method: "DELETE",
+    headers: headers({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ prefixes: paths }),
+  });
+  if (!res.ok) throw new Error(`delete ${res.status}: ${(await res.text()).slice(0, 200)}`);
 }

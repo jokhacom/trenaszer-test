@@ -71,15 +71,16 @@ export default function Parents({
   onLoggedIn?: () => void;
   /** A message after the login link brought the parent back. */
   notice?: string | null;
-  onOpen: (s: "report" | "history" | "welcome") => void;
+  onOpen: (s: "report" | "history" | "welcome" | "mybooks") => void;
 }) {
   const { lang } = profile;
   // The numbers are read again after the cloud copy arrives.
   const [, setSynced] = useState(0);
   const [voice, setVoice] = useState(voiceInputOn);
-  const rows: { to: "report" | "history" | "welcome"; icon: IconName; label: string }[] = [
+  const rows: { to: "report" | "history" | "welcome" | "mybooks"; icon: IconName; label: string }[] = [
     { to: "report", icon: "chart", label: tr(lang, "reportTitle") },
     { to: "history", icon: "timer", label: tr(lang, "historyTitle") },
+    { to: "mybooks", icon: "book", label: tr(lang, "bookShelf") },
     { to: "welcome", icon: "gear", label: tr(lang, "settings") },
   ];
   return (

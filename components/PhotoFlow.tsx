@@ -11,8 +11,7 @@ import { addToHistory, loadHistory, markSolved, type HistoryEntry } from "@/lib/
 import type { Part } from "@/lib/listen";
 import { recordPhotoTask, recordResult } from "@/lib/progress";
 import type { Drill as DrillData, Grade, Lang, Lesson, Topic } from "@/lib/types";
-import { CameraArt } from "./Art";
-import Books from "./Books";
+import { CameraArt, Tile } from "./Art";
 import Camera from "./Camera";
 import Drill from "./Drill";
 import Icon from "./Icon";
@@ -73,6 +72,14 @@ interface PhotoTask {
   gaps?: boolean;
 }
 
+/** A page of a textbook with its exercises: the child chooses one of them at once. */
+export interface BookPage {
+  n: number;
+  image: string;
+  tasks: PhotoTask[];
+  cut?: string[];
+}
+
 /** Photo (or typed) task → "Is this your problem?" → help ladder. */
 export default function PhotoFlow({
   lang,
@@ -81,7 +88,10 @@ export default function PhotoFlow({
   onHome,
   onGame,
   onStep,
+  onBooks,
   begin,
+  page,
+  onLeave,
 }: {
   lang: Lang;
   grade: Grade;
@@ -89,22 +99,27 @@ export default function PhotoFlow({
   onHome: () => void;
   onGame?: (g: Game) => void;
   onStep?: (step: PhotoStep) => void;
+  /** Opens the textbooks. */
+  onBooks?: () => void;
   begin?: Begin;
+  /** The exercises come from this page of a textbook; `onLeave` goes back to the book. */
+  page?: BookPage;
+  onLeave?: () => void;
 }) {
   const t = (k: Key) => tr(lang, k);
-  const [stage, setStage] = useState<Stage>(begin instanceof Blob ? { s: "busy", what: "reading" } : { s: begin === "voice" ? "voice" : "start" });
+  const [stage, setStage] = useState<Stage>(page ? { s: "pick" } : begin instanceof Blob ? { s: "busy", what: "reading" } : { s: begin === "voice" ? "voice" : "start" });
   // The steps the child came through, the nearest last. Waiting is not a step to return to.
   const [trail, setTrail] = useState<Stage[]>([]);
   // Goes up when the child leaves a waiting screen: the late answer is then ignored.
   const run = useRef(0);
-  const [photo, setPhoto] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<string | null>(page?.image ?? null);
   const [typed, setTyped] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   // A photo can hold several questions; the child solves them one by one.
-  const [tasks, setTasks] = useState<PhotoTask[]>([]);
+  const [tasks, setTasks] = useState<PhotoTask[]>(page?.tasks ?? []);
   const [current, setCurrent] = useState<number | null>(null);
   // Exercises that are only partly in the photo, by their printed numbers.
-  const [cut, setCut] = useState<string[]>([]);
+  const [cut, setCut] = useState<string[]>(page?.cut ?? []);
   // The "My tasks" entry of the lesson on screen, marked solved when the child solves it.
   const historyId = useRef<string | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
@@ -123,6 +138,8 @@ export default function PhotoFlow({
     // Only once, when the screen opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // A list to come back to after a task; the exercises of a textbook page are always one.
+  const several = Boolean(page) || tasks.length > 1;
   const [over, setOver] = useState(false);
   const galleryRef = useRef<HTMLInputElement>(null);
   const phoneCameraRef = useRef<HTMLInputElement>(null);
@@ -139,8 +156,9 @@ export default function PhotoFlow({
     setStage(next);
   }
 
-  /** Back to the first step: the photo button. */
+  /** Back to the first step: the photo button, or the textbook. */
   function restart() {
+    if (page) return onLeave?.();
     setTrail([]);
     setStage({ s: "start" });
   }
@@ -336,7 +354,7 @@ export default function PhotoFlow({
     }
     showError(r);
     // If the photo had several questions, let the child pick another one.
-    if (withPhoto && tasks.length > 1) toPick();
+    if (withPhoto && several) toPick();
     else if (withPhoto) restart();
     else toOther();
   }
@@ -363,13 +381,13 @@ export default function PhotoFlow({
 
   /** Back to the questions of the same photo. */
   function toPick() {
-    setTrail([{ s: "start" }]);
+    setTrail(page ? [] : [{ s: "start" }]);
     setStage({ s: "pick" });
   }
 
   // More questions from the same photo: back to the list; otherwise start over.
   function afterTask() {
-    if (tasks.length > 1) return toPick();
+    if (several) return toPick();
     setPhoto(null);
     setTyped("");
     restart();
@@ -389,7 +407,7 @@ export default function PhotoFlow({
             if (r.solved && historyId.current) markSolved(historyId.current);
           }}
           onNext={afterTask}
-          nextLabel={tasks.length > 1 ? t("nextQuestion") : undefined}
+          nextLabel={several ? t("nextQuestion") : undefined}
         />
         {report}
       </div>
@@ -409,7 +427,7 @@ export default function PhotoFlow({
             if (r.solved && historyId.current) markSolved(historyId.current);
           }}
           onNext={afterTask}
-          nextLabel={tasks.length > 1 ? t("nextQuestion") : undefined}
+          nextLabel={several ? t("nextQuestion") : undefined}
         />
         {report}
       </div>
@@ -527,7 +545,7 @@ export default function PhotoFlow({
           {stage.s === "busy"
             ? <Waiting key={stage.what} lang={lang} what={stage.what} />
             : stage.s === "pick"
-              ? message ?? t(done.length > 0 ? "pickNext" : "pickMany")
+              ? message ?? (done.length > 0 ? t("pickNext") : page ? t("bookPickTask").replace("{n}", String(page.n)) : t("pickMany"))
               : stage.s === "confirm"
                 ? t(stage.voice ? "voiceIsThisIt" : "isThisIt")
                 : message ?? t("noPhotoLead")}
@@ -537,7 +555,7 @@ export default function PhotoFlow({
       {photo && (
         <div className="photo-box">
           <img className="photo-preview" src={photo} alt="" />
-          {(stage.s === "pick" || stage.s === "confirm") && (
+          {!page && (stage.s === "pick" || stage.s === "confirm") && (
             <button className="photo-turn" onClick={() => turnPhoto(photo, 90).then(setPhoto, () => {})}>
               ↻ {t("photoTurn")}
             </button>
@@ -638,15 +656,15 @@ export default function PhotoFlow({
               </button>
             </form>
           </div>
-          {ai && (
-            <Books
-              lang={lang}
-              grade={grade}
-              onFound={(found) => {
-                setPhoto(null);
-                showTasks(found, null);
-              }}
-            />
+          {onBooks && (
+            <button className="subject wash-violet" onClick={onBooks}>
+              <Tile icon="book" tone="violet" size={56} />
+              <span className="list-words">
+                <b>{t("bookTitle")}</b>
+                <span className="muted">{t("bookLead")}</span>
+              </span>
+              <Icon name="next" />
+            </button>
           )}
         </div>
       )}

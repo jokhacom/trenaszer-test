@@ -261,3 +261,17 @@ export interface Drill {
   example: Frame[];
   items: DrillItem[];
 }
+
+/** A textbook a parent added for their child. */
+export interface Book {
+  id: string;
+  title: string;
+  grade: Grade;
+  subject: Subject;
+  lang: Lang;
+  /** A small picture of the first page, as a data URL. */
+  cover: string | null;
+  pages: number | null;
+  /** The family may replace and delete it. */
+  mine: boolean;
+}

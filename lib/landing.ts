@@ -113,9 +113,9 @@ export const L = {
   },
   f5: { uz: "Darslikdan", ru: "Из учебника", en: "From the textbook" },
   f5t: {
-    uz: "PDF darslikni bir marta yuklang — keyin «21-bet, 5-mashq» deb yozish kifoya.",
-    ru: "Загрузите PDF учебника один раз — дальше достаточно написать «стр. 21, упр. 5».",
-    en: "Upload the textbook PDF once — then just type “page 21, exercise 5”.",
+    uz: "PDF darslikni bir marta yuklang — keyin bola kerakli sahifani ochib, topshiriqni tanlaydi.",
+    ru: "Загрузите PDF учебника один раз — дальше ребёнок открывает нужную страницу и выбирает задание.",
+    en: "Upload the textbook PDF once — then your child opens the page and picks an exercise.",
   },
   f6: { uz: "Uch til va ovoz", ru: "Три языка и голос", en: "Three languages and voice" },
   f6t: {

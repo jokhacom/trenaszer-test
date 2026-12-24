@@ -5,7 +5,7 @@
 // 2. The long system prompts are identical on every request and cached.
 // 3. The model is set per job, so cheaper models can take simple jobs later.
 
-import Anthropic, { toFile } from "@anthropic-ai/sdk";
+import Anthropic from "@anthropic-ai/sdk";
 import { evaluate } from "../expression";
 import { containsNumber } from "../problems";
 import { containsText, normalizeText } from "../answers";
@@ -255,8 +255,6 @@ const LESSON_SCHEMA = {
 
 export interface Input {
   image?: { data: string; mediaType: "image/jpeg" | "image/png" | "image/webp" };
-  /** A textbook PDF already in Claude's file store (Files API). */
-  fileId?: string;
   text: string;
 }
 
@@ -284,8 +282,6 @@ async function askClaude(system: string, input: Input, schema: Record<string, un
   claudeClient ??= new Anthropic();
   const content: Anthropic.Beta.BetaContentBlockParam[] = [];
   if (input.image) content.push({ type: "image", source: { type: "base64", media_type: input.image.mediaType, data: input.image.data } });
-  // A whole textbook is long and the same for every exercise in it: cached.
-  if (input.fileId) content.push({ type: "document", source: { type: "file", file_id: input.fileId }, cache_control: { type: "ephemeral" } });
   content.push({ type: "text", text: input.text });
   const response = await claudeClient.beta.messages.create({
     model: CLAUDE_MODEL,
@@ -851,36 +847,13 @@ export function checkDrill(raw: RawDrill, lang: Lang, printed?: string): DrillRe
   };
 }
 
-// ---- Textbooks: the PDF is kept in Claude's file store and searched by page and number ----
+// ---- Textbooks ----
 
-/** Textbooks need Claude: it reads the whole PDF from its file store. */
+/** A page of a textbook is read like a photo, so textbooks work wherever Claude does. */
 export const booksAiEnabled = hasClaude;
 
-/** Sends a textbook PDF to Claude's file store once; the file stays there until deleted. Returns its id. */
-export async function uploadBookFile(pdf: Blob, title: string): Promise<string> {
+/** Removes a whole textbook that an earlier version of the site kept in Claude's file store. */
+export async function forgetBookFile(fileId: string): Promise<void> {
   claudeClient ??= new Anthropic();
-  const name = `${title.replace(/[^\p{L}\p{N} _-]/gu, "").slice(0, 80) || "book"}.pdf`;
-  const file = await claudeClient.files.upload({ file: await toFile(pdf, name, { type: "application/pdf" }) });
-  return file.id;
-}
-
-const FIND_SYSTEM = READ_SYSTEM.replace(
-  "You read photos of homework for primary-school children (grades 1–4) in Uzbekistan.",
-  `You read a school textbook (PDF) for primary-school children (grades 1–4) in Uzbekistan and find one exercise in it.
-Pages are named by the number PRINTED on the page, which often differs from the PDF page index. Exercises are numbered within the book or the lesson ("Упражнение 5", "5-mashq", "№ 5", "Exercise 5").
-Find the exercise the user asks for and transcribe only it. If it does not exist on that page, set readable to false.`,
-);
-
-/** Finds "page 21, exercise 5" in a textbook already in Claude's file store. */
-export async function findInBook(fileId: string, page: string, number: string): Promise<ReadResult> {
-  const out = (await ask(
-    FIND_SYSTEM,
-    {
-      fileId,
-      text: `Find the exercise number ${number} on the page with the printed number ${page}. Transcribe it.`,
-    },
-    READ_SCHEMA,
-    LESSON_JOB,
-  )) as RawRead;
-  return cleanTasks(out);
+  await claudeClient.files.delete(fileId);
 }
