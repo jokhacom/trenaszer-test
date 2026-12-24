@@ -1,28 +1,30 @@
 "use client";
 
-// The whole Mirodil in motion, drawn on a canvas (lib/puppet.ts). It is loaded
+// The whole Mirodil in motion, drawn on a canvas (lib/mirodil-motion.ts). It is loaded
 // only where motion is welcome; until its pictures are here, or if they fail to
 // load, the still picture stays.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { figureBox, type Mood } from "@/lib/mirodil";
-import { draw, player, type Parts, type State } from "@/lib/puppet";
+import { draw, player, type Sheet, type State } from "@/lib/mirodil-motion";
 
 const STATE: Record<Mood, State> = { happy: "idle", wave: "wave", think: "think", cheer: "cheer", praise: "praise" };
 
-let loading: Promise<Parts> | null = null;
-function loadParts(): Promise<Parts> {
-  loading ??= Promise.all(
-    (["head", "body", "front", "body2", "front2"] as const).map(async (name) => {
-      const img = new Image();
-      img.src = `/mirodil/${name}.webp`;
-      await img.decode();
-      return [name, img] as const;
-    }),
-  ).then((list) => Object.fromEntries(list) as Parts);
+type Sheets = Partial<Record<Sheet, HTMLImageElement>>;
+
+const loading: Partial<Record<Sheet, Promise<HTMLImageElement>>> = {};
+function load(name: Sheet): Promise<HTMLImageElement> {
+  const image = async () => {
+    const img = new Image();
+    img.src = `/mirodil/${name}.avif`;
+    await img.decode();
+    return img;
+  };
   // After a lost connection the next Mirodil tries again.
-  loading.catch(() => (loading = null));
-  return loading;
+  return (loading[name] ??= image().catch((e) => {
+    delete loading[name];
+    throw e;
+  }));
 }
 
 /** After a round a window with a sticker may hide the first jump, so joy and praise come again after a calm pause. */
@@ -32,42 +34,55 @@ const seconds = () => performance.now() / 1000;
 
 export default function MirodilMoving({ mood, size, still }: { mood: Mood; size: number; still: ReactNode }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [puppet] = useState(player);
-  const [parts, setParts] = useState<Parts | null>(null);
+  const [motion] = useState(player);
+  const sheets = useRef<Sheets>({});
+  const [ready, setReady] = useState(false);
   const box = figureBox(size).canvas;
 
+  // The calm pose first; a gesture starts when its own frames are here.
   useEffect(() => {
     let here = true;
-    loadParts().then((p) => here && setParts(p), () => undefined);
+    const state = STATE[mood];
+    const get = async (name: Sheet) => {
+      const img = await load(name);
+      sheets.current[name] = img;
+    };
+    get("calm")
+      .then(() => here && setReady(true))
+      .then(() => (state === "idle" ? undefined : get(state)))
+      .then(() => here && motion.play(state, seconds()))
+      .catch(() => undefined);
     return () => {
       here = false;
     };
-  }, []);
-
-  useEffect(() => {
-    if (parts) puppet.play(STATE[mood], seconds());
-  }, [parts, puppet, mood]);
+  }, [mood, motion]);
 
   useEffect(() => {
     const el = canvas.current;
     const c = el?.getContext("2d");
-    if (!parts || !el || !c) return;
+    if (!ready || !el || !c) return;
     let frame = 0;
     let odd = false;
     let calmSince: number | null = null;
+    const paint = () => {
+      const now = seconds();
+      const shot = motion.shot(now);
+      const sheet = sheets.current[shot.sheet];
+      if (sheet) draw(c, sheet, shot, now);
+    };
     const step = () => {
       frame = requestAnimationFrame(step);
-      // The calm pose moves slowly: every second frame is enough and saves the battery.
+      // Every second frame of the screen is enough and saves the battery.
       odd = !odd;
-      if (puppet.state() !== "idle") calmSince = null;
+      if (odd) return;
+      if (motion.state() !== "idle") calmSince = null;
       else {
         calmSince ??= seconds();
-        if ((mood === "cheer" || mood === "praise") && seconds() - calmSince > PAUSE) puppet.play(STATE[mood], seconds());
+        if ((mood === "cheer" || mood === "praise") && sheets.current[mood] && seconds() - calmSince > PAUSE) motion.play(mood, seconds());
       }
-      if (odd && puppet.state() === "idle") return;
-      draw(c, parts, puppet.pose(seconds()));
+      paint();
     };
-    draw(c, parts, puppet.pose(seconds()));
+    paint();
     // Scrolled away, he rests.
     const seen = new IntersectionObserver(([e]) => {
       cancelAnimationFrame(frame);
@@ -78,9 +93,9 @@ export default function MirodilMoving({ mood, size, still }: { mood: Mood; size:
       seen.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [parts, puppet, size, mood]);
+  }, [ready, motion, size, mood]);
 
-  if (!parts) return still;
+  if (!ready) return still;
   const sharp = Math.min(3, window.devicePixelRatio || 1);
   return <canvas ref={canvas} role="img" aria-label="Mirodil" width={Math.round(box.width * sharp)} height={Math.round(box.height * sharp)} style={box} />;
 }
