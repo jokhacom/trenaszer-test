@@ -1,5 +1,5 @@
 import { whoAsks } from "@/lib/server/auth";
-import { createBook, deleteBook, listBooks } from "@/lib/server/books";
+import { createBook, deleteBook, deleteOldCommonBooks, listBooks } from "@/lib/server/books";
 import { bookFamily, booksEnabled, failure, isId, noBook, toCover, toGrade, toLang, toPage, toSubject } from "@/lib/server/books-api";
 import { db } from "@/lib/server/db";
 import { MAX_BOOK_BYTES } from "@/lib/server/storage";
@@ -12,6 +12,7 @@ export async function GET(req: Request) {
   const who = await whoAsks(req, Boolean(db()));
   if (who instanceof Response) return who;
   if (!booksEnabled()) return Response.json({ enabled: false, books: [] });
+  await deleteOldCommonBooks().catch((e) => console.error("books: old common books not deleted", e));
   try {
     return Response.json({ enabled: true, books: await listBooks(who) });
   } catch (e) {

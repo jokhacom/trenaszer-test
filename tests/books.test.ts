@@ -122,6 +122,28 @@ describe.skipIf(!url)("textbooks", () => {
     expect(files.size).toBe(1);
   });
 
+  it("deletes only the two old common books, and only on the live site", async () => {
+    const old = [await add(null, "Математика 4 класс (1) уроки 21 30"), await add(null, "Математика")];
+    await sql`update books set grade = 4, subject = 'math'`;
+    await sql`update books set ai_file = 'file_' || id`;
+    // The same title, but another family's or another grade's book.
+    const own = await add(MOM, "Математика");
+    await sql`update books set grade = 4, subject = 'math' where id = ${own}`;
+    await add(null, "Математика");
+    await books.deleteOldCommonBooks();
+    expect(files.size).toBe(4);
+
+    vi.stubEnv("VERCEL_ENV", "production");
+    ai.forgetBookFile.mockRejectedValueOnce(new Error("busy"));
+    await expect(books.deleteOldCommonBooks()).rejects.toThrow("busy");
+    expect(await sql`select id from books`).toHaveLength(4);
+    await books.deleteOldCommonBooks();
+    vi.unstubAllEnvs();
+    expect(new Set(ai.forgetBookFile.mock.calls.flat())).toEqual(new Set(old.map((id) => `file_${id}`)));
+    expect((await books.listBooks(MOM)).map((b) => [b.grade, b.mine])).toEqual([[3, false], [4, true]]);
+    expect(files.size).toBe(2);
+  });
+
   it("forgets uploads that never finished", async () => {
     const { id } = await create(MOM);
     await sql`update books set created_at = now() - interval '4 hours' where id = ${id}`;
