@@ -5,7 +5,7 @@ import { useBackSteps } from "@/lib/back";
 import { GENTLE_WRONG, PRAISE, tr } from "@/lib/i18n";
 import { vary } from "@/lib/ladder";
 import { recordReading } from "@/lib/progress";
-import { speak, stopSpeaking } from "@/lib/speech";
+import { stopSpeaking } from "@/lib/speech";
 import { storiesFor, type Story } from "@/lib/stories";
 import { playAgain, playDone, playRight } from "@/lib/sound";
 import type { Grade, Lang } from "@/lib/types";
@@ -44,7 +44,7 @@ export default function ReadTogether({ lang, grade }: { lang: Lang; grade: Grade
       </div>
     );
   }
-  return <StoryView key={story.id} story={story} lang={lang} grade={grade} onBack={() => setStory(null)} />;
+  return <StoryView key={story.id} story={story} lang={lang} onBack={() => setStory(null)} />;
 }
 
 function shuffled(n: number, seed: string): number[] {
@@ -60,7 +60,7 @@ function shuffled(n: number, seed: string): number[] {
   return idx;
 }
 
-function StoryView({ story, lang, grade, onBack }: { story: Story; lang: Lang; grade: Grade; onBack: () => void }) {
+function StoryView({ story, lang, onBack }: { story: Story; lang: Lang; onBack: () => void }) {
   const text = story.text[lang];
   const [stage, setStage] = useState<"read" | "questions" | "done">("read");
   const [qi, setQi] = useState(0);
@@ -76,11 +76,8 @@ function StoryView({ story, lang, grade, onBack }: { story: Story; lang: Lang; g
   // From the questions back to reading; the answers given stay.
   useBackSteps(2, stage === "questions" ? 1 : 0, () => setStage("read"));
 
-  // First-graders often can't read yet: the story is read aloud by itself.
-  useEffect(() => {
-    if (grade === 1 && stage === "read") speak(whole, lang);
-    return () => stopSpeaking();
-  }, [grade, stage, whole, lang]);
+  // The voice reads only on the 🔊 button, and stops when the child goes on.
+  useEffect(() => stopSpeaking, [stage, qi]);
 
   function answer(option: number) {
     if (option === q.correct) {
