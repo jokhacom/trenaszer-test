@@ -1626,8 +1626,41 @@ textarea.answer-input {
 /* Ten frames */
 .vis-frames {
   display: flex;
+  align-items: center;
   gap: 14px;
   flex-wrap: wrap;
+}
+
+.split-sum {
+  width: min(220px, 100%);
+  height: auto;
+}
+
+.split-sum text {
+  font-size: 32px;
+  font-weight: 600;
+  fill: var(--ink);
+  text-anchor: middle;
+}
+
+.split-sum .one {
+  fill: var(--accent);
+}
+
+.split-sum .two {
+  fill: var(--blue);
+}
+
+.split-sum line {
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.split-sum ellipse {
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 3;
 }
 
 .tenframe {

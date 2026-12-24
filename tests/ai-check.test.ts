@@ -175,12 +175,12 @@ describe("splitEquation", () => {
   it("puts the equation at the end on its own", () => {
     expect(splitEquation("Сумму увеличиваем на 50 — значит, прибавляем. 300 + 50 = 350.")).toEqual({
       words: "Сумму увеличиваем на 50 — значит, прибавляем.",
-      equation: "300 + 50 = 350",
+      equations: ["300 + 50 = 350"],
     });
-    expect(splitEquation("Делим на 3 части. 350 700 : 3 = ?")).toEqual({ words: "Делим на 3 части.", equation: "350 700 : 3 = ?" });
-    expect(splitEquation("(200 + 100) + 50 = 350")).toEqual({ words: "", equation: "(200 + 100) + 50 = 350" });
+    expect(splitEquation("Делим на 3 части. 350 700 : 3 = ?")).toEqual({ words: "Делим на 3 части.", equations: ["350 700 : 3 = ?"] });
+    expect(splitEquation("(200 + 100) + 50 = 350")).toEqual({ words: "", equations: ["(200 + 100) + 50 = 350"] });
   });
   it("leaves text without an equation alone", () => {
-    expect(splitEquation("Похожая задача: сумму 200 и 100 увеличить на 50.")).toEqual({ words: "Похожая задача: сумму 200 и 100 увеличить на 50." });
+    expect(splitEquation("Похожая задача: сумму 200 и 100 увеличить на 50.")).toEqual({ words: "Похожая задача: сумму 200 и 100 увеличить на 50.", equations: [] });
   });
 });

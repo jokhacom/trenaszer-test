@@ -64,8 +64,12 @@ export type Visual =
   | { kind: "blocks"; rows: BlockRow[] }
   /** Column method. `result` uses "?" for empty boxes, `carry` is the small digit over the tens, `marks` one sign per place (space = none). */
   | { kind: "column"; a: number; b: number; op: "+" | "−" | "×"; result?: string; carry?: string; marks?: string }
-  /** Ten frames for "make 10": a dots, b dots, `move` dots moved into the first frame. */
-  | { kind: "tenframe"; a: number; b: number; move?: number }
+  /**
+   * Ten frames for "make 10": a dots, b dots, `move` dots moved into the first frame.
+   * `bond` draws a + b beside them with b split in two: "split" shows the parts,
+   * "ten" also rings a with the part that makes ten. Only for solved examples.
+   */
+  | { kind: "tenframe"; a: number; b: number; move?: number; bond?: "split" | "ten" }
   | { kind: "groups"; groups: number; each: number; emoji: string }
   /** Loose objects; with `crossed`, that many from the end are crossed out. */
   | { kind: "objects"; emoji: string; counts: number[]; crossed?: number }

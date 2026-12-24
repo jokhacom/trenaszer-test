@@ -1028,25 +1028,35 @@ add10.frames = (p, l) => {
   const k = 10 - p.a;
   const r = p.b - k;
   const s = p.a + p.b;
+  const sum = `${p.a} + ${p.b}`;
+  const made: Visual = { kind: "tenframe", a: p.a, b: p.b, move: k, bond: "ten" };
   return [
-    { text: t(l, { uz: `Rasmga qara: ${p.a} va ${p.b}`, ru: `Нарисуем: ${p.a} и ${p.b}`, en: `Let's draw it: ${p.a} and ${p.b}` }), visual: { kind: "tenframe", a: p.a, b: p.b } },
+    { text: t(l, { uz: `Rasmga qara: ${p.a} va ${p.b}. ${sum} = ?`, ru: `Нарисуем: ${p.a} и ${p.b}. ${sum} = ?`, en: `Let's draw it: ${p.a} and ${p.b}. ${sum} = ?` }), visual: { kind: "tenframe", a: p.a, b: p.b } },
     {
       text: t(l, {
-        uz: `Birinchi ramkani to‘ldiramiz: ikkinchisidan ${k} tasini o‘tkazamiz.`,
-        ru: `Заполним первую рамку: перенесём ${k} из второй.`,
-        en: `Fill the first frame: move ${k} from the second one.`,
+        uz: `${p.a} ga 10 bo‘lishi uchun ${k} yetmaydi. ${p.b} sonini ${k} va ${r} ga ajratamiz.`,
+        ru: `Числу ${p.a} до 10 не хватает ${k}. Разделим ${p.b} на ${k} и ${r}.`,
+        en: `${p.a} needs ${k} more to make 10. Split ${p.b} into ${k} and ${r}.`,
       }),
-      visual: { kind: "tenframe", a: p.a, b: p.b, move: k },
+      visual: { kind: "tenframe", a: p.a, b: p.b, bond: "split" },
     },
     {
       text: t(l, {
-        uz: `Birinchi ramkada 10 ta, ikkinchisida ${r} ta: 10 + ${r} = ${s}`,
-        ru: `В первой рамке 10, во второй ${r}: 10 + ${r} = ${s}`,
-        en: `The first frame has 10, the second has ${r}: 10 + ${r} = ${s}`,
+        uz: `${k} tasini birinchi ramkaga o‘tkazamiz. ${p.a} + ${k} = 10`,
+        ru: `Перенесём ${k} в первую рамку. ${p.a} + ${k} = 10`,
+        en: `Move ${k} into the first frame. ${p.a} + ${k} = 10`,
       }),
-      visual: { kind: "tenframe", a: p.a, b: p.b, move: k },
+      visual: made,
     },
-    { text: `${p.a} + ${p.b} = ${s}` },
+    {
+      text: t(l, {
+        uz: `Birinchi ramkada 10 ta, ikkinchisida ${r} ta. 10 + ${r} = ${s}`,
+        ru: `В первой рамке 10, во второй ${r}. 10 + ${r} = ${s}`,
+        en: `The first frame has 10, the second has ${r}. 10 + ${r} = ${s}`,
+      }),
+      visual: made,
+    },
+    { text: t(l, { uz: `Mana natija: ${sum} = ${s}`, ru: `Вот что получилось: ${sum} = ${s}`, en: `So the answer is: ${sum} = ${s}` }), visual: made },
   ];
 };
 
