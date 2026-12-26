@@ -92,6 +92,12 @@ export default function ProfilePage({ profile, all, onChange, onOpen }: { profil
             <Icon name="next" />
           </button>
         ))}
+        {/* The landing page. The parent stays signed in. */}
+        <a href="/">
+          <Icon name="home" size={28} />
+          <span>{tr(lang, "toLanding")}</span>
+          <Icon name="next" />
+        </a>
       </nav>
 
       <button className="subject wash-violet" onClick={() => onOpen("parents")}>

@@ -361,9 +361,9 @@ export default function App() {
       {photoPage && <div className="photo-ground" aria-hidden />}
       {inside && (
         <nav className="side">
-          <span className="brand">
+          <a className="brand" href="/">
             <img src="/brand/logo-light.svg" alt="Mirodil" width={118} height={98} />
-          </span>
+          </a>
           {SIDE.map((x) => (
             <button key={x.screen} className={x.screen === section ? "on" : undefined} aria-current={x.screen === screen ? "page" : undefined} onClick={() => openTab(x.screen)}>
               <Icon name={x.icon} size={26} />
@@ -379,9 +379,9 @@ export default function App() {
       <main data-screen={screen} className={`shell app${tabs ? " with-nav" : ""}${inside ? " beside" : ""}${photoPage ? " photo-page" : ""}`}>
         {!inside || screen === "home" ? (
           <header className="topbar">
-            <span className="brand">
+            <a className="brand" href="/">
               <img src="/brand/logo-row.svg" alt="Mirodil" width={149} height={42} />
-            </span>
+            </a>
             {inside && (
               <TopChips profile={profile} stickers={stickers} onChange={change} onMe={() => (hasPicture(profile.avatar) ? openTab("rewards") : show("welcome"))} />
             )}

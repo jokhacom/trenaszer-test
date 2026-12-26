@@ -31,6 +31,7 @@ const S = {
   navLessons: { uz: "Darslar", ru: "Уроки", en: "Lessons" },
   navRewards: { uz: "Stikerlar", ru: "Стикеры", en: "Stickers" },
   navPhoto: { uz: "Surat", ru: "Фото", en: "Photo" },
+  toLanding: { uz: "Mirodil haqida", ru: "О Миродиле", en: "About Mirodil" },
   navProfile: { uz: "Profil", ru: "Профиль", en: "Profile" },
   profileGrade: { uz: "Sinf", ru: "Класс", en: "Grade" },
   profileLang: { uz: "Til", ru: "Язык", en: "Language" },
