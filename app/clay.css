@@ -865,6 +865,7 @@ img.is-live {
 
 .won {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   width: 100%;
   max-width: 440px;
@@ -872,6 +873,7 @@ img.is-live {
 
 .won span {
   flex: 1;
+  min-width: min-content;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1267,7 +1269,7 @@ img.is-live {
 
 .won span > span {
   display: block;
-  flex: none;
+  flex: 0 1 auto;
   padding: 0;
   text-align: left;
 }
