@@ -57,7 +57,6 @@ const S = {
   noHints: { uz: "Yordamsiz", ru: "Без подсказок", en: "No hints" },
   newRow: { uz: "Atlasingda yangi qator", ru: "В твоём атласе новый ряд", en: "A new row in your atlas" },
   erase: { uz: "O‘chirish", ru: "Стереть", en: "Erase" },
-  yourHero: { uz: "Sening qahramoning", ru: "Твой герой", en: "Your hero" },
   hi: { uz: "Salom!", ru: "Привет!", en: "Hello!" },
   hiMore: { uz: "Masalani ko‘rsat. Birga yechamiz!", ru: "Покажи задачу. Решим вместе!", en: "Show me a problem. We'll solve it together!" },
   goalsTitle: { uz: "Bugun", ru: "Сегодня", en: "Today" },

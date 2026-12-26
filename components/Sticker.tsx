@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { HERO_NAMES, heroOf } from "@/lib/heroes";
-import { tr } from "@/lib/i18n";
 import type { Profile } from "@/lib/progress";
 import { favourite, RAYS, raysOf, STICKERS, type StickerId, type StickerState } from "@/lib/stickers";
 import { Avatar } from "./Hero";
@@ -97,13 +96,12 @@ export function RayAvatar({ avatar, rays }: { avatar: string; rays: number }) {
 /** The hero, the name and the favourite sticker beside it: as the child is seen in the app. */
 export function Me({ profile, all, onOpen, className }: { profile: Profile; all: StickerState[]; onOpen?: () => void; className?: string }) {
   const { lang } = profile;
-  const hero = heroOf(profile.avatar);
   const fav = favourite(profile, all);
   const rays = raysOf(all);
   const words = (
     <>
       <RayAvatar avatar={profile.avatar} rays={rays} />
-      <b>{hero ? HERO_NAMES[hero][lang] : tr(lang, "yourHero")}</b>
+      <b>{HERO_NAMES[heroOf(profile.avatar)][lang]}</b>
       {fav && (
         <>
           <Sticker id={fav.id} look={fav.look} />

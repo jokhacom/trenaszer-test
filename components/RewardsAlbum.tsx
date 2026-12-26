@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { tr } from "@/lib/i18n";
 import { medals } from "@/lib/medals";
 import type { Profile } from "@/lib/progress";
-import { candiesKept, levelFor, picturesFor } from "@/lib/rewards";
+import { avatarsFor, candiesKept, levelFor, picturesFor } from "@/lib/rewards";
 import { favourite, LOOKS, medalsKept, STICKERS, wakeNow, type Look, type StickerId, type StickerState } from "@/lib/stickers";
 import { Bar, Tile } from "./Art";
 import Icon from "./Icon";
@@ -123,7 +123,7 @@ function FirstRewards({ lang }: { lang: Profile["lang"] }) {
             ))}
         </div>
       )}
-      <p className="first-pictures">{picturesFor(kept.candies).join(" ")}</p>
+      <p className="first-pictures">{[...new Set([...picturesFor(kept.candies), ...avatarsFor(kept.candies)])].join(" ")}</p>
     </details>
   );
 }

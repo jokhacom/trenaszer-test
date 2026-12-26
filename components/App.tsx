@@ -8,8 +8,7 @@ import { gradeLabel, LANG_NAMES, tr, type Key } from "@/lib/i18n";
 import { makeLesson } from "@/lib/problems";
 import { loadSession, startAutoSave, syncNow, takeLoginFromLink } from "@/lib/cloud";
 import { loadProfile, onSaved, recordResult, saveProfile, solvedCount, type Profile } from "@/lib/progress";
-import { AVATARS, guideOf, hasPicture, HERO_NAMES, heroOf } from "@/lib/heroes";
-import { avatarsFor, candiesKept } from "@/lib/rewards";
+import { AVATARS, guideOf, hasHero, HERO_NAMES, heroOf } from "@/lib/heroes";
 import { beginStickers, collection, nearest, STICKERS, type StickerId, type StickerState } from "@/lib/stickers";
 import { playRight, setSounds, soundsOn } from "@/lib/sound";
 import { stopSpeaking } from "@/lib/speech";
@@ -345,7 +344,6 @@ export default function App() {
   const welcome = (
     <Welcome
       initial={profile}
-      extraAvatars={avatarsFor(candiesKept())}
       defaultLang={loginLang}
       onStart={(p) => {
         saveProfile(p);
@@ -383,7 +381,7 @@ export default function App() {
               <img src="/brand/logo-row.svg" alt="Mirodil" width={149} height={42} />
             </a>
             {inside && (
-              <TopChips profile={profile} stickers={stickers} onChange={change} onMe={() => (hasPicture(profile.avatar) ? openTab("rewards") : show("welcome"))} />
+              <TopChips profile={profile} stickers={stickers} onChange={change} onMe={() => (hasHero(profile.avatar) ? openTab("rewards") : show("welcome"))} />
             )}
           </header>
         ) : (
@@ -396,7 +394,7 @@ export default function App() {
               {note && <p>{tr(profile.lang, note)}</p>}
             </div>
             {((tabs && screen !== "profile") || photoPage) && (
-              <TopChips profile={profile} stickers={stickers} onChange={change} onMe={() => (hasPicture(profile.avatar) ? openTab("rewards") : show("welcome"))}>
+              <TopChips profile={profile} stickers={stickers} onChange={change} onMe={() => (hasHero(profile.avatar) ? openTab("rewards") : show("welcome"))}>
                 {photoPage && (
                   <button className="round-btn profile-btn" onClick={() => show("welcome")} aria-label={tr(profile.lang, "settings")}>
                     <Avatar avatar={profile.avatar} />
@@ -504,19 +502,16 @@ export default function App() {
 
 function Welcome({
   initial,
-  extraAvatars,
   defaultLang,
   onStart,
 }: {
   initial: Profile | null;
-  /** Avatars unlocked with the old levels. */
-  extraAvatars: string[];
   onStart: (p: Profile) => void;
   /** The language chosen before going to the login screen and back. */
   defaultLang?: Lang;
 }) {
   const [lang, setLang] = useState<Lang>(initial?.lang ?? defaultLang ?? "uz");
-  const [avatar, setAvatar] = useState<string>(initial ? heroOf(initial.avatar) ?? initial.avatar : AVATARS[0]);
+  const [avatar, setAvatar] = useState(heroOf(initial?.avatar ?? ""));
   const [grade, setGrade] = useState<Grade>(initial?.grade ?? 2);
   const [sounds, setSoundsOn] = useState(true);
   useEffect(() => setSoundsOn(soundsOn()), []);
@@ -554,8 +549,8 @@ function Welcome({
       <section className="card stack">
         <h2>{tr(lang, "chooseAvatar")}</h2>
         <div className="pick-grid">
-          {[...new Set([...AVATARS, ...extraAvatars, avatar])].map((a) => (
-            <button key={a} className={`pick${a === avatar ? " on" : ""}`} onClick={() => setAvatar(a)} aria-pressed={a === avatar} aria-label={heroOf(a) ? HERO_NAMES[heroOf(a)!][lang] : undefined}>
+          {AVATARS.map((a) => (
+            <button key={a} className={`pick${a === avatar ? " on" : ""}`} onClick={() => setAvatar(a)} aria-pressed={a === avatar} aria-label={HERO_NAMES[a][lang]}>
               <span className="big">
                 <Avatar avatar={a} />
               </span>
@@ -700,7 +695,7 @@ function Home({
 
   return (
     <div className="home">
-      <Me className="home-me" profile={profile} all={stickers} onOpen={() => (hasPicture(profile.avatar) ? onAlbum() : onOpen("profile"))} />
+      <Me className="home-me" profile={profile} all={stickers} onOpen={() => (hasHero(profile.avatar) ? onAlbum() : onOpen("profile"))} />
       <PhotoCard lang={lang} onPhoto={onPhoto} />
 
       <section className="goals">
