@@ -18,7 +18,7 @@ const MAX_CHARS = 400;
 
 // The pieces a person reads one at a time.
 const READABLE =
-  "button, a, summary, label, input, select, textarea, h1, h2, h3, h4, p, li, .bubble, .task-text, .lp-msg, .lp-task, [role=button], [role=cell], [role=columnheader], [role=status]";
+  "button, a, summary, label, input, select, textarea, h1, h2, h3, h4, p, li, .bubble, .task-text, [role=button], [role=cell], [role=columnheader], [role=status]";
 
 const pageLang = (): Lang => {
   const l = document.documentElement.lang as Lang;
