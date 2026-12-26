@@ -2,14 +2,15 @@
 
 // Mirodil — the violet clay helper with a golden star. Next to a speech bubble,
 // tapping him reads the bubble aloud, so a child who cannot read yet, or a blind
-// parent, can listen to it. Beside a task he stands still; only the big one on
-// the home screen and after a right answer moves (app/clay.css).
+// parent, can listen to it. Beside a task he stands still, so that nothing takes
+// the child from it; only the big one on the home screen and after a right answer moves.
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { tr } from "@/lib/i18n";
 import { pictureOf, RATIO, type Mood } from "@/lib/mirodil";
 import { canSpeak, isSpeaking, onVoicesReady, speak, stopSpeaking } from "@/lib/speech";
 import { LANGS, type Lang } from "@/lib/types";
+import { useLive } from "./live";
 
 const pageLang = (): Lang => {
   const l = document.documentElement.lang as Lang;
@@ -28,8 +29,11 @@ function rowText(row: Element): string {
   return text.replace(/\s*\n+\s*/g, ". ").replace(/\s+/g, " ").trim();
 }
 
-export default function Mirodil({ size = 96, mood = "happy" }: { size?: number; mood?: Mood }) {
+/** live: he moves (on the home screen all the time, after a right answer once) and jumps when touched. */
+export default function Mirodil({ size = 96, mood = "happy", live }: { size?: number; mood?: Mood; live?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
+  const img = useRef<HTMLImageElement>(null);
+  const hop = useLive(img, live && (mood === "wave" || mood === "cheer") ? `mirodil-${mood}` : null, mood === "wave" ? "loop" : "once");
   const [lang, setLang] = useState<Lang | null>(null);
   const [voice, setVoice] = useState(false);
 
@@ -66,10 +70,11 @@ export default function Mirodil({ size = 96, mood = "happy" }: { size?: number; 
       tabIndex={talks ? 0 : undefined}
       aria-label={talks && lang ? `Mirodil — ${tr(lang, "listen")}` : undefined}
       title={talks && lang ? tr(lang, "listen") : undefined}
+      onPointerDown={live ? hop : undefined}
       onClick={talks ? talk : undefined}
       onKeyDown={talks ? onKey : undefined}
     >
-      <img src={pictureOf(mood, size)} alt={talks ? "" : "Mirodil"} width={size} height={Math.round(size * RATIO)} />
+      <img ref={img} src={pictureOf(mood, size)} alt={talks ? "" : "Mirodil"} width={size} height={Math.round(size * RATIO)} />
     </span>
   );
 }

@@ -5,7 +5,7 @@
 //   at all a friendly "no internet" page is shown.
 // - /api (AI, sync, sign-in) is never cached.
 // Bump VERSION to drop old caches.
-const VERSION = "v10";
+const VERSION = "v11";
 const STATIC = `mirodil-static-${VERSION}`;
 const PAGES = `mirodil-pages-${VERSION}`;
 const OFFLINE = "/offline.html";
@@ -57,7 +57,7 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(page(request));
-  } else if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/brand/") || url.pathname.startsWith("/heroes/") || url.pathname.startsWith("/atlas/")) {
+  } else if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/brand/") || (url.pathname.startsWith("/heroes/") && !url.pathname.endsWith(".js")) || url.pathname.startsWith("/landing/img/") || url.pathname.startsWith("/atlas/")) {
     event.respondWith(fromCacheFirst(request));
   }
 });

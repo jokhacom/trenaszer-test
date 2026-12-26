@@ -276,6 +276,8 @@ const S = {
   yourTask: { uz: "Masala", ru: "Задача", en: "Problem" },
   tryChoose: { uz: "O‘zing yechib ko‘r. To‘g‘ri javobni tanla:", ru: "Попробуй решить сам. Выбери ответ:", en: "Try it yourself. Choose the answer:" },
   tryAlone: { uz: "Javobni bilaman. Lekin aytmayman!", ru: "Я знаю ответ. Но не скажу!", en: "I know the answer. But I won't tell!" },
+  yourAnswer: { uz: "Javobing", ru: "Твой ответ", en: "Your answer" },
+  writeHere: { uz: "Shu yerga yoz", ru: "Напиши здесь", en: "Write here" },
   answerPlaceholder: { uz: "Javob", ru: "Ответ", en: "Answer" },
   check: { uz: "Tekshirish", ru: "Проверить", en: "Check" },
   helpMe: { uz: "Yordam ber", ru: "Помоги", en: "Help me" },

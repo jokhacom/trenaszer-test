@@ -20,6 +20,7 @@ import Listen from "./Listen";
 import MathText from "./MathText";
 import type { Mood } from "@/lib/mirodil";
 import Mirodil from "./Mirodil";
+import { useKeyboard } from "./useKeyboard";
 
 const HELP_RANK: Record<Method, number> = { example: 1, hint: 1, question: 2, together: 3 };
 
@@ -117,6 +118,8 @@ export default function Ladder({
   // The answer card the child has chosen; it is answered with "Check".
   const [picked, setPicked] = useState<number | null>(null);
   const form = useId();
+  const keyboard = useKeyboard();
+  const field = useRef<HTMLInputElement>(null);
   const [mood, setMood] = useState<Mood>("happy");
   const reported = useRef(false);
   // What this task brought, shown under it.
@@ -135,11 +138,23 @@ export default function Ladder({
   // The voice reads only on the 🔊 button or with the voice mode on, never by itself.
   useEffect(() => {
     if (msgs.length < 2) return;
-    // On a phone the number pad stands under the talk and must stay in sight; on a wide screen it is beside.
+    // On a phone the answer and the number pad stand under the talk and must stay in sight; on a wide screen it is beside.
     const wide = window.matchMedia("(min-width: 900px)").matches;
     if (msgs[wonAt]?.good && wonAt === msgs.length - 1) window.scrollTo({ top: 0 });
     else (wide ? talkEnd : end).current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [msgs, wonAt]);
+
+  // On a computer the child can type at once, also after asking for help.
+  useEffect(() => {
+    if (!keyboard) return;
+    field.current?.focus({ preventScroll: true });
+    // After a click somewhere else (the slides, a 🔊) a digit goes to the answer all the same.
+    const toField = (e: globalThis.KeyboardEvent) => {
+      if (/^\d$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target as Element).closest("input, textarea, select")) field.current?.focus({ preventScroll: true });
+    };
+    window.addEventListener("keydown", toField);
+    return () => window.removeEventListener("keydown", toField);
+  }, [keyboard, msgs]);
 
   useEffect(() => () => stopSpeaking(), []);
 
@@ -343,7 +358,7 @@ export default function Ladder({
     const after = msgs.slice(wonAt + 1);
     return (
       <div className="stack solved">
-        <Mirodil size={250} mood="cheer" />
+        <Mirodil size={250} mood="cheer" live />
         <h1>{t("rightTitle")}</h1>
         <p className="solved-task">
           <MathText>{lesson.task}</MathText> <b>{msgs[wonAt - 1]?.text}</b>
@@ -450,7 +465,7 @@ export default function Ladder({
           <div ref={talkEnd} />
         </div>
 
-        {options ? (
+        {options && (
           <div className="options" role="group" aria-label={t("tryChoose")}>
             {options.map((o) => (
               <button key={o.value} type="button" className={`option${picked === o.value ? " on" : ""}`} aria-pressed={picked === o.value} onClick={() => setPicked(o.value)}>
@@ -458,29 +473,34 @@ export default function Ladder({
               </button>
             ))}
           </div>
-        ) : (
+        )}
+      </div>
+
+      <div className="lesson-act">
+        {/* The answer stands with Mirodil and the keys, never under a long hint. */}
+        {!options && (
           <form
             id={form}
+            className="answer-box"
             onSubmit={(e) => {
               e.preventDefault();
               submit(input);
             }}
           >
-            {/* With the number pad the phone's own keyboard stays closed; a computer's keys still type here. */}
+            <label htmlFor={`${form}-answer`}>{t("yourAnswer")}</label>
+            {/* With the number pad the phone's own keyboard stays closed. */}
             <input
+              id={`${form}-answer`}
+              ref={field}
               className={`answer-input${numbers ? " by-pad" : ""}`}
-              inputMode={numbers ? "none" : "text"}
+              inputMode={numbers && !keyboard ? "none" : "text"}
               autoComplete="off"
-              placeholder={numbers ? "?" : t("answerPlaceholder")}
+              placeholder={keyboard ? t("writeHere") : numbers ? "?" : t("answerPlaceholder")}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              aria-label={t("answerPlaceholder")}
             />
           </form>
         )}
-      </div>
-
-      <div className="lesson-act">
         {options ? (
           <button
             className="btn btn-primary btn-wide"
@@ -492,7 +512,7 @@ export default function Ladder({
           >
             {t("check")} <Icon name="arrow" />
           </button>
-        ) : numbers ? (
+        ) : numbers && !keyboard ? (
           <NumberPad lang={lang} form={form} value={input} onChange={setInput} decimals={decimals} />
         ) : (
           <button className="btn btn-primary btn-wide" type="submit" form={form} disabled={!input.trim()}>

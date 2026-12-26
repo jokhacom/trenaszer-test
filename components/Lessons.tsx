@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { tr, type Key } from "@/lib/i18n";
-import type { HeroId } from "@/lib/heroes";
 import { makeLesson, TOPIC_NAMES, TOPICS_BY_GRADE, UNITS_BY_GRADE } from "@/lib/problems";
 import { subjectProgress, TOPIC_GOAL, topicShare, weakTopics, type Profile } from "@/lib/progress";
 import type { Lesson, Topic } from "@/lib/types";
 import { Bar, Tile, type Tone } from "./Art";
-import { Hero } from "./Hero";
+import { LiveHero } from "./Hero";
+import type { LiveName } from "./live";
 import Icon, { type IconName } from "./Icon";
 
 export type Activity = "topics" | "session" | "bar" | "bonds" | "times" | "read" | "english" | "world" | "photo" | "books";
@@ -27,7 +27,7 @@ export const ACTIVITIES: Record<Activity, { icon: IconName; tone: Tone; title: K
 };
 
 /** The hero of each subject. */
-const TEACHERS: Partial<Record<Activity, HeroId>> = { topics: "kubik", read: "kitob", world: "globusik", english: "karavan" };
+const TEACHERS: Partial<Record<Activity, LiveName>> = { topics: "kubik", read: "kitob", world: "globusik", english: "karavan" };
 
 const fill = (text: string, a: number, b?: number) => text.replace("{a}", String(a)).replace("{b}", String(b));
 
@@ -50,7 +50,7 @@ export function SubjectCards({ profile, onOpen, small }: { profile: Profile; onO
         const hero = TEACHERS[c.id];
         return (
           <button key={c.id} className={`subject wash-${a.tone}`} onClick={() => onOpen(c.id)}>
-            <span className="subject-pic">{hero ? <Hero id={hero} /> : <img src="/heroes/page1.webp" alt="" />}</span>
+            <span className="subject-pic">{hero ? <LiveHero id={hero} /> : <img src="/heroes/page1.webp" alt="" />}</span>
             <span className="list-words">
               <b>{tr(lang, a.title)}</b>
               <span>{c.note}</span>
@@ -178,7 +178,7 @@ export function Topics({ profile, onOpen, onPractice }: { profile: Profile; onOp
       )}
       {shown.map(cube)}
       <section className="tower-now">
-        <Hero id="kubik" joy />
+        <LiveHero id="kubik-joy" />
         <div>
           {finished ? (
             <b>{tr(lang, "towerDone")}</b>

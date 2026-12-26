@@ -507,7 +507,7 @@ function Welcome({
   return (
     <div className="stack">
       <div className="mirodil-row" style={{ alignItems: "center" }}>
-        <Mirodil size={130} mood="wave" />
+        <Mirodil size={130} mood="wave" live />
         <div className="bubble">
           <h1 style={{ marginBottom: 6 }}>{tr(lang, "hello")}</h1>
           {tr(lang, "helloMore")}
@@ -618,7 +618,7 @@ function PhotoCard({ lang, onPhoto }: { lang: Lang; onPhoto: (b: Begin) => void 
   const gallery = useRef<HTMLInputElement>(null);
   return (
     <section className="mirodil-row photo-card">
-      <Mirodil size={260} mood="wave" />
+      <Mirodil size={260} mood="wave" live />
       <h1>{tr(lang, "hi")}</h1>
       <p>{tr(lang, "hiMore")}</p>
       <button className="btn btn-primary" onClick={() => onPhoto("camera")}>

@@ -176,6 +176,23 @@
   object-position: 50% 100%;
 }
 
+/* A hero who moves (components/live.ts): the canvas lies over the still picture and shows more round it. */
+.live-hero {
+  position: absolute;
+  z-index: 1;
+  max-width: none;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.live-hero.on {
+  visibility: visible;
+}
+
+img.is-live {
+  opacity: 0;
+}
+
 .app .link-btn {
   color: var(--accent);
   font-weight: 800;
@@ -416,6 +433,7 @@
 }
 
 .subject-pic {
+  position: relative;
   flex: none;
   display: flex;
   align-items: center;
@@ -558,6 +576,7 @@
 }
 
 .tower-now {
+  position: relative;
   display: flex;
   align-items: flex-end;
   gap: 10px;
@@ -707,12 +726,30 @@
   font-size: 32px;
   font-weight: 900;
   text-align: center;
-  caret-color: transparent;
+}
+
+.answer-box {
+  display: grid;
+  gap: 8px;
+}
+
+.answer-box label {
+  font-size: 17px;
+  font-weight: 800;
 }
 
 .answer-input.by-pad::placeholder {
   color: var(--accent);
   opacity: 1;
+}
+
+/* A computer: the words "write here" are longer than a number. */
+@media (hover: hover) and (pointer: fine) {
+  .answer-input.by-pad::placeholder {
+    color: var(--muted);
+    font-size: 24px;
+    font-weight: 700;
+  }
 }
 
 .lesson-act {
@@ -1646,6 +1683,20 @@
     grid-template-columns: 300px minmax(0, 1fr);
   }
 
+  .lesson {
+    grid-template-columns: minmax(0, 1fr) 270px;
+    column-gap: 20px;
+  }
+
+  .lesson-card {
+    padding: 22px 20px;
+  }
+
+  .chat .bubble {
+    min-width: 0;
+    padding: 14px;
+  }
+
   .beside .top-title p {
     display: none;
   }
@@ -1679,5 +1730,37 @@
 @media (min-width: 900px) and (max-width: 1239px) {
   .lesson-top.mirodil-row {
     height: 160px;
+  }
+}
+
+/* A short phone: the task, the answer and all the keys in one window. */
+@media (max-width: 899px) and (max-height: 700px) {
+  .lesson {
+    gap: 12px;
+  }
+
+  .lesson-top.mirodil-row {
+    height: 104px;
+  }
+
+  .lesson-act {
+    gap: 10px;
+  }
+
+  .answer-box label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .answer-input.by-pad {
+    min-height: 54px;
+    font-size: 28px;
+  }
+
+  .pad {
+    row-gap: 10px;
   }
 }
