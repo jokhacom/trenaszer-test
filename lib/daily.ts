@@ -1,8 +1,6 @@
 // What the child did on each day: for the three goals of today and the
 // parent's chart of the last week. The counts only grow and hold no texts.
 
-import { stickersFor, STICKERS } from "./rewards";
-
 export const DAILY_KEY = "mirodil:daily";
 export const DAILY_MAX = 60;
 
@@ -13,6 +11,7 @@ export interface Day {
   english?: number;
   world?: number;
   stickers?: number;
+  /** From before the living stickers. */
   candies?: number;
 }
 export type Daily = Record<string, Day>;
@@ -60,15 +59,14 @@ export function lastDays(n = 7, now = Date.now()): { day: string; tasks: number 
   });
 }
 
-export type Goal = { id: "math" | "read" | "sticker" | "candies"; done: boolean };
+export type Goal = { id: "math" | "read" | "sticker" | "photo"; done: boolean };
 
-/** Three small goals for today. With the whole sticker album full, candies take the place of a new sticker. */
-export function goalsToday(candies: number, day = dayKey()): Goal[] {
+/** Three small goals for today. When every sticker is gold (`full`), a task of the child's own takes the place of a new look. */
+export function goalsToday(full: boolean, day = dayKey()): Goal[] {
   const d = loadDaily()[day] ?? {};
-  const full = stickersFor(candies).length >= STICKERS.length && !d.stickers;
   return [
     { id: "math", done: (d.math ?? 0) >= 2 },
     { id: "read", done: (d.read ?? 0) >= 1 },
-    full ? { id: "candies", done: (d.candies ?? 0) >= 10 } : { id: "sticker", done: (d.stickers ?? 0) >= 1 },
+    full && !d.stickers ? { id: "photo", done: (d.photo ?? 0) >= 1 } : { id: "sticker", done: (d.stickers ?? 0) >= 1 },
   ];
 }

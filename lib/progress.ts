@@ -4,7 +4,7 @@
 import { countToday } from "./daily";
 import { englishFor } from "./english";
 import { TOPICS_BY_GRADE } from "./problems";
-import { award, candiesFor } from "./rewards";
+import { award, countDeed, counts, type StickerId } from "./stickers";
 import { storiesFor } from "./stories";
 import type { Grade, Lang, Topic } from "./types";
 import { worldFor } from "./world";
@@ -13,6 +13,8 @@ export interface Profile {
   lang: Lang;
   avatar: string;
   grade: Grade;
+  /** The sticker chosen to live beside the hero. */
+  sticker?: StickerId;
 }
 
 export interface TopicStat {
@@ -105,13 +107,13 @@ export function storiesRead(): string[] {
 }
 
 export function recordReading(storyId: string, firstTry: number, questions: number) {
+  const before = counts();
   const r = loadReading();
   write(READING_KEY, { stories: r.stories + 1, firstTry: r.firstTry + firstTry, questions: r.questions + questions });
   if (!storiesRead().includes(storyId)) write(STORIES_KEY, [...storiesRead(), storyId]);
   countToday("read");
   markToday();
-  // A candy for the story, and one for each answer found on the first try.
-  award(1 + firstTry);
+  award(before);
 }
 
 const ENGLISH_KEY = "mirodil:english";
@@ -127,12 +129,13 @@ export const englishBooks = () => finished(ENGLISH_KEY);
 export const worldTopics = () => finished(WORLD_KEY);
 
 function recordFinished(key: string, what: "english" | "world", id: string, firstTry: number) {
+  const before = counts();
   const all = finished(key);
+  countDeed(what, Object.keys(all).length);
   write(key, { ...all, [id]: Math.max(all[id] ?? 0, firstTry) });
   countToday(what);
   markToday();
-  // A candy for the lesson, and one for every three answers found on the first try.
-  award(1 + Math.floor(firstTry / 3));
+  award(before);
 }
 export const recordEnglish = (id: string, firstTry: number) => recordFinished(ENGLISH_KEY, "english", id, firstTry);
 export const recordWorld = (id: string, firstTry: number) => recordFinished(WORLD_KEY, "world", id, firstTry);
@@ -145,11 +148,14 @@ export function loadPhotoStat(): TopicStat {
 }
 
 export function recordPhotoTask(solved: boolean, maxLevel: number) {
+  const before = counts();
   const s = loadPhotoStat();
   write(PHOTO_KEY, { tries: s.tries + 1, selfSolved: s.selfSolved + (solved && maxLevel < 3 ? 1 : 0), helpSum: s.helpSum + maxLevel });
-  if (solved) countToday("photo");
   markToday();
-  award(candiesFor(solved, maxLevel));
+  if (!solved) return;
+  countToday("photo");
+  countDeed(maxLevel > 0 ? "fought" : "alone");
+  award(before);
 }
 
 /** Tasks solved by the child alone, in maths and from photos. */
@@ -201,7 +207,9 @@ export function strongTopics(grade: Grade): Topic[] {
   });
 }
 
-export function recordResult(topic: Topic, solved: boolean, maxLevel: number) {
+/** `own`: a task the child brought, not one from the app. */
+export function recordResult(topic: Topic, solved: boolean, maxLevel: number, own = false) {
+  const before = counts();
   markToday();
   const all = loadProgress();
   const s = all[topic] ?? { tries: 0, selfSolved: 0, helpSum: 0 };
@@ -209,9 +217,27 @@ export function recordResult(topic: Topic, solved: boolean, maxLevel: number) {
   if (solved && maxLevel < 3) s.selfSolved += 1;
   s.helpSum += maxLevel;
   all[topic] = s;
-  if (solved) countToday("math");
   write(PROGRESS_KEY, all);
-  award(candiesFor(solved, maxLevel));
+  if (!solved) return;
+  countToday("math");
+  countDeed(maxLevel > 0 ? "fought" : "alone");
+  if (own && maxLevel < 3) countDeed("own");
+  award(before);
+}
+
+/** A number game played to the end. */
+export function recordGame() {
+  const before = counts();
+  countDeed("games");
+  markToday();
+  award(before);
+}
+
+/** A 10-minute lesson done to the end. Its tasks are counted one by one already, so the atlas does not grow again. */
+export function recordSession() {
+  const before = counts();
+  countDeed("sessions");
+  award(before, { row: false });
 }
 
 /** Topics that need more practice: low self-solved share or a lot of help. */

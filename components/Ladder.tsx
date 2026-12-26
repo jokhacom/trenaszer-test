@@ -7,13 +7,15 @@ import { classifyInput, sameNumber, vary, WRONG_BEFORE_STEP_UP, type Level } fro
 import { helpOrder, preferredHelp, recordHelp, type Method } from "@/lib/methods";
 import { WORD_TOPICS } from "@/lib/problems";
 import { recordFeel, recordWay, type Feel, type Way } from "@/lib/reflect";
-import { award, onAward, type Award } from "@/lib/rewards";
+import { LOOKS, onAward, STICKERS, type Award } from "@/lib/stickers";
+import { weaveRow } from "@/lib/atlas";
 import { stopSpeaking } from "@/lib/speech";
 import { playAgain, playRight } from "@/lib/sound";
 import type { Frame, Lang, Lesson, Step, Visual as V } from "@/lib/types";
 import Slides from "./Slides";
 import Visual from "./Visual";
-import { Candy, StarArt, Tile } from "./Art";
+import { StarArt, Tile } from "./Art";
+import Sticker from "./Sticker";
 import NumberPad from "./NumberPad";
 import Icon from "./Icon";
 import Listen from "./Listen";
@@ -368,19 +370,19 @@ export default function Ladder({
         <p role="status">{msgs[wonAt]?.text}</p>
         {won && (
           <div className="won" role="status">
-            <span>
-              <Candy size={38} /> +{won.added} {t("candies")}
-            </span>
-            {won.stickers.length > 0 ? (
-              <span>
-                <StarArt size={36} /> +{won.stickers.length} {t("earnedSticker")}
-              </span>
-            ) : (
-              helpUsed === 0 && (
+            {won.grown.slice(0, 1).map((s) => (
+              <span key={s.id}>
+                <Sticker id={s.id} look={s.look} size={64} still />
                 <span>
-                  <StarArt size={36} /> {t("noHints")}
+                  {STICKERS[s.id].name[lang]}
+                  <small>{s.next ? `${s.have} / ${s.next}` : LOOKS[3][lang]}</small>
                 </span>
-              )
+              </span>
+            ))}
+            {helpUsed === 0 && (
+              <span>
+                <StarArt size={36} /> {t("noHints")}
+              </span>
             )}
           </div>
         )}
@@ -424,8 +426,8 @@ export default function Ladder({
             className="btn btn-light btn-wide"
             onClick={() => {
               setOtherShown(true);
-              // A candy for curiosity: looking for another way is part of the Singapore approach.
-              award(1);
+              // A row of the atlas for curiosity: looking for another way is part of the Singapore approach.
+              weaveRow();
               say({ from: "mirodil", title: t("otherWayTitle"), text: lesson.otherWay! });
             }}
           >

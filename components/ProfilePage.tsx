@@ -3,19 +3,21 @@
 import { gradeLabel, LANG_NAMES, tr } from "@/lib/i18n";
 import { AVATARS, HERO_NAMES, heroOf } from "@/lib/heroes";
 import type { Profile } from "@/lib/progress";
-import { stepOf } from "@/lib/rewards";
+import { favourite, STICKERS, type StickerState } from "@/lib/stickers";
 import { LANGS, type Grade, type Lang } from "@/lib/types";
-import { Bar, Tile } from "./Art";
-import { Avatar, Hero } from "./Hero";
+import { Tile } from "./Art";
+import { Hero } from "./Hero";
 import Icon, { type IconName } from "./Icon";
+import Sticker, { Me } from "./Sticker";
 
 type Target = "welcome" | "results" | "parents";
 
 /** The profile on a phone: what the side menu and the top row show on a wide screen. No name and no photo of the child. */
-export default function ProfilePage({ profile, candies, onChange, onOpen }: { profile: Profile; candies: number; onChange: (p: Partial<Profile>) => void; onOpen: (s: Target) => void }) {
+export default function ProfilePage({ profile, all, onChange, onOpen }: { profile: Profile; all: StickerState[]; onChange: (p: Partial<Profile>) => void; onOpen: (s: Target) => void }) {
   const { lang, grade } = profile;
-  const step = stepOf(candies);
   const hero = heroOf(profile.avatar);
+  const alive = all.filter((s) => s.look > 0);
+  const fav = favourite(profile, all);
   const rows: { to: Target; icon: IconName; label: string }[] = [
     { to: "results", icon: "chart", label: tr(lang, "resultsTitle") },
     { to: "welcome", icon: "gear", label: tr(lang, "profileSettings") },
@@ -23,15 +25,24 @@ export default function ProfilePage({ profile, candies, onChange, onOpen }: { pr
   return (
     <div className="stack">
       <section className="profile-top wash-blue">
-        <span className="face">
-          <Avatar avatar={profile.avatar} />
-        </span>
-        <span className="list-words">
-          <h2>{hero ? HERO_NAMES[hero][lang] : tr(lang, "yourHero")}</h2>
-          <span>{tr(lang, "step").replace("{n}", String(step.step))}</span>
-          <Bar share={(candies - step.from) / (step.to - step.from)} />
+        <Me profile={profile} all={all} />
+        <span>
+          {gradeLabel(lang, grade)}, {tr(lang, "stickersOf").replace("{a}", String(alive.length)).replace("{b}", String(all.length))}
         </span>
       </section>
+
+      {alive.length > 0 && (
+        <section className="stack">
+          <h2>{tr(lang, "stickerBeside")}</h2>
+          <div className="beside-row">
+            {alive.map((s) => (
+              <button key={s.id} className={s.id === fav?.id ? "on" : undefined} aria-pressed={s.id === fav?.id} aria-label={STICKERS[s.id].name[lang]} onClick={() => onChange({ sticker: s.id })}>
+                <Sticker id={s.id} look={s.look} />
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="stack">
         <h2>{tr(lang, "chooseAvatar")}</h2>

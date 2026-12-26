@@ -2,7 +2,7 @@
 
 import { lastDays, loadDaily, tasksOf } from "@/lib/daily";
 import { gradeLabel, tr } from "@/lib/i18n";
-import { earned, medals } from "@/lib/medals";
+import { collection } from "@/lib/stickers";
 import { loadPhotoStat, practiceDays, tasksSolved, subjectProgress, type Profile } from "@/lib/progress";
 import type { Lang } from "@/lib/types";
 import { Bar, Tile } from "./Art";
@@ -25,6 +25,7 @@ const date = (day: string, lang: Lang) => {
 /** The child's results in numbers: all together, by subject, and the last week. */
 export default function Results({ profile }: { profile: Profile }) {
   const { lang, grade } = profile;
+  const stickers = collection();
   const p = subjectProgress(grade);
   const percent = Math.round(p.all * 100);
   const week = lastDays(7);
@@ -38,7 +39,7 @@ export default function Results({ profile }: { profile: Profile }) {
   const stats: [IconName, string, string][] = [
     ["check", tr(lang, "statSolved"), String(tasksSolved())],
     ["book", tr(lang, "statTopics"), `${p.math.done} / ${p.math.total}`],
-    ["trophy", tr(lang, "statMedals"), `${medals().filter(earned).length} / ${medals().length}`],
+    ["trophy", tr(lang, "statStickers"), `${stickers.filter((s) => s.look > 0).length} / ${stickers.length}`],
   ];
 
   return (

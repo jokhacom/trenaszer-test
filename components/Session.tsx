@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { useBackSteps } from "@/lib/back";
 import { tr } from "@/lib/i18n";
 import { makeLesson, TOPIC_NAMES } from "@/lib/problems";
-import { loadProgress, recordResult, sessionTopics, weakTopics } from "@/lib/progress";
+import { loadProgress, recordResult, recordSession, sessionTopics, weakTopics } from "@/lib/progress";
 import { warmUpFor } from "@/lib/readiness";
 import { stopSpeaking } from "@/lib/speech";
 import type { Grade, Lang, Topic } from "@/lib/types";
@@ -45,8 +45,10 @@ export default function Session({ lang, grade, onHome, onGame }: { lang: Lang; g
 
   function next() {
     const timeUp = Date.now() - started.current > MINUTES * 60_000;
-    if (i + 1 >= lessons.length || timeUp) setFinished(timeUp ? "time" : "done");
-    else {
+    if (i + 1 >= lessons.length || timeUp) {
+      setFinished(timeUp ? "time" : "done");
+      recordSession();
+    } else {
       stopSpeaking();
       setI(i + 1);
       setReached((n) => Math.max(n, i + 1));

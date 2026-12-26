@@ -422,7 +422,7 @@ export default function PhotoFlow({
           lesson={stage.lesson}
           onGame={onGame}
           onDone={(r) => {
-            if (stage.lesson.topic !== "other") recordResult(stage.lesson.topic as Topic, r.solved, r.maxLevel);
+            if (stage.lesson.topic !== "other") recordResult(stage.lesson.topic as Topic, r.solved, r.maxLevel, true);
             else recordPhotoTask(r.solved, r.maxLevel);
             if (r.solved && current !== null) setDone((d) => [...d, current]);
             if (r.solved && historyId.current) markSolved(historyId.current);

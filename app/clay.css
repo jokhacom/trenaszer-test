@@ -865,6 +865,7 @@ img.is-live {
 
 .won {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   width: 100%;
   max-width: 440px;
@@ -872,6 +873,7 @@ img.is-live {
 
 .won span {
   flex: 1;
+  min-width: min-content;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -970,63 +972,430 @@ img.is-live {
 }
 
 .album-top {
-  position: relative;
-  margin-top: 34px;
-  padding: 20px 20px 22px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  scroll-margin-top: 12px;
+  padding: 18px 16px 24px;
   border-radius: 34px;
-}
-
-.album-top .hero-pic {
-  position: absolute;
-  top: -44px;
-  right: 14px;
-  width: 120px;
+  text-align: center;
 }
 
 .album-top h2 {
   font-size: 30px;
+  line-height: 1.1;
 }
 
-.album-top p {
+.album-top > p {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.album-top > .bar-line-p {
+  width: 100%;
+  max-width: 300px;
+  margin-top: 6px;
+}
+
+.album-top > .me {
+  justify-self: start;
+}
+
+/* ---------- The living stickers ---------- */
+/* The still picture, and over it the canvas that moves (components/Sticker.tsx). */
+.stk {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+}
+
+.stk > * {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stk canvas {
+  visibility: hidden;
+}
+
+.stk.is-on canvas {
+  visibility: visible;
+}
+
+.stk.is-on img {
+  visibility: hidden;
+}
+
+.stk-big {
+  width: min(100%, 330px);
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.looks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin: 12px 0 14px;
+}
+
+.looks > span {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 1px;
+  padding: 8px 4px 10px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.55);
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.looks > .on {
+  background: var(--card);
+}
+
+.looks .stk {
+  width: 74px;
+}
+
+.looks > :not(.on) .stk {
+  opacity: 0.45;
+}
+
+.looks small {
+  min-height: 20px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.looks .on small {
+  color: #2e8b45;
+}
+
+.album-do {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+
+.beside-now {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  margin: 6px 0 20px;
-  font-weight: 800;
-}
-
-.album-top p:last-child {
-  margin: 12px 0 0;
-  font-size: 16px;
-}
-
-.album-top .level-track {
-  height: 16px;
-}
-
-.segments {
-  display: flex;
-  padding: 5px;
-  border-radius: 23px;
-  background: #f3eefd;
-}
-
-.segments button {
-  flex: 1;
-  min-width: 0;
   min-height: 48px;
-  padding: 0 6px;
-  border: none;
-  border-radius: 18px;
-  background: none;
-  font-size: 16px;
-  font-weight: 800;
-  transition: background-color 0.18s ease, color 0.18s ease;
+  color: #22713a;
+  font-weight: 900;
 }
 
-.segments button.on {
-  background: var(--accent);
-  color: #fff;
+.sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 6px;
+}
+
+.sticker-grid button {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 1px;
+  padding: 6px 4px 10px;
+  border: none;
+  border-radius: 26px;
+  background: none;
+  font-size: 15px;
+  line-height: 1.15;
+}
+
+.sticker-grid .stk {
+  width: 100%;
+  max-width: 150px;
+}
+
+.sticker-grid small {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.sticker-grid button.on {
+  background: var(--lilac-pale);
+}
+
+.sticker-grid button.waits {
+  background: var(--sun);
+}
+
+.first-rewards summary {
+  min-height: 32px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.first-rewards > p {
+  margin: 12px 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.first-pictures {
+  font-size: 26px !important;
+  line-height: 1.5;
+}
+
+/* The child's hero with eight rays, the name, the favourite sticker. */
+.me {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+}
+
+.me b {
+  min-width: 0;
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.me > .stk {
+  flex: none;
+  width: 56px;
+  margin: -6px 0;
+}
+
+.ray-face {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-right: 4px;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.ray-face svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ray-face circle {
+  fill: var(--sky);
+}
+
+.ray-face path {
+  fill: none;
+  stroke: #d5cbea;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.ray-face path.on {
+  stroke: #ffb92e;
+}
+
+.ray-face .hero-pic {
+  position: relative;
+  width: 64%;
+  height: 64%;
+}
+
+.me.pill {
+  padding: 0 8px 0 5px;
+  gap: 2px;
+  background: var(--card);
+}
+
+.pill .ray-face {
+  width: 42px;
+  height: 42px;
+  font-size: 20px;
+}
+
+.me.pill b {
+  font-size: 18px;
+}
+
+.me.pill > .stk {
+  width: 44px;
+  margin: -4px 0;
+}
+
+.me.wide-only {
+  display: none;
+}
+
+.home-me {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -10px;
+}
+
+.beside-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 8px;
+}
+
+.beside-row button {
+  padding: 4px;
+  border: none;
+  border-radius: 22px;
+  background: #f7f3ff;
+}
+
+.beside-row button.on {
+  background: var(--lilac-pale);
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+
+.goal-tile > .stk {
+  width: 72px;
+  margin: -4px;
+}
+
+.won span > span {
+  display: block;
+  flex: 0 1 auto;
+  padding: 0;
+  text-align: left;
+}
+
+.won .stk {
+  flex: none;
+  margin: -8px 0;
+}
+
+.won small {
+  display: block;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+/* A new look of a sticker: it wakes under the finger. */
+.wake,
+.share {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow-y: auto;
+  background: radial-gradient(circle at 50% 38%, #fff, #ede5ff 75%);
+}
+
+.wake {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  overflow: hidden;
+  text-align: center;
+}
+
+.wake > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.wake-spot {
+  align-self: center;
+  width: min(88vw, 56vh, 480px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.wake-spot:disabled {
+  opacity: 1;
+}
+
+.wake-spot .stk {
+  animation: pop-in 0.4s ease both;
+}
+
+.wake-words {
+  position: relative;
+  width: min(420px, 100%);
+  min-height: 292px;
+  padding: 0 20px calc(24px + env(safe-area-inset-bottom));
+}
+
+.wake-words h2 {
+  font-size: 32px;
+  line-height: 1.1;
+}
+
+.wake-words p {
+  margin: 8px 0 18px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.share {
+  padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+}
+
+.share > .gate {
+  max-width: 460px;
+  margin: 24px auto;
+}
+
+.share-body {
+  display: grid;
+  justify-content: center;
+  justify-items: center;
+  align-items: center;
+  gap: 20px 48px;
+  margin-top: 8px;
+}
+
+.share-body > .stack {
+  max-width: 400px;
+}
+
+.share-story {
+  width: min(62vw, 32vh, 300px);
+  aspect-ratio: 9 / 16;
+  border-radius: 26px;
+  box-shadow: 0 14px 36px rgba(70, 40, 140, 0.28);
+}
+
+@media (max-width: 899px) {
+  .share-story {
+    width: min(68vw, 290px);
+  }
+}
+
+@media (min-width: 900px) {
+  .share-body {
+    grid-template-columns: auto minmax(0, 400px);
+    min-height: calc(100vh - 130px);
+  }
+
+  .share-story {
+    width: min(42vh, 420px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wake-spot .stk {
+    animation: none;
+  }
 }
 
 .badges {
@@ -1047,24 +1416,30 @@ img.is-live {
 }
 
 .profile-top {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 10px;
-  padding: 16px 18px;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 20px 14px;
   border-radius: 32px;
+  font-weight: 800;
 }
 
-.profile-top .face {
-  width: 116px;
-  height: 116px;
-  margin-top: -26px;
-  background: none;
-  font-size: 74px;
+.profile-top .ray-face {
+  width: 124px;
+  height: 124px;
+  font-size: 62px;
 }
 
-.profile-top h2 {
-  font-size: 25px;
+.profile-top .me b {
+  font-size: 27px;
+}
+
+.profile-top .me > .stk {
+  width: 76px;
+}
+
+.profile-top circle {
+  fill: #fff;
 }
 
 .face {
@@ -1152,8 +1527,7 @@ img.is-live {
     animation: none !important;
   }
 
-  .pad button,
-  .segments button {
+  .pad button {
     transition: none;
   }
 }
@@ -1464,13 +1838,22 @@ img.is-live {
   }
 
   .album {
-    grid-template-columns: 380px minmax(0, 1fr);
+    grid-template-columns: 400px minmax(0, 1fr);
     align-items: start;
-    gap: 26px;
+    gap: 30px;
   }
 
-  .album > .stack {
-    margin-top: 34px;
+  .album-top > .me,
+  .home-me {
+    display: none;
+  }
+
+  .me.wide-only {
+    display: flex;
+  }
+
+  .sticker-grid {
+    grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
   }
 
   .badges {
