@@ -16,7 +16,7 @@ m=Qwen3TTSModel.from_pretrained(glob.glob('/root/.cache/huggingface/hub/*0.6B-Ba
 asr=pipeline("automatic-speech-recognition","openai/whisper-small",torch_dtype=torch.bfloat16)
 REF={"ru":("q_c_ru.wav","Привет! Я Миродил. Я знаю ответ, но не скажу. Попробуй сам, а я буду рядом!","Russian"),
 "en":("q_c_en.wav","Hi! I am Mirodil. I know the answer, but I won't tell. Try it yourself, and I will stay close!","English")}
-N=20
+N=6  # sentences at once: more is faster but needs over 16 GB of memory
 norm=lambda s:re.sub(r'[^\w]+','',s.lower().replace('ё','е'))
 for l in ("ru","en"):
   f,t,L=REF[l]; p=m.create_voice_clone_prompt(ref_audio=f,ref_text=t); os.makedirs(f"out/{l}",exist_ok=True)
