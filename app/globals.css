@@ -297,17 +297,6 @@ h2 {
   border-top: 1px solid var(--line);
 }
 
-.face {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 62px;
-  height: 62px;
-  border-radius: 50%;
-  background: var(--soft-pink);
-  font-size: 36px;
-}
-
 .small-note {
   margin: 0;
   font-size: 15px;

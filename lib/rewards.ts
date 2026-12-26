@@ -31,5 +31,5 @@ export const picturesFor = (candies: number): string[] => PICTURES.slice(0, Math
 /** The best level reached: its medal. */
 export const levelFor = (candies: number): string | null => LEVELS.filter((l) => candies >= l.at).at(-1)?.medal ?? null;
 
-/** Avatars unlocked with the levels. They stay in the album; in the circle stand the heroes. */
+/** Avatars unlocked with the levels. They stay in the album. */
 export const avatarsFor = (candies: number): string[] => LEVELS.filter((l) => candies >= l.at).flatMap((l) => l.avatars);

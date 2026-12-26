@@ -8,7 +8,7 @@ import { gradeLabel, LANG_NAMES, tr, type Key } from "@/lib/i18n";
 import { makeLesson } from "@/lib/problems";
 import { loadSession, startAutoSave, syncNow, takeLoginFromLink } from "@/lib/cloud";
 import { loadProfile, onSaved, recordResult, saveProfile, solvedCount, type Profile } from "@/lib/progress";
-import { AVATARS, guideOf, hasHero, HERO_NAMES, heroOf } from "@/lib/heroes";
+import { guideOf, heroOf } from "@/lib/heroes";
 import { beginStickers, collection, nearest, STICKERS, type StickerId, type StickerState } from "@/lib/stickers";
 import { playRight, setSounds, soundsOn } from "@/lib/sound";
 import { stopSpeaking } from "@/lib/speech";
@@ -31,7 +31,6 @@ import Mirodil, { GuideHero } from "./Mirodil";
 import CloudCard from "./CloudCard";
 import Icon, { type IconName } from "./Icon";
 import { Tile, type Tone } from "./Art";
-import { Avatar } from "./Hero";
 import Lessons, { ACTIVITIES, SubjectCards, Topics, type Activity } from "./Lessons";
 import Loom from "./Loom";
 import Parents, { ParentGate } from "./Parents";
@@ -40,6 +39,7 @@ import WorldLesson from "./WorldLesson";
 import RewardPop from "./RewardPop";
 import RewardsAlbum from "./RewardsAlbum";
 import Sticker, { Me } from "./Sticker";
+import StickerPicker from "./StickerPicker";
 
 type Screen = "welcome" | "home" | "lessons" | "practice" | "profile" | "parents" | "report" | "history" | "results" | "rewards" | "mybooks" | Activity;
 
@@ -125,6 +125,7 @@ export default function App() {
     if (!photoOpen) setBegin(undefined);
   }, [photoOpen]);
   const [album, setAlbum] = useState<StickerId | undefined>(undefined);
+  const [picking, setPicking] = useState(false);
   // The parents' section is open until they leave it.
   const [adult, setAdult] = useState(false);
   const inParents = open.includes("parents") || open.includes("mybooks");
@@ -253,6 +254,12 @@ export default function App() {
     stopSpeaking();
     setOpen(s === "home" ? [] : [s]);
   };
+  // A touch on the circle: the living stickers to choose from, or the album while none lives yet.
+  const openMe = () => {
+    if (stickers.some((s) => s.look > 0)) return setPicking(true);
+    setAlbum(undefined);
+    openTab("rewards");
+  };
   const showPractice = (lesson: Lesson) => {
     setPractice(lesson);
     show("practice");
@@ -279,7 +286,7 @@ export default function App() {
       case "results":
         return <Results profile={p} />;
       case "profile":
-        return <ProfilePage profile={p} all={stickers} onChange={change} onOpen={show} />;
+        return <ProfilePage profile={p} all={stickers} onChange={change} onOpen={show} onMe={openMe} />;
       case "report":
         return <ParentReport lang={lang} grade={grade} onPractice={showPractice} />;
       case "history":
@@ -300,7 +307,7 @@ export default function App() {
         return <WorldLesson lang={lang} grade={grade} />;
       case "parents":
         return adult ? (
-          <Parents profile={p} cloud={cloud} notice={notice} askPassword={newPassword} onLoggedIn={() => afterLogin("ok")} onOpen={show} />
+          <Parents profile={p} all={stickers} cloud={cloud} notice={notice} askPassword={newPassword} onLoggedIn={() => afterLogin("ok")} onOpen={show} />
         ) : (
           <ParentGate lang={lang} onOpen={() => setAdult(true)} />
         );
@@ -381,7 +388,7 @@ export default function App() {
               <img src="/brand/logo-row.svg" alt="Mirodil" width={149} height={42} />
             </a>
             {inside && (
-              <TopChips profile={profile} stickers={stickers} onChange={change} onMe={() => (hasHero(profile.avatar) ? openTab("rewards") : show("welcome"))} />
+              <TopChips profile={profile} stickers={stickers} onChange={change} onMe={openMe} />
             )}
           </header>
         ) : (
@@ -394,10 +401,10 @@ export default function App() {
               {note && <p>{tr(profile.lang, note)}</p>}
             </div>
             {((tabs && screen !== "profile") || photoPage) && (
-              <TopChips profile={profile} stickers={stickers} onChange={change} onMe={() => (hasHero(profile.avatar) ? openTab("rewards") : show("welcome"))}>
+              <TopChips profile={profile} stickers={stickers} onChange={change} onMe={openMe}>
                 {photoPage && (
                   <button className="round-btn profile-btn" onClick={() => show("welcome")} aria-label={tr(profile.lang, "settings")}>
-                    <Avatar avatar={profile.avatar} />
+                    <Icon name="gear" />
                   </button>
                 )}
               </TopChips>
@@ -452,6 +459,7 @@ export default function App() {
               setBegin(b);
               show("photo");
             }}
+            onMe={openMe}
             onAlbum={(id) => {
               setAlbum(id);
               openTab("rewards");
@@ -480,6 +488,19 @@ export default function App() {
             </button>
           ))}
         </nav>
+      )}
+      {profile && picking && (
+        <BackLevel.Provider value={90}>
+          <StickerPicker
+            profile={profile}
+            all={stickers}
+            onPick={(sticker) => {
+              change({ sticker });
+              setPicking(false);
+            }}
+            onClose={() => setPicking(false)}
+          />
+        </BackLevel.Provider>
       )}
       {profile && (
         // Above every screen: "back" first closes the reward card.
@@ -511,7 +532,6 @@ function Welcome({
   defaultLang?: Lang;
 }) {
   const [lang, setLang] = useState<Lang>(initial?.lang ?? defaultLang ?? "uz");
-  const [avatar, setAvatar] = useState(heroOf(initial?.avatar ?? ""));
   const [grade, setGrade] = useState<Grade>(initial?.grade ?? 2);
   const [sounds, setSoundsOn] = useState(true);
   useEffect(() => setSoundsOn(soundsOn()), []);
@@ -547,19 +567,6 @@ function Welcome({
       </section>
 
       <section className="card stack">
-        <h2>{tr(lang, "chooseAvatar")}</h2>
-        <div className="pick-grid">
-          {AVATARS.map((a) => (
-            <button key={a} className={`pick${a === avatar ? " on" : ""}`} onClick={() => setAvatar(a)} aria-pressed={a === avatar} aria-label={HERO_NAMES[a][lang]}>
-              <span className="big">
-                <Avatar avatar={a} />
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="card stack">
         <h2>{tr(lang, "chooseGrade")}</h2>
         <div className="pick-grid">
           {([1, 2, 3, 4] as Grade[]).map((g) => (
@@ -583,14 +590,14 @@ function Welcome({
         </section>
       )}
 
-      <button className="btn btn-primary btn-wide" style={{ minHeight: 76, fontSize: 26 }} onClick={() => onStart({ ...initial, lang, avatar, grade })}>
+      <button className="btn btn-primary btn-wide" style={{ minHeight: 76, fontSize: 26 }} onClick={() => onStart({ ...initial, lang, avatar: heroOf(initial?.avatar ?? ""), grade })}>
         {tr(lang, "start")}
       </button>
     </div>
   );
 }
 
-/** On a wide screen: the child's hero with the favourite sticker, the grade and the language. */
+/** On a wide screen: the child's favourite sticker, the grade and the language. */
 function TopChips({ profile, stickers, onChange, onMe, children }: { profile: Profile; stickers: StickerState[]; onChange: (p: Partial<Profile>) => void; onMe: () => void; children?: ReactNode }) {
   const { lang, grade } = profile;
   return (
@@ -667,12 +674,14 @@ function Home({
   onOpen,
   onPhoto,
   onAlbum,
+  onMe,
 }: {
   profile: Profile;
   stickers: StickerState[];
   onOpen: (s: Screen) => void;
   onPhoto: (b: Begin) => void;
   onAlbum: (id?: StickerId) => void;
+  onMe: () => void;
 }) {
   const { lang } = profile;
   const cloth = clothOf(rowsWoven());
@@ -695,7 +704,7 @@ function Home({
 
   return (
     <div className="home">
-      <Me className="home-me" profile={profile} all={stickers} onOpen={() => (hasHero(profile.avatar) ? onAlbum() : onOpen("profile"))} />
+      <Me className="home-me" profile={profile} all={stickers} onOpen={onMe} />
       <PhotoCard lang={lang} onPhoto={onPhoto} />
 
       <section className="goals">

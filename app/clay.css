@@ -998,10 +998,6 @@ img.is-live {
   margin-top: 6px;
 }
 
-.album-top > .me {
-  justify-self: start;
-}
-
 /* ---------- The living stickers ---------- */
 /* The still picture, and over it the canvas that moves (components/Sticker.tsx). */
 .stk {
@@ -1167,10 +1163,8 @@ img.is-live {
   line-height: 1.1;
 }
 
-.me > .stk {
-  flex: none;
-  width: 56px;
-  margin: -6px 0;
+.ray-face .stk {
+  width: 94%;
 }
 
 .ray-face {
@@ -1179,8 +1173,8 @@ img.is-live {
   flex: none;
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 80px;
+  height: 80px;
   margin-right: 4px;
   font-size: 32px;
   line-height: 1;
@@ -1223,18 +1217,14 @@ img.is-live {
 }
 
 .pill .ray-face {
-  width: 42px;
-  height: 42px;
+  width: 54px;
+  height: 54px;
+  margin-block: -4px;
   font-size: 20px;
 }
 
 .me.pill b {
   font-size: 18px;
-}
-
-.me.pill > .stk {
-  width: 44px;
-  margin: -4px 0;
 }
 
 .me.wide-only {
@@ -1251,6 +1241,19 @@ img.is-live {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
   gap: 8px;
+}
+
+.picker > .stack {
+  max-width: 560px;
+  margin: 8px auto;
+}
+
+.picker .beside-row button {
+  background: #fff;
+}
+
+.picker .beside-row {
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
 }
 
 .beside-row button {
@@ -1437,55 +1440,8 @@ img.is-live {
   font-size: 27px;
 }
 
-.profile-top .me > .stk {
-  width: 76px;
-}
-
 .profile-top circle {
   fill: #fff;
-}
-
-.face {
-  padding: 5px;
-}
-
-.hero-row {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.hero-row button {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  padding: 7px;
-  border: none;
-  border-radius: 22px;
-  background: var(--sun);
-}
-
-.hero-row button:nth-child(2) {
-  background: var(--mint);
-}
-.hero-row button:nth-child(3) {
-  background: var(--sky);
-}
-.hero-row button:nth-child(4) {
-  background: var(--peach);
-}
-.hero-row button:nth-child(5) {
-  background: #ffe0de;
-}
-
-.hero-row button.on {
-  box-shadow: 0 0 0 4px var(--accent);
-}
-
-.pick .big .hero-pic {
-  width: 62px;
-  height: 62px;
-  margin: 0 auto;
 }
 
 /* ---------- Motion: Mirodil waves once on the home screen and jumps once for a right answer ---------- */
@@ -1846,7 +1802,6 @@ img.is-live {
     gap: 30px;
   }
 
-  .album-top > .me,
   .home-me {
     display: none;
   }

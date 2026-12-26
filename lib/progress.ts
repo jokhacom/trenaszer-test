@@ -13,7 +13,7 @@ export interface Profile {
   lang: Lang;
   avatar: string;
   grade: Grade;
-  /** The sticker chosen to live beside the hero. */
+  /** The sticker chosen to stand in the circle. */
   sticker?: StickerId;
 }
 
