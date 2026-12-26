@@ -1,8 +1,10 @@
-// Reading texts aloud: the site's voice service (/api/tts) when it is set up,
-// because it sounds natural in all three languages and the same on every
-// device. Otherwise, or when the service fails, the best voice of the device.
+// Reading texts aloud. The ready texts (stories, lessons, Mirodil's own words)
+// are recorded once as files, in one voice on every device. Other texts are read
+// by the site's voice service (/api/tts) when it is set up; otherwise, or when
+// the service fails, by the best voice of the device.
 
 import { authHeader } from "./cloud";
+import { clipsOf } from "./recorded";
 import { beforeSound, soundLeft } from "./sound";
 import type { Lang } from "./types";
 
@@ -40,6 +42,24 @@ function voiceFor(lang: Lang): SpeechSynthesisVoice | null {
   return pickVoice(window.speechSynthesis.getVoices(), lang);
 }
 
+// Names of the recorded sentences by language, loaded once.
+let recorded: Partial<Record<Lang, ReadonlySet<string>>> = {};
+let loadingNames: Promise<void> | null = null;
+
+function loadRecorded(): Promise<void> {
+  loadingNames ??= fetch("/voice/index.json")
+    .then((r) => r.json())
+    .then((d: Partial<Record<Lang, string[]>>) => {
+      recorded = Object.fromEntries(Object.entries(d).map(([l, names]) => [l, new Set(names)]));
+      listeners.forEach((cb) => cb());
+    })
+    // Offline now: the next text tries again.
+    .catch(() => {
+      loadingNames = null;
+    });
+  return loadingNames;
+}
+
 // Whether the site's voice service is set up (asked once from /api/status).
 let serverVoice = false;
 let answered = false;
@@ -60,8 +80,11 @@ function askServer(): Promise<void> {
   return asked;
 }
 
-export function canSpeak(lang: Lang): boolean {
-  return serverVoice || voiceFor(lang) !== null;
+/** Whether something can read in the language; with a text, whether this very text can be read. */
+export function canSpeak(lang: Lang, text?: string): boolean {
+  if (serverVoice || voiceFor(lang) !== null) return true;
+  const have = recorded[lang];
+  return Boolean(have?.size && text && clipsOf(forSpeech(forReading(text), lang), lang, have));
 }
 
 /** Text as a person reads it: pictures and marks (✓ → 📧 🇺🇿) dropped, math signs (+ − × =) kept. */
@@ -107,6 +130,8 @@ const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+A
 let player: HTMLAudioElement | null = null;
 let unlocked = false;
 let clipPlaying = false;
+/** The sentences still to play after this one. */
+let queue: string[] = [];
 const clips = new Map<string, string>();
 
 // Only the latest request plays: with the mouse moving fast, an older clip may arrive later.
@@ -116,7 +141,9 @@ function getPlayer(): HTMLAudioElement {
   if (!player) {
     player = new Audio();
     player.addEventListener("ended", () => {
-      clipPlaying = false;
+      const next = queue.shift();
+      if (!clipPlaying || !next) clipPlaying = false;
+      else playClip(next, latest);
     });
   }
   return player;
@@ -128,6 +155,19 @@ function unlockPlayer() {
   const p = getPlayer();
   p.src = SILENCE;
   p.play().catch(() => undefined);
+}
+
+function playClip(url: string, ticket: number, failed?: () => void) {
+  const p = getPlayer();
+  p.src = url;
+  clipPlaying = true;
+  // Autoplay may be blocked until the first tap: then the 🔊 button works.
+  p.play().catch((e: unknown) => {
+    if (ticket !== latest) return;
+    clipPlaying = false;
+    // The file did not load (a weak connection): another voice reads the text.
+    if (!(e instanceof DOMException && e.name === "NotAllowedError")) failed?.();
+  });
 }
 
 function speakOnDevice(text: string, lang: Lang): boolean {
@@ -160,19 +200,13 @@ async function speakOnServer(text: string, lang: Lang, ticket: number) {
     clips.set(id, url);
   }
   if (ticket !== latest) return;
-  const p = getPlayer();
-  p.src = url;
-  clipPlaying = true;
-  // Autoplay may be blocked until the first tap: then the 🔊 button works.
-  p.play().catch(() => {
-    if (ticket === latest) clipPlaying = false;
-  });
+  playClip(url, ticket);
 }
 
 export function speak(text: string, lang: Lang): boolean {
   stopSpeaking();
   const ticket = latest;
-  const words = forSpeech(text, lang);
+  const words = forSpeech(forReading(text), lang);
   unlockPlayer();
   // The sound of a right or wrong answer first, then the voice, never both at once.
   const wait = soundLeft();
@@ -186,6 +220,26 @@ export function speak(text: string, lang: Lang): boolean {
 }
 
 function say(words: string, lang: Lang, ticket: number): boolean {
+  const have = recorded[lang];
+  if (have) return sayRecorded(words, lang, ticket, have) || sayLive(words, lang, ticket);
+  // The first time, ask which recordings there are.
+  void loadRecorded().then(() => {
+    if (ticket !== latest) return;
+    if (!sayRecorded(words, lang, ticket, recorded[lang] ?? new Set())) sayLive(words, lang, ticket);
+  });
+  return canSpeak(lang);
+}
+
+/** Plays the recordings of the text, sentence after sentence; false when any of them is missing. */
+function sayRecorded(words: string, lang: Lang, ticket: number, have: ReadonlySet<string>): boolean {
+  const files = clipsOf(words, lang, have);
+  if (!files) return false;
+  queue = files.slice(1);
+  playClip(files[0], ticket, () => sayLive(words, lang, ticket));
+  return true;
+}
+
+function sayLive(words: string, lang: Lang, ticket: number): boolean {
   if (answered && !serverVoice) return speakOnDevice(words, lang);
   // The first time, ask whether the site's voice service is there.
   void askServer().then(() => {
@@ -198,6 +252,7 @@ function say(words: string, lang: Lang, ticket: number): boolean {
 
 export function stopSpeaking() {
   latest++;
+  queue = [];
   if (clipPlaying) player?.pause();
   clipPlaying = false;
   if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -214,6 +269,7 @@ export function onVoicesReady(cb: () => void): () => void {
   if (typeof window === "undefined") return () => {};
   listeners.add(cb);
   void askServer();
+  void loadRecorded();
   const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
   synth?.addEventListener("voiceschanged", cb);
   cb();

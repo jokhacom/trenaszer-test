@@ -6,9 +6,10 @@ import { canSpeak, onVoicesReady, speak } from "@/lib/speech";
 import type { Lang } from "@/lib/types";
 import Icon from "./Icon";
 
-export function useVoice(lang: Lang): boolean {
+/** Whether there is a voice for the language, or for this very text. */
+export function useVoice(lang: Lang, text?: string): boolean {
   const [ok, setOk] = useState(false);
-  useEffect(() => onVoicesReady(() => setOk(canSpeak(lang))), [lang]);
+  useEffect(() => onVoicesReady(() => setOk(canSpeak(lang, text))), [lang, text]);
   return ok;
 }
 
@@ -24,7 +25,7 @@ export default function Listen({
   label?: boolean;
   hideIfUnavailable?: boolean;
 }) {
-  const ok = useVoice(lang);
+  const ok = useVoice(lang, text);
   if (!ok && hideIfUnavailable) return null;
   return (
     <button
