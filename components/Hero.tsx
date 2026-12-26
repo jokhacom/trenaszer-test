@@ -16,7 +16,7 @@ export function LiveHero({ id }: { id: LiveName }) {
   return <img ref={img} className="hero-pic" src={`/heroes/${id}.webp`} alt="" />;
 }
 
-/** The child's picture: a hero or an emoji. */
+/** The child's picture: a hero or an earned emoji. */
 export function Avatar({ avatar }: { avatar: string }) {
   const hero = heroOf(avatar);
   return hero ? <Hero id={hero} /> : <>{avatar}</>;

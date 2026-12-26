@@ -1175,6 +1175,7 @@ img.is-live {
 
 .ray-face {
   position: relative;
+  isolation: isolate;
   flex: none;
   display: grid;
   place-items: center;
@@ -1185,8 +1186,10 @@ img.is-live {
   line-height: 1;
 }
 
+/* Under the hero, and under an emoji too. */
 .ray-face svg {
   position: absolute;
+  z-index: -1;
   inset: 0;
   width: 100%;
   height: 100%;
