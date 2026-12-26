@@ -393,7 +393,7 @@
     hello: [64.1, 433.4, 508.4],
     yulduz: [189.6, 375.5, 556.0],
     zor: [70.5, 360.5, 471.0],
-    raketa: [-70, 230, 865],
+    raketa: [-70, 185, 890],
     gilam: [21.9, 337.9, 770.2],
   };
   // One hidden canvas draws any sticker at any size, straight from the parts, so nothing is enlarged and nothing jumps.

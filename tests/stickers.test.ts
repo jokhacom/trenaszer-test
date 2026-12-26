@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { recordEnglish, recordGame, recordReading, recordResult, recordSession } from "@/lib/progress";
 import { award, beginStickers, collection, counts, favourite, lookFor, medalsKept, nearest, onAward, raysOf, STICKER_IDS, STICKERS, wake, waiting, type Award, type StickerId } from "@/lib/stickers";
@@ -28,6 +28,16 @@ describe("the stickers", () => {
       const s = STICKERS[id];
       for (const l of LANGS) for (const words of [s.name[l], s.deed[l], ...s.proud[l], s.line[l]]) expect(words, `${id}/${l}`).toBeTruthy();
       expect([...s.at].sort((a, b) => a - b)).toEqual(s.at);
+    }
+  });
+});
+
+describe("the engine", () => {
+  it("knows every sticker in each of its lists", () => {
+    const lists = { "stiker.js": 1, "story.js": 1, "loops.js": 2 };
+    for (const [file, times] of Object.entries(lists)) {
+      const code = readFileSync(`public/stickers/${file}`, "utf8");
+      for (const id of STICKER_IDS) expect(code.match(new RegExp(`^ +${id}: [[{]`, "gm")), `${id} in ${file}`).toHaveLength(times);
     }
   });
 });
