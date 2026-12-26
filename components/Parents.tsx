@@ -5,11 +5,12 @@ import { loadSession } from "@/lib/cloud";
 import { gradeLabel, tr } from "@/lib/i18n";
 import { setVoiceInput, voiceInputOn } from "@/lib/listen";
 import type { Profile } from "@/lib/progress";
+import { favourite, raysOf, type StickerState } from "@/lib/stickers";
 import type { Lang } from "@/lib/types";
 import CloudCard from "./CloudCard";
-import { Avatar } from "./Hero";
 import Icon, { type IconName } from "./Icon";
 import Results from "./Results";
+import { RayFace } from "./Sticker";
 
 const example = () => {
   const n = () => 12 + Math.floor(Math.random() * 8);
@@ -58,6 +59,7 @@ export function ParentGate({ lang, title, note, button, onOpen }: { lang: Lang; 
 /** The parents' section: the child's results, the detailed report, the history, the settings and the account. */
 export default function Parents({
   profile,
+  all,
   cloud,
   notice,
   askPassword,
@@ -65,6 +67,7 @@ export default function Parents({
   onOpen,
 }: {
   profile: Profile;
+  all: StickerState[];
   /** Parents can log in and keep progress in the cloud. */
   cloud: boolean;
   /** Logged in by a "forgot password" letter: open the new-password form. */
@@ -88,7 +91,7 @@ export default function Parents({
     <div className="stack">
       {(notice || askPassword) && cloud && <CloudCard lang={lang} notice={notice} askPassword={askPassword} onLoggedIn={onLoggedIn} onSynced={() => setSynced((n) => n + 1)} />}
       <button className="subject" onClick={() => onOpen("welcome")}>
-        <span className="face"><Avatar avatar={profile.avatar} /></span>
+        <RayFace avatar={profile.avatar} fav={favourite(profile, all)} rays={raysOf(all)} />
         <span className="list-words">
           <b>{gradeLabel(lang, profile.grade)}</b>
           <span className="muted">{tr(lang, "parentMore")}</span>

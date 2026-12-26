@@ -78,8 +78,8 @@ export default function Sticker({ id, look, size, big, still }: { id: StickerId;
   );
 }
 
-/** The child's hero with eight rays: each living sticker lights one, and it never goes out. */
-export function RayAvatar({ avatar, rays }: { avatar: string; rays: number }) {
+/** The favourite sticker in a circle with eight rays: each living sticker lights one, and it never goes out. */
+export function RayFace({ avatar, fav, rays }: { avatar: string; fav: StickerState | null; rays: number }) {
   return (
     <span className="ray-face">
       <svg viewBox="-50 -50 100 100" aria-hidden>
@@ -88,34 +88,35 @@ export function RayAvatar({ avatar, rays }: { avatar: string; rays: number }) {
           <path key={i} className={i < rays ? "on" : undefined} transform={`rotate(${i * 45})`} d="M-13.5 -42 Q0 -56 13.500 -42" />
         ))}
       </svg>
-      <Avatar avatar={avatar} />
+      {fav ? <Sticker id={fav.id} look={fav.look} /> : <Avatar avatar={avatar} />}
     </span>
   );
 }
 
-/** The hero, the name and the favourite sticker beside it: as the child is seen in the app. */
-export function Me({ profile, all, onOpen, className }: { profile: Profile; all: StickerState[]; onOpen?: () => void; className?: string }) {
+/** The child as seen in the app: the favourite sticker and its name. Until the first sticker lives, a hero stands there. */
+export function Me({ profile, all, onOpen, className }: { profile: Profile; all: StickerState[]; onOpen: () => void; className?: string }) {
   const { lang } = profile;
   const fav = favourite(profile, all);
-  const rays = raysOf(all);
-  const words = (
-    <>
-      <RayAvatar avatar={profile.avatar} rays={rays} />
-      <b>{HERO_NAMES[heroOf(profile.avatar)][lang]}</b>
-      {fav && (
-        <>
-          <Sticker id={fav.id} look={fav.look} />
-          <span className="sr-only">{STICKERS[fav.id].name[lang]}</span>
-        </>
-      )}
-    </>
-  );
-  const cls = `me${className ? ` ${className}` : ""}`;
-  return onOpen ? (
-    <button className={cls} onClick={onOpen}>
-      {words}
+  return (
+    <button className={`me${className ? ` ${className}` : ""}`} onClick={onOpen}>
+      <RayFace avatar={profile.avatar} fav={fav} rays={raysOf(all)} />
+      <b>{fav ? STICKERS[fav.id].name[lang] : HERO_NAMES[heroOf(profile.avatar)][lang]}</b>
     </button>
-  ) : (
-    <div className={cls}>{words}</div>
+  );
+}
+
+/** The child's living stickers: the touched one goes into the circle. */
+export function StickerRow({ profile, all, onPick }: { profile: Profile; all: StickerState[]; onPick: (id: StickerId) => void }) {
+  const fav = favourite(profile, all);
+  return (
+    <div className="beside-row">
+      {all
+        .filter((s) => s.look > 0)
+        .map((s) => (
+          <button key={s.id} className={s.id === fav?.id ? "on" : undefined} aria-pressed={s.id === fav?.id} aria-label={STICKERS[s.id].name[profile.lang]} onClick={() => onPick(s.id)}>
+            <Sticker id={s.id} look={s.look} />
+          </button>
+        ))}
+    </div>
   );
 }

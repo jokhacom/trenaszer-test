@@ -9,7 +9,7 @@ import { avatarsFor, candiesKept, levelFor, picturesFor } from "@/lib/rewards";
 import { favourite, LOOKS, medalsKept, STICKERS, wakeNow, type Look, type StickerId, type StickerState } from "@/lib/stickers";
 import { Bar, Tile } from "./Art";
 import Icon from "./Icon";
-import Sticker, { Me } from "./Sticker";
+import Sticker from "./Sticker";
 
 const ShareSticker = dynamic(() => import("./ShareSticker"), { ssr: false });
 
@@ -35,7 +35,6 @@ export default function RewardsAlbum({ profile, all, first, onFavourite }: { pro
     <div className="stack">
       <div className="album">
         <section className="album-top wash-violet" ref={top}>
-          {fav && <Me profile={profile} all={all} />}
           <Sticker key={`${one.id}${one.look}`} id={one.id} look={one.look} big />
           <h2>{info.name[lang]}</h2>
           <p>{info.deed[lang]}</p>
@@ -56,11 +55,11 @@ export default function RewardsAlbum({ profile, all, first, onFavourite }: { pro
             <div className="album-do">
               {fav?.id === one.id ? (
                 <span className="beside-now">
-                  <Icon name="check" size={22} /> {tr(lang, "besideNow")}
+                  <Icon name="check" size={22} /> {tr(lang, "inCircleNow")}
                 </span>
               ) : (
                 <button className="btn btn-primary" onClick={() => onFavourite(one.id)}>
-                  {tr(lang, "putBeside")}
+                  {tr(lang, "putInCircle")}
                 </button>
               )}
               <button className="btn btn-light" onClick={() => setShare(true)}>

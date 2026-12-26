@@ -115,7 +115,7 @@ export default function RewardPop({ profile, hello, onHello, onFavourite, onAlbu
                     next();
                   }}
                 >
-                  {tr(lang, "putBeside")}
+                  {tr(lang, "putInCircle")}
                 </button>
               )}
             </>

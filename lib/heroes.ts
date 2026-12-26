@@ -1,5 +1,4 @@
-// The heroes of the "City of discoveries": each subject has its own, and a
-// child can choose one as the picture of the profile.
+// The heroes of the "City of discoveries": each subject has its own.
 
 import type { Lang, Subject } from "./types";
 
@@ -34,11 +33,8 @@ export const guideOf = (screen: string): Guide | null => (Object.hasOwn(SCREENS,
 /** The lessons from a textbook. */
 export const BOOK_GUIDES: Record<Subject, Guide> = { math: "kubik", language: "kitob", reading: "kitob", world: "globusik", english: "karavan" };
 
-/** The heroes a child can choose from the first day. Yulduz lives in the rewards. */
-export const AVATARS: HeroId[] = ["kubik", "kitob", "globusik", "karavan", "nolik"];
-
-/** Whether the child has chosen a hero. Older profiles keep an emoji, often set by the app itself. */
-export const hasHero = (avatar: string): avatar is HeroId => Object.hasOwn(HERO_NAMES, avatar);
-
-/** The hero of a profile: only heroes stand in the circle. Until the child chooses, it is Kubik. */
-export const heroOf = (avatar: string): HeroId => (hasHero(avatar) ? avatar : AVATARS[0]);
+/**
+ * The hero in the circle until the first sticker lives: the one chosen in an
+ * older version, or Kubik. Older profiles may also keep an emoji.
+ */
+export const heroOf = (avatar: string): HeroId => (Object.hasOwn(HERO_NAMES, avatar) ? (avatar as HeroId) : "kubik");
