@@ -8,7 +8,7 @@ import { gradeLabel, LANG_NAMES, tr, type Key } from "@/lib/i18n";
 import { makeLesson } from "@/lib/problems";
 import { loadSession, startAutoSave, syncNow, takeLoginFromLink } from "@/lib/cloud";
 import { loadProfile, onSaved, recordResult, saveProfile, solvedCount, type Profile } from "@/lib/progress";
-import { AVATARS, guideOf, HERO_NAMES, heroOf } from "@/lib/heroes";
+import { AVATARS, guideOf, hasPicture, HERO_NAMES, heroOf } from "@/lib/heroes";
 import { avatarsFor, candiesKept } from "@/lib/rewards";
 import { beginStickers, collection, nearest, STICKERS, type StickerId, type StickerState } from "@/lib/stickers";
 import { playRight, setSounds, soundsOn } from "@/lib/sound";
@@ -383,7 +383,7 @@ export default function App() {
               <img src="/brand/logo-row.svg" alt="Mirodil" width={149} height={42} />
             </span>
             {inside && (
-              <TopChips profile={profile} stickers={stickers} onChange={change} onMe={() => openTab("rewards")} />
+              <TopChips profile={profile} stickers={stickers} onChange={change} onMe={() => (hasPicture(profile.avatar) ? openTab("rewards") : show("welcome"))} />
             )}
           </header>
         ) : (
@@ -396,7 +396,7 @@ export default function App() {
               {note && <p>{tr(profile.lang, note)}</p>}
             </div>
             {((tabs && screen !== "profile") || photoPage) && (
-              <TopChips profile={profile} stickers={stickers} onChange={change} onMe={() => openTab("rewards")}>
+              <TopChips profile={profile} stickers={stickers} onChange={change} onMe={() => (hasPicture(profile.avatar) ? openTab("rewards") : show("welcome"))}>
                 {photoPage && (
                   <button className="round-btn profile-btn" onClick={() => show("welcome")} aria-label={tr(profile.lang, "settings")}>
                     <Avatar avatar={profile.avatar} />
@@ -516,7 +516,7 @@ function Welcome({
   defaultLang?: Lang;
 }) {
   const [lang, setLang] = useState<Lang>(initial?.lang ?? defaultLang ?? "uz");
-  const [avatar, setAvatar] = useState<string>(initial?.avatar ?? AVATARS[0]);
+  const [avatar, setAvatar] = useState<string>(initial ? heroOf(initial.avatar) ?? initial.avatar : AVATARS[0]);
   const [grade, setGrade] = useState<Grade>(initial?.grade ?? 2);
   const [sounds, setSoundsOn] = useState(true);
   useEffect(() => setSoundsOn(soundsOn()), []);
@@ -700,7 +700,7 @@ function Home({
 
   return (
     <div className="home">
-      <Me className="home-me" profile={profile} all={stickers} onOpen={() => onAlbum()} />
+      <Me className="home-me" profile={profile} all={stickers} onOpen={() => (hasPicture(profile.avatar) ? onAlbum() : onOpen("profile"))} />
       <PhotoCard lang={lang} onPhoto={onPhoto} />
 
       <section className="goals">
