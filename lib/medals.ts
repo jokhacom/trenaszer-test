@@ -1,5 +1,5 @@
-// Medals for things really done. Each one is counted from numbers that only
-// grow, so a medal is never taken away.
+// The medals from before the living stickers. They are counted one last time
+// (beginStickers) and stay in the album of a child who earned them.
 
 import type { IconName } from "@/components/Icon";
 import type { Tone } from "@/components/Art";

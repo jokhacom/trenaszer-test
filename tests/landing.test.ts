@@ -34,7 +34,7 @@ describe("landing page", () => {
 
   it("keeps no picture that nothing uses", () => {
     const js = readdirSync(DIR).filter((f) => f.endsWith(".js")).map((f) => readFileSync(`${DIR}/${f}`, "utf8")).join("\n");
-    const all = js + page + readFileSync("app/landing.css", "utf8");
+    const all = js + page + readFileSync("app/landing.css", "utf8") + readFileSync("public/stickers/loops.js", "utf8");
     const unused = readdirSync(`${DIR}/img`).filter((f) => {
       if (f.startsWith("still-")) return false; // checked above
       const name = f.replace(/\.\w+$/, "").replace(/^(\w)Arm([LR])$/, "arm_$1$2");

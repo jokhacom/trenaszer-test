@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { catchUp, clothOf, rowsWoven } from "../lib/atlas";
-import { recordReading, recordResult, solvedCount } from "../lib/progress";
-import { award } from "../lib/rewards";
+import { recordGame, recordReading, recordResult, recordSession, solvedCount } from "../lib/progress";
 
 beforeEach(() => {
   const data = new Map<string, string>();
@@ -12,14 +11,16 @@ beforeEach(() => {
 });
 
 describe("the atlas of knowledge", () => {
-  it("grows by a row for every solved task, also on another day", () => {
-    award(3, "2026-12-24");
-    award(1, "2026-12-25");
+  it("grows by a row for every solved task and game", () => {
+    recordResult("add10", true, 0);
+    recordGame();
+    // The tasks of a 10-minute lesson have woven their rows already.
+    recordSession();
     expect(rowsWoven()).toBe(2);
   });
 
   it("does not grow when nothing was solved", () => {
-    award(0, "2026-12-24");
+    recordResult("add10", false, 3);
     expect(rowsWoven()).toBe(0);
   });
 
@@ -28,7 +29,7 @@ describe("the atlas of knowledge", () => {
     expect(rowsWoven()).toBe(7);
     catchUp(3);
     expect(rowsWoven()).toBe(7);
-    award(1);
+    recordGame();
     expect(rowsWoven()).toBe(8);
   });
 

@@ -4,8 +4,7 @@ import { useMemo, useRef, useState, type CSSProperties } from "react";
 import { answerOf, choicesFor, makeBond, type Bond } from "@/lib/bonds";
 import { GENTLE_WRONG, PRAISE, tr, type Key } from "@/lib/i18n";
 import { vary } from "@/lib/ladder";
-import { markToday } from "@/lib/progress";
-import { award } from "@/lib/rewards";
+import { recordGame } from "@/lib/progress";
 import { playAgain, playDone, playRight } from "@/lib/sound";
 import type { Grade, Lang } from "@/lib/types";
 import { fmt } from "@/lib/words";
@@ -91,9 +90,7 @@ export default function BondsGame({ lang, grade, onHome }: { lang: Lang; grade: 
     if (round + 1 >= ROUNDS) {
       setFinished(true);
       playDone();
-      markToday();
-      // One candy per house found on the first try, two more for finishing.
-      award(firstTry + 2);
+      recordGame();
       return;
     }
     setRound(round + 1);

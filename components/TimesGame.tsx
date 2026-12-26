@@ -4,8 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { useBackSteps } from "@/lib/back";
 import { GENTLE_WRONG, PRAISE, tr, type Key } from "@/lib/i18n";
 import { vary } from "@/lib/ladder";
-import { markToday } from "@/lib/progress";
-import { award } from "@/lib/rewards";
+import { recordGame } from "@/lib/progress";
 import { playAgain, playDone, playRight } from "@/lib/sound";
 import { answerOf, choicesFor, factKey, makeFact, missedFacts, saveMissed, scaleOf, suitsGrade, tablesFor, type Fact } from "@/lib/times";
 import type { Grade, Lang } from "@/lib/types";
@@ -115,8 +114,7 @@ export default function TimesGame({ lang, grade, onHome }: { lang: Lang; grade: 
     saveMissed(missed);
     setFinished(true);
     playDone();
-    markToday();
-    award(Math.ceil(firstTry / 2) + 2);
+    recordGame();
   }
 
   if (!tables) {

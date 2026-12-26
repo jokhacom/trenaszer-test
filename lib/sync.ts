@@ -21,6 +21,8 @@ export const SYNCED_KEYS = [
   "mirodil:daily",
   "mirodil:english",
   "mirodil:world",
+  "mirodil:deeds",
+  "mirodil:stickers",
 ] as const;
 
 export type Snapshot = Partial<Record<(typeof SYNCED_KEYS)[number], unknown>>;
@@ -71,9 +73,17 @@ export function merge(local: Snapshot, remote: Snapshot): Snapshot {
     if (Object.keys(joined).length) out[key] = joined;
   }
 
-  for (const key of ["mirodil:reading", "mirodil:photo", "mirodil:english", "mirodil:world"] as const) {
+  for (const key of ["mirodil:reading", "mirodil:photo", "mirodil:english", "mirodil:world", "mirodil:deeds"] as const) {
     const m = maxCounts(local[key], remote[key]);
     if (m) out[key] = m;
+  }
+
+  // Stickers: the brighter look, and the old medals from both phones.
+  const lk = local["mirodil:stickers"] as { seen?: unknown; medals?: unknown } | undefined;
+  const rk = remote["mirodil:stickers"] as { seen?: unknown; medals?: unknown } | undefined;
+  if (lk || rk) {
+    const medals = [...new Set([lk?.medals, rk?.medals].flatMap((m) => (Array.isArray(m) ? m : [])))].filter((x) => typeof x === "string" && x.length < 20).slice(0, 20);
+    out["mirodil:stickers"] = { seen: maxCounts(lk?.seen, rk?.seen) ?? {}, ...(medals.length ? { medals } : {}) };
   }
 
   // "My tasks": one entry per task, newest first.

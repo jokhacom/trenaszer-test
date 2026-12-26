@@ -7,9 +7,10 @@ import { goalsToday, type Goal } from "@/lib/daily";
 import { gradeLabel, LANG_NAMES, tr, type Key } from "@/lib/i18n";
 import { makeLesson } from "@/lib/problems";
 import { loadSession, startAutoSave, syncNow, takeLoginFromLink } from "@/lib/cloud";
-import { loadProfile, recordResult, saveProfile, solvedCount, type Profile } from "@/lib/progress";
+import { loadProfile, onSaved, recordResult, saveProfile, solvedCount, type Profile } from "@/lib/progress";
 import { AVATARS, guideOf, HERO_NAMES, heroOf } from "@/lib/heroes";
-import { avatarsFor, CANDIES_PER_STICKER, loadRewards, onAward, stepOf, type Rewards } from "@/lib/rewards";
+import { avatarsFor, candiesKept } from "@/lib/rewards";
+import { beginStickers, collection, nearest, STICKERS, type StickerId, type StickerState } from "@/lib/stickers";
 import { playRight, setSounds, soundsOn } from "@/lib/sound";
 import { stopSpeaking } from "@/lib/speech";
 import { LANGS, type Grade, type Lang, type Lesson } from "@/lib/types";
@@ -30,7 +31,7 @@ import Session from "./Session";
 import Mirodil, { GuideHero } from "./Mirodil";
 import CloudCard from "./CloudCard";
 import Icon, { type IconName } from "./Icon";
-import { Candy, StarArt, Tile, type Tone } from "./Art";
+import { Tile, type Tone } from "./Art";
 import { Avatar } from "./Hero";
 import Lessons, { ACTIVITIES, SubjectCards, Topics, type Activity } from "./Lessons";
 import Loom from "./Loom";
@@ -38,7 +39,8 @@ import Parents, { ParentGate } from "./Parents";
 import Results, { LearningHistory } from "./Results";
 import WorldLesson from "./WorldLesson";
 import RewardPop from "./RewardPop";
-import RewardsAlbum, { type AlbumTab } from "./RewardsAlbum";
+import RewardsAlbum from "./RewardsAlbum";
+import Sticker, { Me } from "./Sticker";
 
 type Screen = "welcome" | "home" | "lessons" | "practice" | "profile" | "parents" | "report" | "history" | "results" | "rewards" | "mybooks" | Activity;
 
@@ -113,7 +115,9 @@ export default function App() {
   const [newPassword, setNewPassword] = useState(false);
   // The language of the login screen when there is no profile yet (a new phone or a new site address).
   const [loginLang, setLoginLang] = useState<Lang | undefined>(undefined);
-  const [rewards, setRewards] = useState<Rewards>({ candies: 0 });
+  const [stickers, setStickers] = useState<StickerState[]>([]);
+  // How many stickers came from the work done before there were stickers.
+  const [helloStickers, setHelloStickers] = useState(0);
   // The first step of the photo screen has its own quiet page; the steps after it look like a lesson.
   const [photoStep, setPhotoStep] = useState<PhotoStep>("start");
   const [begin, setBegin] = useState<Begin | undefined>(undefined);
@@ -121,7 +125,7 @@ export default function App() {
   useEffect(() => {
     if (!photoOpen) setBegin(undefined);
   }, [photoOpen]);
-  const [album, setAlbum] = useState<AlbumTab>("medals");
+  const [album, setAlbum] = useState<StickerId | undefined>(undefined);
   // The parents' section is open until they leave it.
   const [adult, setAdult] = useState(false);
   const inParents = open.includes("parents") || open.includes("mybooks");
@@ -129,14 +133,19 @@ export default function App() {
     if (!inParents) setAdult(false);
   }, [inParents]);
 
+  // Every saved piece of work can move a sticker on.
   useEffect(() => {
-    setRewards(loadRewards());
-    return onAward(() => setRewards(loadRewards()));
+    setStickers(collection());
+    return onSaved(() => setStickers(collection()));
   }, []);
 
   useEffect(() => {
     const p = loadProfile();
-    if (p) setProfile(p);
+    if (p) {
+      setProfile(p);
+      const n = beginStickers();
+      if (n) setHelloStickers(n);
+    }
     catchUp(solvedCount());
     // Without a profile (a new phone, a new site address) the first screen is
     // the parent login, when it is set up: the family's tasks come back at once.
@@ -187,9 +196,13 @@ export default function App() {
     const lang = loadProfile()?.lang ?? "ru";
     syncNow().then((r) => {
       const synced = loadProfile();
-      if (synced) setProfile(synced);
+      if (synced) {
+        setProfile(synced);
+        const n = beginStickers();
+        if (n) setHelloStickers(n);
+      }
       catchUp(solvedCount());
-      setRewards(loadRewards());
+      setStickers(collection());
       if (login === "recovery") {
         // Logged in by the reset letter: the parents' screen asks for the new password.
         setNewPassword(true);
@@ -259,7 +272,7 @@ export default function App() {
       case "bonds":
         return <BondsGame lang={lang} grade={grade} onHome={home} />;
       case "rewards":
-        return <RewardsAlbum lang={lang} rewards={rewards} avatar={p.avatar} tab={album} onTab={setAlbum} onAvatar={(avatar) => change({ avatar })} />;
+        return <RewardsAlbum key={album} profile={p} all={stickers} first={album} onFavourite={(sticker) => change({ sticker })} />;
       case "lessons":
         return <Lessons profile={p} onOpen={show} onPractice={showPractice} />;
       case "topics":
@@ -267,7 +280,7 @@ export default function App() {
       case "results":
         return <Results profile={p} />;
       case "profile":
-        return <ProfilePage profile={p} candies={rewards.candies} onChange={change} onOpen={show} />;
+        return <ProfilePage profile={p} all={stickers} onChange={change} onOpen={show} />;
       case "report":
         return <ParentReport lang={lang} grade={grade} onPractice={showPractice} />;
       case "history":
@@ -332,10 +345,11 @@ export default function App() {
   const welcome = (
     <Welcome
       initial={profile}
-      extraAvatars={avatarsFor(rewards.candies)}
+      extraAvatars={avatarsFor(candiesKept())}
       defaultLang={loginLang}
       onStart={(p) => {
         saveProfile(p);
+        beginStickers();
         setProfile(p);
         home();
       }}
@@ -369,7 +383,7 @@ export default function App() {
               <img src="/brand/logo-row.svg" alt="Mirodil" width={149} height={42} />
             </span>
             {inside && (
-              <TopChips profile={profile} candies={rewards.candies} onChange={change} />
+              <TopChips profile={profile} stickers={stickers} onChange={change} onMe={() => openTab("rewards")} />
             )}
           </header>
         ) : (
@@ -382,7 +396,7 @@ export default function App() {
               {note && <p>{tr(profile.lang, note)}</p>}
             </div>
             {((tabs && screen !== "profile") || photoPage) && (
-              <TopChips profile={profile} candies={rewards.candies} onChange={change}>
+              <TopChips profile={profile} stickers={stickers} onChange={change} onMe={() => openTab("rewards")}>
                 {photoPage && (
                   <button className="round-btn profile-btn" onClick={() => show("welcome")} aria-label={tr(profile.lang, "settings")}>
                     <Avatar avatar={profile.avatar} />
@@ -434,14 +448,14 @@ export default function App() {
         {!mustLogin && profile && screen === "home" && (
           <Home
             profile={profile}
-            candies={rewards.candies}
+            stickers={stickers}
             onOpen={show}
             onPhoto={(b) => {
               setBegin(b);
               show("photo");
             }}
-            onAlbum={(t) => {
-              setAlbum(t);
+            onAlbum={(id) => {
+              setAlbum(id);
               openTab("rewards");
             }}
           />
@@ -472,7 +486,16 @@ export default function App() {
       {profile && (
         // Above every screen: "back" first closes the reward card.
         <BackLevel.Provider value={100}>
-          <RewardPop lang={profile.lang} />
+          <RewardPop
+            profile={profile}
+            hello={inside ? helloStickers : 0}
+            onHello={() => setHelloStickers(0)}
+            onFavourite={(sticker) => change({ sticker })}
+            onAlbum={() => {
+              setAlbum(undefined);
+              openTab("rewards");
+            }}
+          />
         </BackLevel.Provider>
       )}
     </>
@@ -486,7 +509,7 @@ function Welcome({
   onStart,
 }: {
   initial: Profile | null;
-  /** Avatars unlocked with a level (bronze, silver, gold). */
+  /** Avatars unlocked with the old levels. */
   extraAvatars: string[];
   onStart: (p: Profile) => void;
   /** The language chosen before going to the login screen and back. */
@@ -565,24 +588,19 @@ function Welcome({
         </section>
       )}
 
-      <button className="btn btn-primary btn-wide" style={{ minHeight: 76, fontSize: 26 }} onClick={() => onStart({ lang, avatar, grade })}>
+      <button className="btn btn-primary btn-wide" style={{ minHeight: 76, fontSize: 26 }} onClick={() => onStart({ ...initial, lang, avatar, grade })}>
         {tr(lang, "start")}
       </button>
     </div>
   );
 }
 
-/** The candies; on a wide screen also the level, the grade and the language. */
-function TopChips({ profile, candies, onChange, children }: { profile: Profile; candies: number; onChange: (p: Partial<Profile>) => void; children?: ReactNode }) {
+/** On a wide screen: the child's hero with the favourite sticker, the grade and the language. */
+function TopChips({ profile, stickers, onChange, onMe, children }: { profile: Profile; stickers: StickerState[]; onChange: (p: Partial<Profile>) => void; onMe: () => void; children?: ReactNode }) {
   const { lang, grade } = profile;
   return (
     <div className="top-chips">
-      <span className="pill" aria-label={`${candies} ${tr(lang, "candies")}`}>
-        <Candy /> {candies}
-      </span>
-      <span className="pill wide-only">
-        <StarArt size={24} /> {tr(lang, "step").replace("{n}", String(stepOf(candies).step))}
-      </span>
+      <Me className="pill wide-only" profile={profile} all={stickers} onOpen={onMe} />
       <label className="pill wide-only">
         {gradeLabel(lang, grade)}
         <Icon name="down" size={18} />
@@ -611,7 +629,7 @@ function TopChips({ profile, candies, onChange, children }: { profile: Profile; 
   );
 }
 
-const GOAL_TEXT: Record<Goal["id"], Key> = { math: "goalMath", read: "goalRead", sticker: "goalSticker", candies: "goalCandies" };
+const GOAL_TEXT: Record<Goal["id"], Key> = { math: "goalMath", read: "goalRead", sticker: "goalSticker", photo: "photoShort" };
 
 /** The first thing on the home screen: Mirodil says hello and asks for a photo of the task. */
 function PhotoCard({ lang, onPhoto }: { lang: Lang; onPhoto: (b: Begin) => void }) {
@@ -650,41 +668,39 @@ function PhotoCard({ lang, onPhoto }: { lang: Lang; onPhoto: (b: Begin) => void 
 
 function Home({
   profile,
-  candies,
+  stickers,
   onOpen,
   onPhoto,
   onAlbum,
 }: {
   profile: Profile;
-  candies: number;
+  stickers: StickerState[];
   onOpen: (s: Screen) => void;
   onPhoto: (b: Begin) => void;
-  onAlbum: (t: AlbumTab) => void;
+  onAlbum: (id?: StickerId) => void;
 }) {
   const { lang } = profile;
   const cloth = clothOf(rowsWoven());
-  const goals = goalsToday(candies);
-  const more = tr(lang, "goalLeft").replace("{n}", String(CANDIES_PER_STICKER - (candies % CANDIES_PER_STICKER)));
-  const looks: Record<Goal["id"], { icon: IconName; tone: Tone; name: Key; note: ReactNode; go: () => void }> = {
+  const close = nearest(stickers);
+  const goals = goalsToday(!close);
+  const looks: Record<Goal["id"], { icon: IconName; tone: Tone; name: Key; note: ReactNode; go: () => void; picture?: ReactNode }> = {
     math: { icon: "math", tone: "amber", name: "goalMath", note: tr(lang, "goalMathWaits"), go: () => onOpen("session") },
     read: { icon: "book", tone: "teal", name: "goalRead", note: tr(lang, "goalReadWaits"), go: () => onOpen("read") },
     sticker: {
       icon: "star",
       tone: "violet",
       name: "goalSticker",
-      note: (
-        <>
-          {more} <Candy size={18} />
-          <span className="sr-only">{tr(lang, "candies")}</span>
-        </>
-      ),
-      go: () => onAlbum("stickers"),
+      note: close && (close.waits ? tr(lang, "goalWakes") : tr(lang, "goalLeft").replace("{n}", String(close.next! - close.have))),
+      // The sticker as it is now: white ones wait for their first deed.
+      picture: close && <Sticker id={close.id} look={close.look} still />,
+      go: () => onAlbum(close?.id),
     },
-    candies: { icon: "star", tone: "violet", name: "goalCandies", note: tr(lang, "goalsTitle"), go: () => onAlbum("stickers") },
+    photo: { icon: "photo", tone: "green", name: "photoShort", note: tr(lang, "goalPhotoWaits"), go: () => onPhoto("camera") },
   };
 
   return (
     <div className="home">
+      <Me className="home-me" profile={profile} all={stickers} onOpen={() => onAlbum()} />
       <PhotoCard lang={lang} onPhoto={onPhoto} />
 
       <section className="goals">
@@ -700,14 +716,14 @@ function Home({
             return (
               <button key={g.id} onClick={x.go}>
                 <span className="goal-tile">
-                  <Tile icon={x.icon} tone={x.tone} size={64} />
+                  {x.picture ?? <Tile icon={x.icon} tone={x.tone} size={64} />}
                   {g.done && (
                     <i>
                       <Icon name="check" size={18} />
                     </i>
                   )}
                 </span>
-                <b>{tr(lang, x.name)}</b>
+                <b>{x.picture && close ? STICKERS[close.id].name[lang] : tr(lang, x.name)}</b>
                 <span className="muted">{g.done ? tr(lang, "goalDone") : x.note}</span>
               </button>
             );

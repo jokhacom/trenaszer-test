@@ -82,8 +82,9 @@
       gl = cv.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: true, stencil: true });
     // no WebGL 2 on this device: a still picture stands in
     if (!gl) {
-      const st = cv.parentElement.querySelector(".stage");
-      if (st) st.style.cssText = `position: relative; z-index: 1; background: url(/landing/img/still-${cv.id}.webp) center bottom / contain no-repeat`;
+      const st = cv.parentElement?.querySelector(".stage");
+      if (st)
+        st.style.cssText = `position: relative; z-index: 1; background: url(/landing/img/still-${cv.id}.webp) center bottom / contain no-repeat`;
       return;
     }
     const sh = (type, src) => {
@@ -172,6 +173,28 @@ void main(){vec4 c=texture(tex,uv);if(cut>0.&&c.a<cut)discard;c*=fd;o=(col.a<0.?
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       return { tex: t, w: src.width / 2, h: src.height / 2 };
     };
+    // a blurred copy of an arm: its shadow on the body
+    function soft(n) {
+      const s = T[n].src,
+        q = document.createElement("canvas");
+      q.width = (s.width + 56) / 4;
+      q.height = (s.height + 56) / 4;
+      const x = q.getContext("2d");
+      x.filter = "blur(3px)";
+      x.drawImage(s, 7, 7, s.width / 4, s.height / 4);
+      T[n + "S"] = texture(q);
+    }
+    // a round soft spot: shadows, light and dust
+    function dot() {
+      const q = document.createElement("canvas");
+      q.width = q.height = 128;
+      const x = q.getContext("2d"),
+        g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+      for (let i = 0; i <= 10; i++) g.addColorStop(i / 10, `rgba(255,255,255,${(1 - E.io(i / 10)).toFixed(3)})`);
+      x.fillStyle = g;
+      x.fillRect(0, 0, 128, 128);
+      return q;
+    }
     const C = { T, view: null, thump: (x, p) => thump(cv, C.view, x, p) };
     // Draws a picture over a grid. at(u, v) gives the place of each grid point, optionally with its own picture point and strength.
     const draw = (C.draw = (name, at, { n = 1, m = 1, tint, a = 1, inside = 0, mark = 0, lit = 1, glow = 0 } = {}) => {
@@ -458,7 +481,15 @@ void main(){vec4 c=texture(tex,uv);if(cut>0.&&c.a<cut)discard;c*=fd;o=(col.a<0.?
     };
     // An arm is a bean bent along a curve from the shoulder to the hand.
     // melt > 0 lets the shoulder flow into the body, so the arm grows out of it.
-    C.arm = (k, sx, sy, hx, hy, bend = 0, { thick = 1, shadow = [0.3, 0.1, 0.35], dx = 0, dy = -12, sa = 0.4, melt = 0 } = {}) => {
+    C.arm = (
+      k,
+      sx,
+      sy,
+      hx,
+      hy,
+      bend = 0,
+      { thick = 1, shadow = [0.3, 0.1, 0.35], dx = 0, dy = -12, sa = 0.4, melt = 0 } = {},
+    ) => {
       const A = ARMS[k],
         ax = A.h[0] - A.o[0],
         ay = A.h[1] - A.o[1],
@@ -511,7 +542,8 @@ void main(){vec4 c=texture(tex,uv);if(cut>0.&&c.a<cut)discard;c*=fd;o=(col.a<0.?
         go = (dx, dy, o) =>
           draw(
             o ? "hatS" : girl ? "hatG" : "hat",
-            (u, v) => f((u - 0.5) * (o ? 395.5 : 339.5) * (1 - q * 0.5) + dx, ((1 - v) * (o ? 259 : 203) - (o ? 28 : 0)) * (1 + q) + dy),
+            (u, v) =>
+              f((u - 0.5) * (o ? 395.5 : 339.5) * (1 - q * 0.5) + dx, ((1 - v) * (o ? 259 : 203) - (o ? 28 : 0)) * (1 + q) + dy),
             { n: 4, m: 4, ...o },
           );
       if (under) go(5, -15, { tint: shadow, a: sa, inside: 1 });
@@ -560,6 +592,37 @@ void main(){vec4 c=texture(tex,uv);if(cut>0.&&c.a<cut)discard;c*=fd;o=(col.a<0.?
     const L = def.L,
       box = def.view;
     def.setup(C, S);
+    // The studio of the stickers (public/stickers): no scene and no clock, one picture of any size when asked.
+    // view is the middle and the half width of the square to show.
+    if (def.studio) {
+      const got = {};
+      const one = (n) =>
+        (got[n] ??= (async () => {
+          const i = new Image();
+          i.src = `/landing/img/${/^arm_/.test(n) ? n[4] + "Arm" + n[5] : n}.webp`;
+          await i.decode();
+          T[n] = texture(i);
+          T[n].src = i;
+          if (/^arm_/.test(n)) soft(n);
+        })());
+      T.dot = texture(dot());
+      return {
+        need: (names) => Promise.all(names.map(one)),
+        lost: () => gl.isContextLost(),
+        frame(size, [x, y, half], paint) {
+          used = 0;
+          if (cv.width !== size) cv.width = cv.height = size;
+          gl.viewport(0, 0, size, size);
+          gl.clearColor(0, 0, 0, 0);
+          gl.clearStencil(0);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+          gl.uniform4f(uView, x, y, 1 / half, 1 / half);
+          C.g = null;
+          paint(C, S);
+          return cv;
+        },
+      };
+    }
     let view = null,
       playing = !def.once;
     const step = (dt) => {
@@ -624,9 +687,13 @@ void main(){vec4 c=texture(tex,uv);if(cut>0.&&c.a<cut)discard;c*=fd;o=(col.a<0.?
       if (A.y === 0 && A.tap < 0) A.tap = 0;
     };
     addEventListener("pointermove", (e) => (S.look = toWorld(e)), { signal });
-    addEventListener("pointerup", (e) => {
-      if (e.pointerType !== "mouse") setTimeout(() => (S.look = null), 900);
-    }, { signal });
+    addEventListener(
+      "pointerup",
+      (e) => {
+        if (e.pointerType !== "mouse") setTimeout(() => (S.look = null), 900);
+      },
+      { signal },
+    );
     document.addEventListener("pointerleave", () => (S.look = null), { signal });
     const zone = cv.parentElement?.querySelector(":scope>.stage") ? cv.parentElement : cv;
     zone.addEventListener("pointerdown", (e) => (S.look = toWorld(e)));
@@ -656,17 +723,9 @@ void main(){vec4 c=texture(tex,uv);if(cut>0.&&c.a<cut)discard;c*=fd;o=(col.a<0.?
         gl.getExtension("WEBGL_lose_context")?.loseContext();
       },
     });
-    const soft = (n, k) => {
-      const s = T[n].src,
-        q = document.createElement("canvas");
-      q.width = (s.width + 56) / 4;
-      q.height = (s.height + 56) / 4;
-      const x = q.getContext("2d");
-      x.filter = "blur(3px)";
-      x.drawImage(s, 7, 7, s.width / 4, s.height / 4);
-      T[n + "S"] = texture(q);
-    };
-    const names = def.bare ? def.pics : [...new Set(["hat", "hatS", "eyeL", "eyeR", "joyL", "joyR", "smile", "open", ...def.pics])];
+    const names = def.bare
+      ? def.pics
+      : [...new Set(["hat", "hatS", "eyeL", "eyeR", "joyL", "joyR", "smile", "open", ...def.pics])];
     Promise.all(
       names.map(async (n) => {
         const i = new Image();
@@ -678,14 +737,7 @@ void main(){vec4 c=texture(tex,uv);if(cut>0.&&c.a<cut)discard;c*=fd;o=(col.a<0.?
     ).then(() => {
       if (signal.aborted) return;
       names.filter((n) => /^arm_/.test(n)).forEach((n) => soft(n));
-      const q = document.createElement("canvas");
-      q.width = q.height = 128;
-      const x = q.getContext("2d"),
-        g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-      for (let i = 0; i <= 10; i++) g.addColorStop(i / 10, `rgba(255,255,255,${(1 - E.io(i / 10)).toFixed(3)})`);
-      x.fillStyle = g;
-      x.fillRect(0, 0, 128, 128);
-      T.dot = texture(q);
+      T.dot = texture(dot());
       cv.dataset.ready = 1;
       if (/#t=([\d.]+)/.test(location.hash)) return api.to(+RegExp.$1);
       if (matchMedia("(prefers-reduced-motion:reduce)").matches) {

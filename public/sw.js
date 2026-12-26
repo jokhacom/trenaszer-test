@@ -1,11 +1,11 @@
 // Mirodil service worker: makes the site installable and quick to open.
-// - App code (/_next/static, hashed and never changing), icons, the logo, the heroes and the atlas: from cache first.
+// - App code (/_next/static, hashed and never changing), icons, the logo, the heroes, the stickers and the atlas: from cache first.
 // - Pages: from the network first, so the newest version always wins;
 //   the last copy is kept for a weak connection, and with no connection
 //   at all a friendly "no internet" page is shown.
 // - /api (AI, sync, sign-in) is never cached.
 // Bump VERSION to drop old caches.
-const VERSION = "v12";
+const VERSION = "v13";
 const STATIC = `mirodil-static-${VERSION}`;
 const PAGES = `mirodil-pages-${VERSION}`;
 const OFFLINE = "/offline.html";
@@ -57,7 +57,7 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(page(request));
-  } else if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/brand/") || (url.pathname.startsWith("/heroes/") && !url.pathname.endsWith(".js")) || url.pathname.startsWith("/landing/img/") || url.pathname.startsWith("/atlas/")) {
+  } else if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/brand/") || (url.pathname.startsWith("/heroes/") && !url.pathname.endsWith(".js")) || (url.pathname.startsWith("/stickers/") && !url.pathname.endsWith(".js")) || url.pathname.startsWith("/landing/img/") || url.pathname.startsWith("/atlas/")) {
     event.respondWith(fromCacheFirst(request));
   }
 });

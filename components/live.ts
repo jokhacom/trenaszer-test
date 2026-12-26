@@ -35,20 +35,21 @@ const STILL: Record<LiveName, [number, number, number, number]> = {
   karavan: [0.1964, 0.2686, 0.8309, 0.9638],
 };
 
+/** Adds the scripts one after another: each uses the one before it. */
+export async function addScripts(list: string[]) {
+  for (const src of list)
+    await new Promise<void>((done, fail) => {
+      const s = document.createElement("script");
+      s.src = src;
+      s.onload = () => done();
+      s.onerror = () => fail(new Error(src));
+      document.head.append(s);
+    });
+}
+
 let engine: Promise<Engine> | undefined;
-function load(): Promise<Engine> {
-  engine ??= (async () => {
-    // One after another: each uses the one before it.
-    for (const src of ["/landing/clay.js", "/landing/mirodil-hero.js", "/heroes/live.js"])
-      await new Promise<void>((done, fail) => {
-        const s = document.createElement("script");
-        s.src = src;
-        s.onload = () => done();
-        s.onerror = () => fail(new Error(src));
-        document.head.append(s);
-      });
-    return window.LiveHeroes!;
-  })();
+export function loadHeroes(): Promise<Engine> {
+  engine ??= addScripts(["/landing/clay.js", "/landing/mirodil-hero.js", "/heroes/live.js"]).then(() => window.LiveHeroes!);
   // No connection now: try again the next time a hero appears.
   engine.catch(() => (engine = undefined));
   return engine;
@@ -145,7 +146,7 @@ export function useLive(img: RefObject<HTMLImageElement | null>, name: LiveName 
       if (e.pointerType === "mouse" && player) play(player);
     }
 
-    load()
+    loadHeroes()
       .then(async (live) => {
         await pic.decode();
         if (gone) return;

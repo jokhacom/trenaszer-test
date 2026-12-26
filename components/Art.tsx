@@ -1,5 +1,5 @@
 // The drawn pictures of the design: coloured tiles for the subjects, the
-// candy, the star, the open book. All are small, so they stay
+// star, the open book. All are small, so they stay
 // sharp and cost a weak phone nothing.
 
 import type { ReactNode } from "react";
@@ -13,18 +13,6 @@ export function Tile({ icon, tone, size = 56, children }: { icon?: IconName; ton
     <span className={`tile tone-${tone}`} style={{ width: size, height: size, fontSize: size * 0.46 }} aria-hidden>
       {icon ? <Icon name={icon} size={Math.round(size * 0.5)} /> : children}
     </span>
-  );
-}
-
-export function Candy({ size = 26 }: { size?: number }) {
-  return (
-    <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden>
-      <g transform="rotate(-24 20 20)">
-        <path d="M10 20L1 12q2 8 0 16zM30 20l9-8q-2 8 0 16z" fill="#e8407a" stroke="#e8407a" strokeWidth="2.500" strokeLinejoin="round" />
-        <circle cx="20" cy="20" r="12" fill="#f45c93" />
-        <path d="M15.500 10q-5 10 0 20M24.500 10q-5 10 0 20" fill="none" stroke="#ffd9e6" strokeWidth="3.600" strokeLinecap="round" />
-      </g>
-    </svg>
   );
 }
 

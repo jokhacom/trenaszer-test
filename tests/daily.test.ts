@@ -1,8 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { countToday, dayKey, goalsToday, lastDays, loadDaily, trimDaily } from "@/lib/daily";
-import { earned, medals } from "@/lib/medals";
 import { recordPhotoTask, recordReading, recordResult, storiesRead, subjectProgress, tasksSolved, topicShare } from "@/lib/progress";
-import { award, stepOf } from "@/lib/rewards";
 import { TOPICS_BY_GRADE } from "@/lib/problems";
 import { storiesFor } from "@/lib/stories";
 import { merge } from "@/lib/sync";
@@ -17,7 +15,7 @@ globalThis.localStorage = {
   length: 0,
 } as Storage;
 
-const done = (candies = 0) => goalsToday(candies).filter((g) => g.done).map((g) => g.id);
+const done = () => goalsToday(false).filter((g) => g.done).map((g) => g.id);
 
 describe("today's goals", () => {
   beforeEach(() => store.clear());
@@ -28,16 +26,16 @@ describe("today's goals", () => {
     expect(done()).toEqual([]);
     recordResult("add10", true, 0);
     recordResult("add10", true, 0);
-    // 3 + 3 candies and the bonus of the day make 8: the first sticker.
-    expect(done(8)).toEqual(["math", "sticker"]);
+    // The first solved task brings the first sticker to life.
+    expect(done()).toEqual(["math", "sticker"]);
     recordReading(storiesFor(1)[0].id, 1, 3);
-    expect(done(10)).toEqual(["math", "read", "sticker"]);
+    expect(done()).toEqual(["math", "read", "sticker"]);
   });
 
-  it("ask for candies when every sticker is collected", () => {
-    expect(goalsToday(1000)[2]).toEqual({ id: "candies", done: false });
-    countToday("candies", 10);
-    expect(goalsToday(1000)[2].done).toBe(true);
+  it("ask for a task of one's own when every sticker is gold", () => {
+    expect(goalsToday(true)[2]).toEqual({ id: "photo", done: false });
+    countToday("photo");
+    expect(goalsToday(true)[2].done).toBe(true);
   });
 
   it("show the last seven days, empty ones too", () => {
@@ -76,26 +74,6 @@ describe("progress of the subjects", () => {
     expect(storiesRead()).toEqual([id]);
     expect(subjectProgress(2).reading.done).toBe(1);
     expect(tasksSolved()).toBe(0);
-  });
-});
-
-describe("medals and levels", () => {
-  beforeEach(() => store.clear());
-
-  it("are earned by work only", () => {
-    expect(medals().some(earned)).toBe(false);
-    for (let i = 0; i < 10; i++) recordResult("add10", true, 0);
-    expect(medals().filter(earned).map((m) => m.id)).toEqual(["first", "ten", "topic"]);
-    // Failing later takes nothing away.
-    for (let i = 0; i < 20; i++) recordResult("add10", false, 3);
-    expect(medals().filter(earned)).toHaveLength(3);
-  });
-
-  it("a level is every 25 candies", () => {
-    expect(stepOf(0)).toEqual({ step: 1, from: 0, to: 25 });
-    expect(stepOf(281)).toEqual({ step: 12, from: 275, to: 300 });
-    award(3);
-    expect(loadDaily()[dayKey()].candies).toBe(5);
   });
 });
 
