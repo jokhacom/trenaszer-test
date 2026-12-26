@@ -134,7 +134,7 @@ What Mirodil has
 • Games: “Build the problem picture”, “Number bonds”, “Times tables”.
 • 10-minute lessons: a warm-up and a review of hard topics.
 • Read together: short stories with questions.
-• Rewards without pressure: thirteen living stickers that grow to gold with the child's own work. No rankings between children.
+• Rewards without pressure: twelve living stickers that grow to gold with the child's own work. No rankings between children.
 • In Uzbek, Russian and English, with read-aloud.
 • A report for parents: what goes well and what is hard.
 

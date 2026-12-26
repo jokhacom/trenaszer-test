@@ -18,7 +18,6 @@
     hello: ["#ff9f45", "#e0592a"],
     yulduz: ["#5a3be0", "#1d1470"],
     zor: ["#ff9f45", "#e0592a"],
-    raketa: ["#4a5cf0", "#1d1b86"],
     gilam: ["#7d3ff0", "#26108a"],
   };
   const pic = (src) => {

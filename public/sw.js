@@ -5,7 +5,7 @@
 //   at all a friendly "no internet" page is shown.
 // - /api (AI, sync, sign-in) is never cached.
 // Bump VERSION to drop old caches.
-const VERSION = "v14";
+const VERSION = "v13";
 const STATIC = `mirodil-static-${VERSION}`;
 const PAGES = `mirodil-pages-${VERSION}`;
 const OFFLINE = "/offline.html";

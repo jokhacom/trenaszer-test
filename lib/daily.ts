@@ -48,9 +48,6 @@ export function trimDaily(all: Daily): Daily {
   );
 }
 
-/** How many days had work in two subjects or more. A photo can be of any subject, so it is not counted here. */
-export const broadDays = () => Object.values(loadDaily()).filter((d) => [d.math, d.read, d.english, d.world].filter((n) => (n ?? 0) > 0).length >= 2).length;
-
 export const tasksOf = (d: Day | undefined) => (d?.math ?? 0) + (d?.read ?? 0) + (d?.photo ?? 0) + (d?.english ?? 0) + (d?.world ?? 0);
 
 /** Tasks done on each of the last `n` days, the oldest first. */

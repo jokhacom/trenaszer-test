@@ -13,7 +13,7 @@ import Sticker, { Me } from "./Sticker";
 
 const ShareSticker = dynamic(() => import("./ShareSticker"), { ssr: false });
 
-/** The collection of living stickers: the chosen one large, and all the others. */
+/** The collection of living stickers: the chosen one large, and all twelve. */
 export default function RewardsAlbum({ profile, all, first, onFavourite }: { profile: Profile; all: StickerState[]; /** The sticker to begin with. */ first?: StickerId; onFavourite: (id: StickerId) => void }) {
   const { lang } = profile;
   const fav = favourite(profile, all);

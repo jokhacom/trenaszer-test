@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { recordEnglish, recordGame, recordReading, recordResult, recordSession } from "@/lib/progress";
 import { award, beginStickers, collection, counts, favourite, lookFor, medalsKept, nearest, onAward, raysOf, STICKER_IDS, STICKERS, wake, waiting, type Award, type StickerId } from "@/lib/stickers";
@@ -28,16 +28,6 @@ describe("the stickers", () => {
       const s = STICKERS[id];
       for (const l of LANGS) for (const words of [s.name[l], s.deed[l], ...s.proud[l], s.line[l]]) expect(words, `${id}/${l}`).toBeTruthy();
       expect([...s.at].sort((a, b) => a - b)).toEqual(s.at);
-    }
-  });
-});
-
-describe("the engine", () => {
-  it("knows every sticker in each of its lists", () => {
-    const lists = { "stiker.js": 1, "story.js": 1, "loops.js": 2 };
-    for (const [file, times] of Object.entries(lists)) {
-      const code = readFileSync(`public/stickers/${file}`, "utf8");
-      for (const id of STICKER_IDS) expect(code.match(new RegExp(`^ +${id}: [[{]`, "gm")), `${id} in ${file}`).toHaveLength(times);
     }
   });
 });
@@ -93,26 +83,6 @@ describe("the collection", () => {
     expect(counts()).toMatchObject({ onlik: 1, zor: 1, kitob: 1, hello: 2, foto: 1 });
   });
 
-  it("sends the rocket up on a day with two subjects, once a day", () => {
-    solve(3);
-    recordReading("x", 1, 3);
-    expect(counts().raketa).toBe(1);
-    recordEnglish("b", 3);
-    solve(1);
-    expect(counts().raketa).toBe(1);
-    // Flights stay when the old days are gone.
-    store.delete("mirodil:daily");
-    expect(counts().raketa).toBe(1);
-  });
-
-  it("counts the days with two subjects from before the rocket", () => {
-    store.set("mirodil:daily", JSON.stringify({ "2026-12-20": { math: 1, read: 1 }, "2026-12-21": { math: 4, photo: 2 }, "2026-12-22": { world: 1, english: 1 } }));
-    expect(counts().raketa).toBe(2);
-    solve(1);
-    recordReading("x", 1, 3);
-    expect(counts().raketa).toBe(3);
-  });
-
   it("never goes back", () => {
     solve(1);
     wake("sam", 1);
@@ -159,20 +129,10 @@ describe("work from before the stickers", () => {
     expect(counts().hello).toBe(2);
   });
 
-  it("gives the living rocket to whoever earned the old one, also after the first start", () => {
-    beginStickers();
-    store.set("mirodil:rewards", '{"candies":249}');
-    expect(state("raketa").waits).toBe(false);
-    store.set("mirodil:rewards", '{"candies":250}');
-    expect(waiting()).toEqual([["raketa", 1]]);
-    wake("raketa", 1);
-    expect(state("raketa")).toMatchObject({ look: 1, waits: false, next: 7 });
-  });
-
   it("survives broken storage", () => {
     store.set("mirodil:stickers", "[1");
     store.set("mirodil:deeds", '{"alone":"x"}');
-    expect(collection()).toHaveLength(13);
+    expect(collection()).toHaveLength(12);
     expect(award(counts()).grown).toEqual([]);
   });
 });

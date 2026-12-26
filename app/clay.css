@@ -1114,13 +1114,6 @@ img.is-live {
   line-height: 1.15;
 }
 
-/* One left over in the last row stands in the middle. */
-@media (width < 900px) {
-  .sticker-grid button:last-child:nth-child(3n + 1) {
-    grid-column: 2;
-  }
-}
-
 .sticker-grid .stk {
   width: 100%;
   max-width: 150px;

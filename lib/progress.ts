@@ -1,7 +1,7 @@
 // Child profile and progress, kept in the browser for the prototype.
 // The full version moves this to the database (accounts for child and parent).
 
-import { broadDays, countToday } from "./daily";
+import { countToday } from "./daily";
 import { englishFor } from "./english";
 import { TOPICS_BY_GRADE } from "./problems";
 import { award, countDeed, counts, type StickerId } from "./stickers";
@@ -98,13 +98,6 @@ export function loadReading(): ReadingStat {
   return read<ReadingStat>(READING_KEY) ?? { stories: 0, firstTry: 0, questions: 0 };
 }
 
-/** Work in one subject. The second subject of a day makes it a day of flight. */
-function studied(what: "math" | "read" | "english" | "world") {
-  const days = broadDays();
-  countToday(what);
-  if (broadDays() > days) countDeed("broad", days);
-}
-
 const STORIES_KEY = "mirodil:stories";
 
 /** The stories read to the end, by their ids. */
@@ -118,7 +111,7 @@ export function recordReading(storyId: string, firstTry: number, questions: numb
   const r = loadReading();
   write(READING_KEY, { stories: r.stories + 1, firstTry: r.firstTry + firstTry, questions: r.questions + questions });
   if (!storiesRead().includes(storyId)) write(STORIES_KEY, [...storiesRead(), storyId]);
-  studied("read");
+  countToday("read");
   markToday();
   award(before);
 }
@@ -140,7 +133,7 @@ function recordFinished(key: string, what: "english" | "world", id: string, firs
   const all = finished(key);
   countDeed(what, Object.keys(all).length);
   write(key, { ...all, [id]: Math.max(all[id] ?? 0, firstTry) });
-  studied(what);
+  countToday(what);
   markToday();
   award(before);
 }
@@ -226,7 +219,7 @@ export function recordResult(topic: Topic, solved: boolean, maxLevel: number, ow
   all[topic] = s;
   write(PROGRESS_KEY, all);
   if (!solved) return;
-  studied("math");
+  countToday("math");
   countDeed(maxLevel > 0 ? "fought" : "alone");
   if (own && maxLevel < 3) countDeed("own");
   award(before);
