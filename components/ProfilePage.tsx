@@ -1,10 +1,12 @@
 "use client";
 
 import { gradeLabel, LANG_NAMES, tr } from "@/lib/i18n";
+import { AVATARS, HERO_NAMES, heroOf } from "@/lib/heroes";
 import type { Profile } from "@/lib/progress";
 import { stepOf } from "@/lib/rewards";
 import { LANGS, type Grade, type Lang } from "@/lib/types";
-import { Bar, Candy } from "./Art";
+import { Bar, Tile } from "./Art";
+import { Avatar, Hero } from "./Hero";
 import Icon, { type IconName } from "./Icon";
 
 type Target = "welcome" | "results" | "parents";
@@ -13,21 +15,33 @@ type Target = "welcome" | "results" | "parents";
 export default function ProfilePage({ profile, candies, onChange, onOpen }: { profile: Profile; candies: number; onChange: (p: Partial<Profile>) => void; onOpen: (s: Target) => void }) {
   const { lang, grade } = profile;
   const step = stepOf(candies);
+  const hero = heroOf(profile.avatar);
   const rows: { to: Target; icon: IconName; label: string }[] = [
     { to: "results", icon: "chart", label: tr(lang, "resultsTitle") },
     { to: "welcome", icon: "gear", label: tr(lang, "profileSettings") },
   ];
   return (
     <div className="stack">
-      <section className="card profile-top">
-        <span className="face">{profile.avatar}</span>
-        <span className="list-words">
-          <h2>{tr(lang, "step").replace("{n}", String(step.step))}</h2>
-          <span className="muted profile-candies">
-            <Candy size={22} /> {candies} / {step.to} {tr(lang, "candies")}
-          </span>
-          <Bar share={candies / step.to} />
+      <section className="profile-top wash-blue">
+        <span className="face">
+          <Avatar avatar={profile.avatar} />
         </span>
+        <span className="list-words">
+          <h2>{hero ? HERO_NAMES[hero][lang] : tr(lang, "yourHero")}</h2>
+          <span>{tr(lang, "step").replace("{n}", String(step.step))}</span>
+          <Bar share={(candies - step.from) / (step.to - step.from)} />
+        </span>
+      </section>
+
+      <section className="stack">
+        <h2>{tr(lang, "chooseAvatar")}</h2>
+        <div className="hero-row">
+          {AVATARS.map((a) => (
+            <button key={a} className={a === hero ? "on" : undefined} aria-pressed={a === hero} aria-label={HERO_NAMES[a][lang]} onClick={() => onChange({ avatar: a })}>
+              <Hero id={a} />
+            </button>
+          ))}
+        </div>
       </section>
 
       <section className="card menu-list">
@@ -70,9 +84,7 @@ export default function ProfilePage({ profile, candies, onChange, onOpen }: { pr
       </nav>
 
       <button className="subject wash-violet" onClick={() => onOpen("parents")}>
-        <span className="tile tone-violet profile-parents">
-          <Icon name="people" size={32} />
-        </span>
+        <Tile icon="people" tone="violet" size={58} />
         <span className="list-words">
           <b>{tr(lang, "navParents")}</b>
           <span className="muted">{tr(lang, "parentMore")}</span>

@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BackLevel, goBack, useBackSteps } from "@/lib/back";
-import { useBooks } from "@/lib/books";
 import { catchUp, CLOTH_ROWS, clothOf, rowsWoven } from "@/lib/atlas";
 import { goalsToday, type Goal } from "@/lib/daily";
 import { gradeLabel, LANG_NAMES, tr, type Key } from "@/lib/i18n";
 import { makeLesson } from "@/lib/problems";
 import { loadSession, startAutoSave, syncNow, takeLoginFromLink } from "@/lib/cloud";
 import { loadProfile, recordResult, saveProfile, solvedCount, type Profile } from "@/lib/progress";
-import { avatarsFor, loadRewards, onAward, stepOf, type Rewards } from "@/lib/rewards";
+import { AVATARS, HERO_NAMES, heroOf } from "@/lib/heroes";
+import { avatarsFor, CANDIES_PER_STICKER, loadRewards, onAward, stepOf, type Rewards } from "@/lib/rewards";
 import { playRight, setSounds, soundsOn } from "@/lib/sound";
 import { stopSpeaking } from "@/lib/speech";
 import { LANGS, type Grade, type Lang, type Lesson } from "@/lib/types";
@@ -30,7 +30,8 @@ import Session from "./Session";
 import Mirodil from "./Mirodil";
 import CloudCard from "./CloudCard";
 import Icon, { type IconName } from "./Icon";
-import { Bar, Candy, StarArt, Tile, type Tone } from "./Art";
+import { Candy, StarArt, Tile, type Tone } from "./Art";
+import { Avatar } from "./Hero";
 import Lessons, { ACTIVITIES, SubjectCards, Topics, type Activity } from "./Lessons";
 import Loom from "./Loom";
 import Parents, { ParentGate } from "./Parents";
@@ -79,7 +80,6 @@ const TITLES: Partial<Record<Screen, Key>> = {
 /** A line under the title, on a wide screen. */
 const NOTES: Partial<Record<Screen, Key>> = { lessons: "lessonsMore", rewards: "rewardsMore", parents: "parentMore" };
 
-const AVATARS = ["🦁", "🐯", "🐼", "🦊", "🐰", "🦉", "🐢", "🐱"];
 const FLAGS: Record<Lang, string> = { uz: "🇺🇿", ru: "🇷🇺", en: "🇬🇧" };
 
 /** One open screen. A screen under another one is hidden; "back" closes the top one. */
@@ -313,7 +313,7 @@ export default function App() {
 
   const inside = !!profile && !mustLogin;
   const tabs = inside && SECTIONS.includes(screen);
-  const activity = screen === "practice" || screen === "session" ? ACTIVITIES.topics : screen in ACTIVITIES ? ACTIVITIES[screen as Activity] : null;
+  const activity = screen in ACTIVITIES ? ACTIVITIES[screen as Activity] : null;
   const reading = screen === "photo" && photoStep === "voice";
   const title = reading ? "voiceTitle" : (TITLES[screen] ?? activity?.title);
   const photoPage = inside && screen === "photo" && photoStep === "start";
@@ -344,11 +344,11 @@ export default function App() {
 
   return (
     <>
-      <div className={`sky${inside ? " beside" : ""}${photoPage ? " plain" : ""}`} aria-hidden />
+      {photoPage && <div className="photo-ground" aria-hidden />}
       {inside && (
         <nav className="side">
           <span className="brand">
-            <img src="/brand/logo-light.svg" alt="Mirodil" width={125} height={104} />
+            <img src="/brand/logo-light.svg" alt="Mirodil" width={118} height={98} />
           </span>
           {SIDE.map((x) => (
             <button key={x.screen} className={x.screen === section ? "on" : undefined} aria-current={x.screen === screen ? "page" : undefined} onClick={() => openTab(x.screen)}>
@@ -356,7 +356,7 @@ export default function App() {
               {tr(profile.lang, x.label)}
             </button>
           ))}
-          <button className={`last${screen === "welcome" ? " on" : ""}`} onClick={() => show("welcome")}>
+          <button className={screen === "welcome" ? "on" : undefined} onClick={() => show("welcome")}>
             <Icon name="gear" size={26} />
             {tr(profile.lang, "settings")}
           </button>
@@ -378,17 +378,14 @@ export default function App() {
               <Icon name="back" />
             </button>
             <div className="top-title">
-              {activity && !photoPage && <Tile icon={reading ? "mic" : activity.icon} tone={activity.tone} size={42} />}
-              <div>
-                <h1>{title && tr(profile.lang, title)}</h1>
-                {note && <p>{tr(profile.lang, note)}</p>}
-              </div>
+              <h1>{title && tr(profile.lang, title)}</h1>
+              {note && <p>{tr(profile.lang, note)}</p>}
             </div>
             {((tabs && screen !== "profile") || photoPage) && (
               <TopChips profile={profile} candies={rewards.candies} onChange={change}>
                 {photoPage && (
                   <button className="round-btn profile-btn" onClick={() => show("welcome")} aria-label={tr(profile.lang, "settings")}>
-                    {profile.avatar}
+                    <Avatar avatar={profile.avatar} />
                   </button>
                 )}
               </TopChips>
@@ -463,9 +460,7 @@ export default function App() {
           {TABS.map((x) => (
             <button key={x.screen} className={x.screen === "photo" ? "tab-photo" : x.screen === tab ? "on" : undefined} aria-current={x.screen === screen ? "page" : undefined} onClick={() => openTab(x.screen)}>
               {x.screen === "photo" ? (
-                <i>
-                  <Icon name={x.icon} size={30} />
-                </i>
+                <Tile icon={x.icon} tone="violet" size={64} />
               ) : (
                 <Icon name={x.icon} size={26} />
               )}
@@ -498,7 +493,7 @@ function Welcome({
   defaultLang?: Lang;
 }) {
   const [lang, setLang] = useState<Lang>(initial?.lang ?? defaultLang ?? "uz");
-  const [avatar, setAvatar] = useState(initial?.avatar ?? AVATARS[0]);
+  const [avatar, setAvatar] = useState<string>(initial?.avatar ?? AVATARS[0]);
   const [grade, setGrade] = useState<Grade>(initial?.grade ?? 2);
   const [sounds, setSoundsOn] = useState(true);
   useEffect(() => setSoundsOn(soundsOn()), []);
@@ -512,7 +507,7 @@ function Welcome({
   return (
     <div className="stack">
       <div className="mirodil-row" style={{ alignItems: "center" }}>
-        <Mirodil size={120} mood="wave" />
+        <Mirodil size={130} mood="wave" />
         <div className="bubble">
           <h1 style={{ marginBottom: 6 }}>{tr(lang, "hello")}</h1>
           {tr(lang, "helloMore")}
@@ -536,9 +531,11 @@ function Welcome({
       <section className="card stack">
         <h2>{tr(lang, "chooseAvatar")}</h2>
         <div className="pick-grid">
-          {[...AVATARS, ...extraAvatars].map((a) => (
-            <button key={a} className={`pick${a === avatar ? " on" : ""}`} onClick={() => setAvatar(a)} aria-pressed={a === avatar}>
-              <span className="big">{a}</span>
+          {[...new Set([...AVATARS, ...extraAvatars, avatar])].map((a) => (
+            <button key={a} className={`pick${a === avatar ? " on" : ""}`} onClick={() => setAvatar(a)} aria-pressed={a === avatar} aria-label={heroOf(a) ? HERO_NAMES[heroOf(a)!][lang] : undefined}>
+              <span className="big">
+                <Avatar avatar={a} />
+              </span>
             </button>
           ))}
         </div>
@@ -616,27 +613,23 @@ function TopChips({ profile, candies, onChange, children }: { profile: Profile; 
 
 const GOAL_TEXT: Record<Goal["id"], Key> = { math: "goalMath", read: "goalRead", sticker: "goalSticker", candies: "goalCandies" };
 
-/** The main thing on the home screen: a photo of the task, in one tap. */
-function PhotoCard({ lang, onOpen, onPhoto }: { lang: Lang; onOpen: () => void; onPhoto: (b: Begin) => void }) {
+/** The first thing on the home screen: Mirodil says hello and asks for a photo of the task. */
+function PhotoCard({ lang, onPhoto }: { lang: Lang; onPhoto: (b: Begin) => void }) {
   const gallery = useRef<HTMLInputElement>(null);
   return (
-    <section className="card photo-card">
-      <Tile icon="photo" tone="green" size={96} />
-      <button className="photo-card-words" onClick={onOpen}>
-        <b>
-          {tr(lang, "photoShort")} <Icon name="next" size={20} />
-        </b>
-        <span>{tr(lang, "photoCard")}</span>
-      </button>
+    <section className="mirodil-row photo-card">
+      <Mirodil size={260} mood="wave" />
+      <h1>{tr(lang, "hi")}</h1>
+      <p>{tr(lang, "hiMore")}</p>
       <button className="btn btn-primary" onClick={() => onPhoto("camera")}>
         <Icon name="photo" size={28} /> {tr(lang, "takePhoto")}
       </button>
       <div className="photo-card-more">
-        <button className="btn" onClick={() => onPhoto("voice")}>
-          <Icon name="mic" size={28} /> <span>{tr(lang, "readAloud")}</span>
+        <button className="btn btn-light" onClick={() => onPhoto("voice")}>
+          <Icon name="mic" /> {tr(lang, "byVoice")}
         </button>
-        <button className="btn" onClick={() => gallery.current?.click()}>
-          <Icon name="image" size={28} /> <span>{tr(lang, "orGallery")}</span>
+        <button className="btn btn-light" onClick={() => gallery.current?.click()}>
+          <Icon name="image" /> {tr(lang, "orGallery")}
         </button>
       </div>
       <input
@@ -651,35 +644,6 @@ function PhotoCard({ lang, onOpen, onPhoto }: { lang: Lang; onOpen: () => void; 
           if (file) onPhoto(file);
         }}
       />
-    </section>
-  );
-}
-
-/** The second way to a lesson, quieter than the photo task: the child's own textbooks. */
-function BookCard({ profile: { lang, grade }, onOpen, onAsk }: { profile: Profile; onOpen: () => void; onAsk: () => void }) {
-  const { books, enabled } = useBooks();
-  if (!enabled) return null;
-  const none = books !== null && !books.some((b) => b.grade === grade);
-  return (
-    <section className="card book-home">
-      <button className="photo-card-words" onClick={onOpen}>
-        <Tile icon="book" tone="violet" size={62} />
-        <span className="list-words">
-          <b>
-            {tr(lang, "bookTitle")} <Icon name="next" size={20} />
-          </b>
-          <span>{none ? `${tr(lang, "bookNone")}. ${tr(lang, "bookNoneMore")}` : tr(lang, "bookLead")}</span>
-        </span>
-      </button>
-      {none ? (
-        <button className="btn" onClick={onAsk}>
-          <Icon name="plus" size={24} /> <span>{tr(lang, "bookAdd")}</span>
-        </button>
-      ) : (
-        <button className="btn" onClick={onOpen}>
-          <span>{tr(lang, "bookOpen")}</span> <Icon name="next" size={22} />
-        </button>
-      )}
     </section>
   );
 }
@@ -700,80 +664,71 @@ function Home({
   const { lang } = profile;
   const cloth = clothOf(rowsWoven());
   const goals = goalsToday(candies);
-  const quick: { icon: IconName; tone: Tone; label: Key; go: () => void }[] = [
-    { icon: "timer", tone: "green", label: "tenMinutes", go: () => onOpen("session") },
-    { icon: "math", tone: "violet", label: "subjMath", go: () => onOpen("topics") },
-    { icon: "book", tone: "blue", label: "subjReading", go: () => onOpen("read") },
-    { icon: "smile", tone: "pink", label: "stickersTitle", go: () => onAlbum("stickers") },
-  ];
+  const more = tr(lang, "goalLeft").replace("{n}", String(CANDIES_PER_STICKER - (candies % CANDIES_PER_STICKER)));
+  const looks: Record<Goal["id"], { icon: IconName; tone: Tone; name: Key; note: ReactNode; go: () => void }> = {
+    math: { icon: "math", tone: "amber", name: "goalMath", note: tr(lang, "goalMathWaits"), go: () => onOpen("session") },
+    read: { icon: "book", tone: "teal", name: "goalRead", note: tr(lang, "goalReadWaits"), go: () => onOpen("read") },
+    sticker: {
+      icon: "star",
+      tone: "violet",
+      name: "goalSticker",
+      note: (
+        <>
+          {more} <Candy size={18} />
+          <span className="sr-only">{tr(lang, "candies")}</span>
+        </>
+      ),
+      go: () => onAlbum("stickers"),
+    },
+    candies: { icon: "star", tone: "violet", name: "goalCandies", note: tr(lang, "goalsTitle"), go: () => onAlbum("stickers") },
+  };
 
   return (
     <div className="home">
-      <div className="mirodil-row hero">
-        <Mirodil size={158} mood="wave" />
-        <div className="bubble">
-          <h1>
-            {tr(lang, "hi")} <span aria-hidden>👋</span>
-          </h1>
-          <p>{tr(lang, "hiMore")}</p>
-        </div>
-      </div>
+      <PhotoCard lang={lang} onPhoto={onPhoto} />
 
-      <PhotoCard lang={lang} onOpen={() => onOpen("photo")} onPhoto={onPhoto} />
-      <BookCard profile={profile} onOpen={() => onOpen("books")} onAsk={() => onOpen("mybooks")} />
-
-      <section className="card atlas-card">
-        <h2>
-          <Tile icon="book" tone="amber" size={38} />
-          {tr(lang, "atlasTitle")}
-          <span>
-            {cloth.rows} / {CLOTH_ROWS}
-          </span>
-        </h2>
-        <Loom share={cloth.rows / CLOTH_ROWS} />
-        <Bar share={cloth.rows / CLOTH_ROWS} label />
-        <small className="muted">
-          {tr(lang, "atlasRows")}: {cloth.rows}
-          {cloth.finished > 0 && ` · ${tr(lang, "atlasFinished").replace("{n}", String(cloth.finished))}`}
-        </small>
-      </section>
-
-      <section className="card goals">
-        <h2>
+      <section className="goals">
+        <h2 className="head-line">
           {tr(lang, "goalsTitle")}
           <span>
             {goals.filter((g) => g.done).length} / {goals.length}
           </span>
         </h2>
-        {goals.map((g) => (
-          <button key={g.id} onClick={() => (g.id === "math" ? onOpen("session") : g.id === "read" ? onOpen("read") : onAlbum("stickers"))}>
-            <i className={g.done ? "on" : undefined} aria-hidden>
-              {g.done && <Icon name="check" size={18} />}
-            </i>
-            <span>
-              {tr(lang, GOAL_TEXT[g.id])}
-              {g.done && <span className="sr-only"> — {tr(lang, "goalDone")}</span>}
-            </span>
-            <Icon name="next" size={20} />
-          </button>
-        ))}
-      </section>
-
-      <section className="phone-only">
-        <h2>{tr(lang, "quickTitle")}</h2>
-        <div className="quick">
-          {quick.map((x) => (
-            <button key={x.label} className={`wash-${x.tone}`} onClick={x.go}>
-              <Tile icon={x.icon} tone={x.tone} size={50} />
-              {tr(lang, x.label)}
-            </button>
-          ))}
+        <div className="card">
+          {goals.map((g) => {
+            const x = looks[g.id];
+            return (
+              <button key={g.id} onClick={x.go}>
+                <span className="goal-tile">
+                  <Tile icon={x.icon} tone={x.tone} size={64} />
+                  {g.done && (
+                    <i>
+                      <Icon name="check" size={18} />
+                    </i>
+                  )}
+                </span>
+                <b>{tr(lang, x.name)}</b>
+                <span className="muted">{g.done ? tr(lang, "goalDone") : x.note}</span>
+              </button>
+            );
+          })}
         </div>
       </section>
 
-      <section className="wide-only home-subjects">
+      <section className="home-subjects">
         <h2>{tr(lang, "pickActivity")}</h2>
         <SubjectCards profile={profile} onOpen={onOpen} small />
+      </section>
+
+      <section className="atlas-card">
+        <h2 className="head-line">
+          {tr(lang, "atlasTitle")}
+          <span>
+            {tr(lang, "atlasRows").replace("{a}", String(cloth.rows)).replace("{b}", String(CLOTH_ROWS))}
+            {cloth.finished > 0 && <small>{tr(lang, "atlasFinished").replace("{n}", String(cloth.finished))}</small>}
+          </span>
+        </h2>
+        <Loom share={cloth.rows / CLOTH_ROWS} />
       </section>
     </div>
   );

@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useBackSteps } from "@/lib/back";
 import { tr, type Key } from "@/lib/i18n";
+import { pictureOf } from "@/lib/mirodil";
 import { shrinkPhoto, turnPhoto } from "@/lib/image";
 import { authHeader, loginAgain } from "@/lib/cloud";
 import { gapCount, isMatching } from "@/lib/drill";
@@ -11,7 +12,7 @@ import { addToHistory, loadHistory, markSolved, type HistoryEntry } from "@/lib/
 import type { Part } from "@/lib/listen";
 import { recordPhotoTask, recordResult } from "@/lib/progress";
 import type { Drill as DrillData, Grade, Lang, Lesson, Topic } from "@/lib/types";
-import { CameraArt, Tile } from "./Art";
+import { Tile } from "./Art";
 import Camera from "./Camera";
 import Drill from "./Drill";
 import Icon from "./Icon";
@@ -480,7 +481,11 @@ export default function PhotoFlow({
           }}
         >
           <div className="photo-pic">
-            <CameraArt />
+            <span className="photo-scene" aria-hidden>
+              <img src={pictureOf("praise", 220)} alt="" />
+              <img src="/heroes/camera.webp" alt="" />
+              <img src="/heroes/q.webp" alt="" />
+            </span>
             <h2>
               <span className="phone-only">{t("photoTitle")}</span>
               <span className="wide-only">{t("photoDrop")}</span>
@@ -689,15 +694,14 @@ function MyTasks({ lang, list, onOpen }: { lang: Lang; list: HistoryEntry[]; onO
       {shown.map((e) => (
         <button
           key={e.id}
-          className="btn btn-light btn-wide"
-          style={{ justifyContent: "space-between", textAlign: "left", whiteSpace: "normal", minHeight: 56 }}
+          className="my-task"
           onClick={() => onOpen(e)}
         >
+          <Tile icon={e.solved ? "check" : "math"} tone={e.solved ? "green" : "blue"} size={44} />
           <span className="two-lines">
-            {e.solved ? "✅ " : "📝 "}
             {e.title}
           </span>
-          <span aria-hidden>→</span>
+          <Icon name="next" size={20} />
         </button>
       ))}
       {list.length > 5 && !all && (

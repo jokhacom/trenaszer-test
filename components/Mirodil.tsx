@@ -1,19 +1,15 @@
 "use client";
 
-// Mirodil — the helper character in a doppi and a striped chapan, from the
-// family's own drawing. Small, he is a head and shoulders that stand still, so
-// nothing distracts the child beside a task; big, he is drawn whole and moves.
-// Next to a speech bubble, tapping Mirodil reads the bubble aloud, so a child
-// who cannot read yet, or a blind parent, can listen to it.
+// Mirodil — the violet clay helper with a golden star. Next to a speech bubble,
+// tapping him reads the bubble aloud, so a child who cannot read yet, or a blind
+// parent, can listen to it. Beside a task he stands still; only the big one on
+// the home screen and after a right answer moves (app/clay.css).
 
-import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { tr } from "@/lib/i18n";
-import { fullMotion } from "@/lib/motion";
-import { FACE_RATIO, figureBox, isBig, stillFor, type Mood } from "@/lib/mirodil";
+import { pictureOf, RATIO, type Mood } from "@/lib/mirodil";
 import { canSpeak, isSpeaking, onVoicesReady, speak, stopSpeaking } from "@/lib/speech";
 import { LANGS, type Lang } from "@/lib/types";
-
-const MirodilMoving = lazy(() => import("./MirodilMoving"));
 
 const pageLang = (): Lang => {
   const l = document.documentElement.lang as Lang;
@@ -32,23 +28,10 @@ function rowText(row: Element): string {
   return text.replace(/\s*\n+\s*/g, ". ").replace(/\s+/g, " ").trim();
 }
 
-type Props = {
-  size?: number;
-  mood?: Mood;
-  /** Beside a task: he never moves, however big he is. */
-  still?: boolean;
-  /** Head and shoulders also when he is big. They never move. */
-  bust?: boolean;
-};
-
-export default function Mirodil({ size = 96, mood = "happy", still: calm = false, bust = false }: Props) {
+export default function Mirodil({ size = 96, mood = "happy" }: { size?: number; mood?: Mood }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [lang, setLang] = useState<Lang | null>(null);
   const [voice, setVoice] = useState(false);
-  const big = isBig(size) && !bust;
-  // null until the page knows whether motion is welcome here.
-  const [moves, setMoves] = useState<boolean | null>(null);
-  useEffect(() => setMoves(!calm && fullMotion()), [calm]);
 
   // Only Mirodil beside a bubble talks; the logo and lone pictures do not.
   useEffect(() => {
@@ -75,20 +58,10 @@ export default function Mirodil({ size = 96, mood = "happy", still: calm = false
     }
   }
 
-  // A moving Mirodil starts from the calm pose; one that stays still shows the mood at once.
-  const box = figureBox(size);
-  const still = (
-    <img
-      src={stillFor(big && !calm && moves !== false ? "happy" : mood, big)}
-      alt={talks ? "" : "Mirodil"}
-      {...(big ? { style: box.canvas } : { width: size, height: Math.round(size * FACE_RATIO) })}
-    />
-  );
-
   return (
     <span
       ref={ref}
-      className={`mirodil${talks ? " mirodil-talk" : ""}${big ? "" : " portrait"}`}
+      className={`mirodil${talks ? " mirodil-talk" : ""}`}
       role={talks ? "button" : undefined}
       tabIndex={talks ? 0 : undefined}
       aria-label={talks && lang ? `Mirodil — ${tr(lang, "listen")}` : undefined}
@@ -96,19 +69,7 @@ export default function Mirodil({ size = 96, mood = "happy", still: calm = false
       onClick={talks ? talk : undefined}
       onKeyDown={talks ? onKey : undefined}
     >
-      {big ? (
-        <span className="mirodil-stage" style={{ width: size, height: figureBox(size).height }}>
-          {moves ? (
-            <Suspense fallback={still}>
-              <MirodilMoving mood={mood} size={size} still={still} />
-            </Suspense>
-          ) : (
-            still
-          )}
-        </span>
-      ) : (
-        still
-      )}
+      <img src={pictureOf(mood, size)} alt={talks ? "" : "Mirodil"} width={size} height={Math.round(size * RATIO)} />
     </span>
   );
 }

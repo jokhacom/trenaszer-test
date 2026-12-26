@@ -88,7 +88,7 @@ export default function Session({ lang, grade, onHome, onGame }: { lang: Lang; g
 
   return (
     <div className="stack">
-      <Steps done={Math.max(i, results.length)} total={lessons.length} label={`${i + 1} / ${lessons.length}`} word={tr(lang, "yourTask")} at={i + 1} />
+      <Steps done={Math.max(i, results.length)} total={lessons.length} label={`${i + 1} / ${lessons.length}`} at={i + 1} />
       {warmUp && i === 0 && (
         <p className="muted" style={{ margin: 0, fontSize: 16 }}>
           {tr(lang, "warmUp")}

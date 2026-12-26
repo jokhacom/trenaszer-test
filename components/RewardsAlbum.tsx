@@ -14,7 +14,8 @@ import {
   type Rewards,
 } from "@/lib/rewards";
 import type { Lang } from "@/lib/types";
-import { Badge, Bar, Candy, Crown, Medal } from "./Art";
+import { Bar, Candy, Tile } from "./Art";
+import { Hero } from "./Hero";
 
 export type AlbumTab = "medals" | "stickers" | "levels";
 const TABS: [AlbumTab, Key][] = [
@@ -47,25 +48,26 @@ export default function RewardsAlbum({
 
   return (
     <div className="stack">
-      <div className="segments" role="group">
-        {TABS.map(([id, label]) => (
-          <button key={id} className={id === tab ? "on" : undefined} aria-pressed={id === tab} onClick={() => onTab(id)}>
-            {tr(lang, label)}
-          </button>
-        ))}
-      </div>
-
       <div className="album">
-        <section className="album-top">
-          <Medal />
+        <section className="album-top wash-amber">
+          <Hero id="yulduz" />
           <h2>{tr(lang, "step").replace("{n}", String(step.step))}</h2>
-          <div className="card candy-bar">
-            <span>
-              <Candy size={30} /> {candies} / {step.to} {tr(lang, "candies")}
-            </span>
-            <Bar share={candies / step.to} />
-          </div>
+          <p>
+            <Candy /> {candies} / {step.to}
+            <span className="sr-only">{tr(lang, "candies")}</span>
+          </p>
+          <Bar share={(candies - step.from) / (step.to - step.from)} />
+          {next && <p>{tr(lang, "toNext").replace("{level}", LEVEL_NAMES[next.level][lang]).replace("{n}", String(next.need))}</p>}
         </section>
+
+        <div className="stack">
+      <div className="segments" role="group">
+            {TABS.map(([id, label]) => (
+              <button key={id} className={id === tab ? "on" : undefined} aria-pressed={id === tab} onClick={() => onTab(id)}>
+                {tr(lang, label)}
+              </button>
+            ))}
+          </div>
 
         {tab === "medals" && (
           <section className="card stack">
@@ -75,7 +77,7 @@ export default function RewardsAlbum({
             <div className="badges">
               {[...all].sort((a, b) => Number(earned(b)) - Number(earned(a))).map((m) => (
                 <div key={m.id}>
-                  <Badge icon={m.icon} tone={m.tone} on={earned(m)} />
+                  <Tile icon={m.icon} tone={earned(m) ? m.tone : "grey"} size={74} />
                   <span>{tr(lang, m.title)}</span>
                   {!earned(m) && (
                     <small className="muted">
@@ -132,18 +134,9 @@ export default function RewardsAlbum({
             {candies >= LEVELS[0].at && <small className="muted">{tr(lang, "pickHero")}</small>}
           </section>
         )}
+        </div>
       </div>
 
-      {next && (
-        <section className="card next-goal">
-          <Crown />
-          <span className="list-words">
-            <b>{tr(lang, "nextGoal")}</b>
-            <span>{tr(lang, "toNext").replace("{level}", LEVEL_NAMES[next.level][lang]).replace("{n}", String(next.need))}</span>
-            <Bar share={candies / (candies + next.need)} />
-          </span>
-        </section>
-      )}
       <p className="muted small-note">{tr(lang, "howEarn")}</p>
     </div>
   );

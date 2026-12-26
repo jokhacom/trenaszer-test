@@ -1,14 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Nunito } from "next/font/google";
+import { Nunito } from "next/font/google";
 import "./globals.css";
+import "./clay.css";
 import VoiceMode from "@/components/VoiceMode";
 import ServiceWorker from "@/components/ServiceWorker";
 import Motion from "@/components/Motion";
 
 const nunito = Nunito({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-main" });
-
-// The text; headings and buttons are in Nunito.
-const inter = Inter({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-text" });
 
 export const metadata: Metadata = {
   title: "Mirodil — o‘zing yech!",
@@ -27,12 +25,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#cbbcfb",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="uz" className={`${nunito.variable} ${inter.variable}`}>
+    <html lang="uz" className={nunito.variable}>
       <body>
         {children}
         <VoiceMode />

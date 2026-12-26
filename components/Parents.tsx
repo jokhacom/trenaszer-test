@@ -7,6 +7,7 @@ import { setVoiceInput, voiceInputOn } from "@/lib/listen";
 import type { Profile } from "@/lib/progress";
 import type { Lang } from "@/lib/types";
 import CloudCard from "./CloudCard";
+import { Avatar } from "./Hero";
 import Icon, { type IconName } from "./Icon";
 import Results from "./Results";
 
@@ -87,7 +88,7 @@ export default function Parents({
     <div className="stack">
       {(notice || askPassword) && cloud && <CloudCard lang={lang} notice={notice} askPassword={askPassword} onLoggedIn={onLoggedIn} onSynced={() => setSynced((n) => n + 1)} />}
       <button className="subject" onClick={() => onOpen("welcome")}>
-        <span className="face">{profile.avatar}</span>
+        <span className="face"><Avatar avatar={profile.avatar} /></span>
         <span className="list-words">
           <b>{gradeLabel(lang, profile.grade)}</b>
           <span className="muted">{tr(lang, "parentMore")}</span>
