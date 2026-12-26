@@ -37,7 +37,7 @@ export default function WorldLesson({ lang, grade }: { lang: Lang; grade: Grade 
   return (
     <div className="stack">
       <div className="mirodil-row">
-        <Mirodil size={72} />
+        <Mirodil size={110} mood="wave" live />
         <div className="bubble">{tr(lang, "worldPick")}</div>
       </div>
       <div className="stack">

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useBackSteps } from "@/lib/back";
 import { bookmark, callBooks, loadBooks, setBookmark, SUBJECT_KEYS, SUBJECTS, useBooks, type Reply } from "@/lib/books";
+import { BOOK_GUIDES } from "@/lib/heroes";
 import { loginAgain } from "@/lib/cloud";
 import { gradeLabel, tr, type Key } from "@/lib/i18n";
 import { drawPage, openPdf, pagePicture, type OpenPdf, type Pdf } from "@/lib/pdf";
@@ -10,6 +11,7 @@ import type { Book, Grade, Lang, Subject } from "@/lib/types";
 import { OpenBookArt } from "./Art";
 import BookCover from "./BookCover";
 import Icon from "./Icon";
+import { GuideHero } from "./Mirodil";
 import type { Game } from "./Ladder";
 import PhotoFlow, { type BookPage } from "./PhotoFlow";
 
@@ -42,7 +44,9 @@ export default function Textbooks({ lang, grade: own, ai, onAsk, onHome, onGame 
       <div hidden={!!work}>
         <BookPages key={book.id} lang={lang} book={book} onWork={setWork} />
       </div>
-      {work && <PhotoFlow lang={lang} grade={book.grade} ai={ai} onHome={onHome} onGame={onGame} page={work} onLeave={() => setWork(null)} />}
+      <GuideHero.Provider value={BOOK_GUIDES[book.subject]}>
+        {work && <PhotoFlow lang={lang} grade={book.grade} ai={ai} onHome={onHome} onGame={onGame} page={work} onLeave={() => setWork(null)} />}
+      </GuideHero.Provider>
     </>
   );
 }

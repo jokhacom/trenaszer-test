@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import { GENTLE_WRONG, PRAISE, tr, type Key } from "@/lib/i18n";
 import { matchesText } from "@/lib/answers";
 import { classifyInput, sameNumber, vary, WRONG_BEFORE_STEP_UP, type Level } from "@/lib/ladder";
@@ -19,7 +19,7 @@ import Icon from "./Icon";
 import Listen from "./Listen";
 import MathText from "./MathText";
 import type { Mood } from "@/lib/mirodil";
-import Mirodil from "./Mirodil";
+import Mirodil, { GuideHero } from "./Mirodil";
 import { useKeyboard } from "./useKeyboard";
 
 const HELP_RANK: Record<Method, number> = { example: 1, hint: 1, question: 2, together: 3 };
@@ -101,9 +101,11 @@ export default function Ladder({
     ...helpOrder([hasExample ? "example" : "hint", "question", "together"], preferredHelp()),
   ]);
   const kind = lesson.answerKind ?? "number";
+  // Only Mirodil teases with the answer; the hero of a subject has his own words.
+  const guide = useContext(GuideHero);
 
   const [level, setLevel] = useState<Level>("try");
-  const [msgs, setMsgs] = useState<Msg[]>([{ from: "mirodil", text: t(lesson.answerKind === "choice" ? "tryChoose" : "tryAlone") }]);
+  const [msgs, setMsgs] = useState<Msg[]>([{ from: "mirodil", text: t(lesson.answerKind === "choice" ? "tryChoose" : guide ? "tryNear" : "tryAlone") }]);
   const [pending, setPending] = useState<Pending>(null);
   const [wrong, setWrong] = useState(0);
   const [solved, setSolved] = useState(false);

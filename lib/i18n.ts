@@ -275,6 +275,7 @@ const S = {
   // Lesson
   yourTask: { uz: "Masala", ru: "Задача", en: "Problem" },
   tryChoose: { uz: "O‘zing yechib ko‘r. To‘g‘ri javobni tanla:", ru: "Попробуй решить сам. Выбери ответ:", en: "Try it yourself. Choose the answer:" },
+  tryNear: { uz: "O‘zing yechib ko‘r. Men yondaman!", ru: "Попробуй сам. Я рядом!", en: "Try it yourself. I'm right here!" },
   tryAlone: { uz: "Javobni bilaman. Lekin aytmayman!", ru: "Я знаю ответ. Но не скажу!", en: "I know the answer. But I won't tell!" },
   yourAnswer: { uz: "Javobing", ru: "Твой ответ", en: "Your answer" },
   writeHere: { uz: "Shu yerga yoz", ru: "Напиши здесь", en: "Write here" },

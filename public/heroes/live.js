@@ -187,6 +187,21 @@
   };
 
   // ---------- Kitob ----------
+  function book(C, A, { L, R, ...face }) {
+    const F = C.warp(A, { up: 40 - max(0, A.sq) * 28, sq: A.sq, bulge: 0.16 });
+    for (const [n, s] of [["kFootL", -1], ["kFootR", 1]]) {
+      const p = place(10 + s * (100 + max(0, A.sq) * 50) - A.lean * 20, 0);
+      C.draw(n, (u, v) => p((u - 0.5) * 164, (1 - v) * 122 - 2), { mark: 2 });
+    }
+    const b = F(0, 0);
+    C.blob(b[0], b[1] + 14, 420, 90, 0.5, [0, 0.15, 0.2], { inside: 2 });
+    C.draw("bookB", (u, v) => F((u - 0.5) * 466, (1 - v) * 582 - 2), { n: 14, m: 16, mark: 1 });
+    C.face(A, F, { x: 44, y: 366, eye: 78, s: 0.96, near: 0.96, my: 290, slope: 0.045, ...face });
+    for (const [k, s, x, y, h] of [["kL", -1, -212, 258, L], ["kR", 1, 214, 268, R]]) {
+      const a = F(x, y);
+      C.arm(k, a[0], a[1], a[0] + h[0], a[1] + h[1], h[2], { shadow: [0, 0.16, 0.2], dx: -s * 3 });
+    }
+  }
   // He reads aloud, and two pages fly up.
   const kitob = {
     L: 3.6,
@@ -200,9 +215,7 @@
       C.say(S.A, dt, t < 0.15 || t > 2.9 || (between(t, 0.4, 1.7) && t % 0.3 < 0.18) ? "open" : "smile");
     },
     render(C, S, t) {
-      const A = S.A,
-        F = C.warp(A, { up: 40 - max(0, A.sq) * 28, sq: A.sq, bulge: 0.16 }),
-        page = (n, at, side) => {
+      const page = (n, at, side) => {
           const a = t - at;
           if (a < 0 || a > 2) return;
           const y = a < 0.55 ? mix(500, 860, E.out(a / 0.55)) : 860 - 330 * (a - 0.55),
@@ -213,22 +226,15 @@
       C.blob(4, 4, 540, 84, 0.5);
       if (t < 1) page("page1", 0.5, 1);
       if (t < 1.7) page("page2", 1.2, -1);
-      for (const [n, s] of [["kFootL", -1], ["kFootR", 1]]) {
-        const p = place(10 + s * (100 + max(0, A.sq) * 50) - A.lean * 20, 0);
-        C.draw(n, (u, v) => p((u - 0.5) * 164, (1 - v) * 122 - 2), { mark: 2 });
-      }
-      const b = F(0, 0);
-      C.blob(b[0], b[1] + 14, 420, 90, 0.5, [0, 0.15, 0.2], { inside: 2 });
-      C.draw("bookB", (u, v) => F((u - 0.5) * 466, (1 - v) * 582 - 2), { n: 14, m: 16, mark: 1 });
-      C.face(A, F, { x: 44, y: 366, eye: 78, s: 0.96, near: 0.96, my: 290, slope: 0.045, joy: t < 1.7 || t > 2.8, blink: C.blink(t, [2.3]) });
-      const right = [112, 50, 12];
-      for (const [k, s, x, y, h] of [
-        ["kL", -1, -212, 258, K(t, [[0, [-60, -104, 0]], [0.9, [-80, -90, 0]], [1.25, [-104, 78, -14], "back"], [2, [-110, 50, -14]], [2.7, [-60, -104, 0]], [3.6, [-60, -104, 0]]])],
-        ["kR", 1, 214, 268, K(t, [[0, right], [0.35, [100, -30, 0]], [0.55, [96, 100, 14], "back"], [1.1, right], [3.6, right]])],
-      ]) {
-        const a = F(x, y);
-        C.arm(k, a[0], a[1], a[0] + h[0] + (s > 0 ? swing(t, 2.5, 3.5, 14, 14) : 0), a[1] + h[1], h[2], { shadow: [0, 0.16, 0.2], dx: -s * 3 });
-      }
+      const right = [112, 50, 12],
+        R = K(t, [[0, right], [0.35, [100, -30, 0]], [0.55, [96, 100, 14], "back"], [1.1, right], [3.6, right]]).slice();
+      R[0] += swing(t, 2.5, 3.5, 14, 14);
+      book(C, S.A, {
+        L: K(t, [[0, [-60, -104, 0]], [0.9, [-80, -90, 0]], [1.25, [-104, 78, -14], "back"], [2, [-110, 50, -14]], [2.7, [-60, -104, 0]], [3.6, [-60, -104, 0]]]),
+        R,
+        joy: t < 1.7 || t > 2.8,
+        blink: C.blink(t, [2.3]),
+      });
       if (t >= 1) page("page1", 0.5, 1);
       if (t >= 1.7) page("page2", 1.2, -1);
     },
@@ -240,6 +246,48 @@
     CY = 349,
     CX = -16,
     TILT = 0.302;
+  // turn: how far the ball has turned; fast: how much the map is smeared, and then the face is gone
+  function globe(C, A, { L, R, turn = 0, fast = 0, ...face }) {
+    const F = C.warp(A, { sq: A.sq * 0.8, bulge: 0.1, pivot: 0 }),
+      ct = cos(TILT),
+      st = sin(TILT);
+    // each point of the round face looks up its own place on the map
+    const ball = (name, spin, o) =>
+      C.draw(
+        name,
+        (u, v) => {
+          const la = (v - 0.5) * PI,
+            lo = (u - 0.5) * PI,
+            Y = sin(la),
+            X = sin(lo) * cos(la),
+            px = X * ct - Y * st,
+            py = X * st + Y * ct;
+          let tx = px,
+            ty = py;
+          if (spin) {
+            let q = (lo - turn + PI / 2) / PI,
+              f = Math.floor(q);
+            q -= f;
+            if (f % 2) q = 1 - q;
+            const X2 = sin((q - 0.5) * PI) * cos(la);
+            tx = X2 * ct - Y * st;
+            ty = X2 * st + Y * ct;
+          }
+          const p = F(CX + px * R0, CY + py * R0);
+          return [p[0], p[1], 0.5 + tx * 0.495, 0.5 - ty * 0.495];
+        },
+        { n: 40, m: 24, ...o },
+      );
+    ball("ballA", true, { mark: 1 });
+    ball("ballM", true, { a: fast * 0.85 });
+    ball("ballS", false, {});
+    C.draw("stand", (u, v) => F(41 + (u - 0.5) * 365.5, (1 - v) * 613.5 - 2), { n: 10, m: 18 });
+    if (fast < 0.4) C.face(A, F, { x: CX, y: 402, eye: 76, s: 0.96, my: 326, ...face });
+    for (const [k, s, h] of [["gL", -1, L], ["gR", 1, R]]) {
+      const a = F(CX + s * 184, 330);
+      C.arm(k, a[0], a[1], a[0] + h[0], a[1] + h[1], h[2], { shadow: [0.03, 0.1, 0.3], dx: -s * 3 });
+    }
+  }
   const spinAt = (t) => K(t, [[0, 0], [0.45, -0.25], [1.1, PI * 3.4, "in"], [1.6, PI * 7, "lin"], [2.2, PI * 8, "out"], [3.6, PI * 8]]);
   const globusik = {
     L: 3.6,
@@ -254,60 +302,57 @@
       C.say(S.A, dt, between(t, 0.5, 3.1) ? "open" : "smile");
     },
     render(C, S, t) {
-      const A = S.A,
-        F = C.warp(A, { sq: A.sq * 0.8, bulge: 0.1, pivot: 0 }),
-        turn = spinAt(t),
-        fast = clamp((abs(spinAt(t + 0.02) - spinAt(t - 0.02)) / 0.04 - 6) / 12),
-        ct = cos(TILT),
-        st = sin(TILT);
-      C.blob(10, 4, 330 * (1 - 0.3 * clamp(A.y / 260)), 62, 0.55);
-      C.dust();
-      // each point of the round face looks up its own place on the map
-      const ball = (name, spin, o) =>
-        C.draw(
-          name,
-          (u, v) => {
-            const la = (v - 0.5) * PI,
-              lo = (u - 0.5) * PI,
-              Y = sin(la),
-              X = sin(lo) * cos(la),
-              px = X * ct - Y * st,
-              py = X * st + Y * ct;
-            let tx = px,
-              ty = py;
-            if (spin) {
-              let q = (lo - turn + PI / 2) / PI,
-                f = Math.floor(q);
-              q -= f;
-              if (f % 2) q = 1 - q;
-              const X2 = sin((q - 0.5) * PI) * cos(la);
-              tx = X2 * ct - Y * st;
-              ty = X2 * st + Y * ct;
-            }
-            const p = F(CX + px * R0, CY + py * R0);
-            return [p[0], p[1], 0.5 + tx * 0.495, 0.5 - ty * 0.495];
-          },
-          { n: 40, m: 24, ...o },
-        );
-      ball("ballA", true, { mark: 1 });
-      ball("ballM", true, { a: fast * 0.85 });
-      ball("ballS", false, {});
-      C.draw("stand", (u, v) => F(41 + (u - 0.5) * 365.5, (1 - v) * 613.5 - 2), { n: 10, m: 18 });
-      if (fast < 0.4) C.face(A, F, { x: CX, y: 402, eye: 76, s: 0.96, my: 326, joy: between(t, 2.4, 3.2), wide: between(t, 1.7, 2.4) ? 0.8 : 0, blink: C.blink(t, [0.25, 3.35]) });
       const rest = (s) => [s * 96, -66, s * -8],
         up = (s) => [s * 100, 96, s * 10],
-        out = (s) => [s * 120, 20, 0];
-      for (const [k, s] of [["gL", -1], ["gR", 1]]) {
-        const a = F(CX + s * 184, 330),
-          h = K(t, [[0, rest(s)], [0.45, [s * 80, -92, 0]], [0.9, out(s)], [1.9, out(s)], [2.3, [s * 90, -40, 0]], [2.5, up(s), "out"], [2.9, up(s)], [3.4, rest(s)], [3.6, rest(s)]]);
-        C.arm(k, a[0], a[1], a[0] + h[0], a[1] + h[1], h[2], { shadow: [0.03, 0.1, 0.3], dx: -s * 3 });
-      }
+        out = (s) => [s * 120, 20, 0],
+        hand = (s) => K(t, [[0, rest(s)], [0.45, [s * 80, -92, 0]], [0.9, out(s)], [1.9, out(s)], [2.3, [s * 90, -40, 0]], [2.5, up(s), "out"], [2.9, up(s)], [3.4, rest(s)], [3.6, rest(s)]]);
+      C.blob(10, 4, 330 * (1 - 0.3 * clamp(S.A.y / 260)), 62, 0.55);
+      C.dust();
+      globe(C, S.A, {
+        L: hand(-1),
+        R: hand(1),
+        turn: spinAt(t),
+        fast: clamp((abs(spinAt(t + 0.02) - spinAt(t - 0.02)) / 0.04 - 6) / 12),
+        joy: between(t, 2.4, 3.2),
+        wide: between(t, 1.7, 2.4) ? 0.8 : 0,
+        blink: C.blink(t, [0.25, 3.35]),
+      });
     },
   };
 
   // ---------- Karavanchik ----------
   // He nods hello, wags his tail and hops.
   const LEGS = [["leg0", -128, 1], ["leg3", 128, 1], ["leg2", -24, 0], ["leg1", 214, 0]];
+  // head: how the neck is turned and raised; tail: how it swings
+  function camel(C, A, { head: h = { r: 0, y: 0 }, tail = 0, ...face }) {
+    const F = C.warp(A, { up: 128 - max(0, A.sq) * 150, sq: A.sq * 0.75, bulge: 0.1, pivot: 0 }),
+      sm = (a, b, v) => E.io(clamp((v - a) / (b - a))),
+      cr = cos(h.r),
+      sr = sin(h.r);
+    // the neck and the head turn softly, the back stays
+    const H = (x, y) => {
+      const xe = mix(-62, 6, sm(330, 420, y)) + 38 * sm(464, 482, y),
+        w = sm(235, 420, y) * (1 - sm(xe, xe + 26, x));
+      if (w <= 0) return F(x, y);
+      const X = x + 120,
+        Y = y - 300;
+      return F(x + w * (X * cr - Y * sr - X), y + w * (X * sr + Y * cr - Y + h.y));
+    };
+    const p = F(300, 300),
+      q = place(p[0], p[1], tail + 0.12);
+    C.draw("tail", (u, v) => q((u - 0.42) * 112, -v * 233 + 26), { n: 2, m: 6 });
+    const leg = ([n, x, far]) => {
+      const top = F(x, 74),
+        low = A.y > 0 ? A.y * 0.82 : 0;
+      C.draw(n, (u, v) => [mix(top[0], x + (far ? -4 : 0), v) + (u - 0.5) * 153 * (1 + max(0, A.sq) * 0.3), low + (1 - v) * (top[1] - low) - 2, u, v, far ? 1 : E.io(clamp(v * 3.4))], { n: 2, m: 10, lit: far ? 0.93 : 1 });
+    };
+    LEGS.slice(0, 2).forEach(leg);
+    C.draw("camelB", (u, v) => H((u - 0.5) * 631.5, (1 - v) * 574 - 2), { n: 34, m: 32, mark: 1 });
+    LEGS.slice(2).forEach(leg);
+    for (const [x, y, w] of [[-284, 446, 15], [-246, 440, 18]])
+      C.draw("dot", (u, v) => H(x + A.ex * 0.7 + (u - 0.5) * w * 1.9, y + A.ey * 0.4 + (0.5 - v) * w * 2.3), { tint: [0.36, 0.15, 0.04], a: 1 });
+    C.face(A, H, { x: -166, y: 492, eye: 43, s: 0.6, near: 1.1, my: 398, mx: -66, ...face });
+  }
   const karavan = {
     L: 3.6,
     once: true,
@@ -332,41 +377,15 @@
       C.say(A, dt, between(t, 0.35, 1.2) || between(t, 1.95, 2.6) ? "open" : "smile");
     },
     render(C, S, t) {
-      const A = S.A,
-        h = S.head,
-        F = C.warp(A, { up: 128 - max(0, A.sq) * 150, sq: A.sq * 0.75, bulge: 0.1, pivot: 0 }),
-        sm = (a, b, v) => E.io(clamp((v - a) / (b - a))),
-        cr = cos(h.r),
-        sr = sin(h.r);
-      // the neck and the head turn softly, the back stays
-      const H = (x, y) => {
-        const xe = mix(-62, 6, sm(330, 420, y)) + 38 * sm(464, 482, y),
-          w = sm(235, 420, y) * (1 - sm(xe, xe + 26, x));
-        if (w <= 0) return F(x, y);
-        const X = x + 120,
-          Y = y - 300;
-        return F(x + w * (X * cr - Y * sr - X), y + w * (X * sr + Y * cr - Y + h.y));
-      };
-      C.blob(30, 4, 560 * (1 - 0.3 * clamp(A.y / 260)), 84, 0.5);
+      C.blob(30, 4, 560 * (1 - 0.3 * clamp(S.A.y / 260)), 84, 0.5);
       C.dust();
-      const p = F(300, 300),
-        q = place(p[0], p[1], S.tail.r + 0.12);
-      C.draw("tail", (u, v) => q((u - 0.42) * 112, -v * 233 + 26), { n: 2, m: 6 });
-      const leg = ([n, x, far]) => {
-        const top = F(x, 74),
-          low = A.y > 0 ? A.y * 0.82 : 0;
-        C.draw(n, (u, v) => [mix(top[0], x + (far ? -4 : 0), v) + (u - 0.5) * 153 * (1 + max(0, A.sq) * 0.3), low + (1 - v) * (top[1] - low) - 2, u, v, far ? 1 : E.io(clamp(v * 3.4))], { n: 2, m: 10, lit: far ? 0.93 : 1 });
-      };
-      LEGS.slice(0, 2).forEach(leg);
-      C.draw("camelB", (u, v) => H((u - 0.5) * 631.5, (1 - v) * 574 - 2), { n: 34, m: 32, mark: 1 });
-      LEGS.slice(2).forEach(leg);
-      for (const [x, y, w] of [[-284, 446, 15], [-246, 440, 18]])
-        C.draw("dot", (u, v) => H(x + A.ex * 0.7 + (u - 0.5) * w * 1.9, y + A.ey * 0.4 + (0.5 - v) * w * 2.3), { tint: [0.36, 0.15, 0.04], a: 1 });
-      C.face(A, H, { x: -166, y: 492, eye: 43, s: 0.6, near: 1.1, my: 398, mx: -66, joy: between(t, 0.35, 1.3) || between(t, 2, 2.6), blink: C.blink(t, [0.2, 1.6, 2.9]) });
+      camel(C, S.A, { head: S.head, tail: S.tail.r, joy: between(t, 0.35, 1.3) || between(t, 2, 2.6), blink: C.blink(t, [0.2, 1.6, 2.9]) });
     },
   };
 
   const SCENES = { "mirodil-wave": mirodil(wave), "mirodil-cheer": mirodil(cheer), kubik: toss, "kubik-joy": tower, kitob, globusik, karavan };
+  /** The heroes without a scene: for the still pictures of their other poses. */
+  const DRAW = { kubik, kitob: book, globusik: globe, karavan: camel };
   /** Puts a hero into a canvas. on: what to do when he is ready, has played his scene, or the phone is too slow. */
-  window.LiveHeroes = { SCENES, start: (canvas, name, on) => Clay.scene(canvas, { ...SCENES[name], ...on }) };
+  window.LiveHeroes = { SCENES, DRAW, start: (canvas, name, on) => Clay.scene(canvas, { ...SCENES[name], ...on }) };
 })();

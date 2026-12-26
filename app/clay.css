@@ -669,6 +669,13 @@ img.is-live {
   padding: 0 0 0 4px;
 }
 
+/* Behind the card on a phone: the heroes of the subjects are shorter than Mirodil, so they stand higher. */
+@media (max-width: 899px) {
+  .lesson-top .guide img {
+    object-position: 50% 0;
+  }
+}
+
 .lesson-top .bubble,
 .solved .bubble {
   border: none;

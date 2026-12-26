@@ -8,7 +8,7 @@ import { gradeLabel, LANG_NAMES, tr, type Key } from "@/lib/i18n";
 import { makeLesson } from "@/lib/problems";
 import { loadSession, startAutoSave, syncNow, takeLoginFromLink } from "@/lib/cloud";
 import { loadProfile, recordResult, saveProfile, solvedCount, type Profile } from "@/lib/progress";
-import { AVATARS, HERO_NAMES, heroOf } from "@/lib/heroes";
+import { AVATARS, guideOf, HERO_NAMES, heroOf } from "@/lib/heroes";
 import { avatarsFor, CANDIES_PER_STICKER, loadRewards, onAward, stepOf, type Rewards } from "@/lib/rewards";
 import { playRight, setSounds, soundsOn } from "@/lib/sound";
 import { stopSpeaking } from "@/lib/speech";
@@ -27,7 +27,7 @@ import ParentReport from "./ParentReport";
 import ProfilePage from "./ProfilePage";
 import ReadTogether from "./ReadTogether";
 import Session from "./Session";
-import Mirodil from "./Mirodil";
+import Mirodil, { GuideHero } from "./Mirodil";
 import CloudCard from "./CloudCard";
 import Icon, { type IconName } from "./Icon";
 import { Candy, StarArt, Tile, type Tone } from "./Art";
@@ -451,7 +451,7 @@ export default function App() {
           profile &&
           open.map((s, i) => (
             <Layer key={s} level={i + 1} on={s === screen} onBack={() => setOpen((xs) => xs.slice(0, -1))}>
-              {(s === screen || KEEP.includes(s)) && render(s, profile)}
+              <GuideHero.Provider value={guideOf(s)}>{(s === screen || KEEP.includes(s)) && render(s, profile)}</GuideHero.Provider>
             </Layer>
           ))}
       </main>
