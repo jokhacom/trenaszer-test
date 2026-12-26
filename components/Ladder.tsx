@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import { GENTLE_WRONG, PRAISE, tr, type Key } from "@/lib/i18n";
 import { matchesText } from "@/lib/answers";
 import { classifyInput, sameNumber, vary, WRONG_BEFORE_STEP_UP, type Level } from "@/lib/ladder";
@@ -13,12 +13,14 @@ import { playAgain, playRight } from "@/lib/sound";
 import type { Frame, Lang, Lesson, Step, Visual as V } from "@/lib/types";
 import Slides from "./Slides";
 import Visual from "./Visual";
-import { Candy, StarArt } from "./Art";
+import { Candy, StarArt, Tile } from "./Art";
+import NumberPad from "./NumberPad";
 import Icon from "./Icon";
 import Listen from "./Listen";
 import MathText from "./MathText";
 import type { Mood } from "@/lib/mirodil";
-import Mirodil from "./Mirodil";
+import Mirodil, { GuideHero } from "./Mirodil";
+import { useKeyboard } from "./useKeyboard";
 
 const HELP_RANK: Record<Method, number> = { example: 1, hint: 1, question: 2, together: 3 };
 
@@ -99,9 +101,11 @@ export default function Ladder({
     ...helpOrder([hasExample ? "example" : "hint", "question", "together"], preferredHelp()),
   ]);
   const kind = lesson.answerKind ?? "number";
+  // Only Mirodil teases with the answer; the hero of a subject has his own words.
+  const guide = useContext(GuideHero);
 
   const [level, setLevel] = useState<Level>("try");
-  const [msgs, setMsgs] = useState<Msg[]>([{ from: "mirodil", text: t(lesson.answerKind === "choice" ? "tryChoose" : "tryAlone") }]);
+  const [msgs, setMsgs] = useState<Msg[]>([{ from: "mirodil", text: t(lesson.answerKind === "choice" ? "tryChoose" : guide ? "tryNear" : "tryAlone") }]);
   const [pending, setPending] = useState<Pending>(null);
   const [wrong, setWrong] = useState(0);
   const [solved, setSolved] = useState(false);
@@ -116,11 +120,16 @@ export default function Ladder({
   // The answer card the child has chosen; it is answered with "Check".
   const [picked, setPicked] = useState<number | null>(null);
   const form = useId();
+  const keyboard = useKeyboard();
+  const field = useRef<HTMLInputElement>(null);
   const [mood, setMood] = useState<Mood>("happy");
   const reported = useRef(false);
   // What this task brought, shown under it.
   const [won, setWon] = useState<Award | null>(null);
-  const bottom = useRef<HTMLDivElement>(null);
+  const talkEnd = useRef<HTMLDivElement>(null);
+  const end = useRef<HTMLDivElement>(null);
+  // Messages after the winning one: how the child solved it, another way.
+  const [wonAt, setWonAt] = useState(0);
   const seed = useRef(0);
 
   const levelIndex = levels.indexOf(level);
@@ -130,8 +139,24 @@ export default function Ladder({
 
   // The voice reads only on the 🔊 button or with the voice mode on, never by itself.
   useEffect(() => {
-    if (msgs.length > 1) bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [msgs]);
+    if (msgs.length < 2) return;
+    // On a phone the answer and the number pad stand under the talk and must stay in sight; on a wide screen it is beside.
+    const wide = window.matchMedia("(min-width: 900px)").matches;
+    if (msgs[wonAt]?.good && wonAt === msgs.length - 1) window.scrollTo({ top: 0 });
+    else (wide ? talkEnd : end).current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [msgs, wonAt]);
+
+  // On a computer the child can type at once, also after asking for help.
+  useEffect(() => {
+    if (!keyboard) return;
+    field.current?.focus({ preventScroll: true });
+    // After a click somewhere else (the slides, a 🔊) a digit goes to the answer all the same.
+    const toField = (e: globalThis.KeyboardEvent) => {
+      if (/^\d$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target as Element).closest("input, textarea, select")) field.current?.focus({ preventScroll: true });
+    };
+    window.addEventListener("keydown", toField);
+    return () => window.removeEventListener("keydown", toField);
+  }, [keyboard, msgs]);
 
   useEffect(() => () => stopSpeaking(), []);
 
@@ -188,11 +213,13 @@ export default function Ladder({
     }
   }
 
+  /** The child's answer is already in the talk as a message, just before this one. */
   function win() {
     playRight();
     setSolved(true);
     setPending(null);
     setMood("cheer");
+    setWonAt(msgs.length + 1);
     say({
       from: "mirodil",
       good: true,
@@ -296,55 +323,151 @@ export default function Ladder({
   const hasFace = (i: number) => i === talk.length - 1 || talk[i + 1]?.from === "kid";
   const ownPicture: V | undefined = lesson.own ?? (lesson.bar ? { kind: "bar", spec: lesson.bar } : undefined);
 
-  return (
-    <div className="stack">
-      <div className="mirodil-row lesson-top">
-        <Mirodil size={132} mood={talk.length ? mood : "think"} bust />
-        <div className="bubble">{first.text}</div>
+  const numbers = !options && !solved && (!!pending || kind === "number");
+  const decimals = ![lesson.answer, lesson.question.expect, ...lesson.together.map((x) => x.expect)].every(Number.isInteger);
+
+  const message = (m: Msg, i: number, face: boolean) =>
+    m.from === "kid" ? (
+      <div key={i} className="bubble bubble-kid">
+        {m.text}
       </div>
+    ) : (
+      <div key={i} className="mirodil-row">
+        {face ? <Mirodil size={56} mood={mood} /> : <div style={{ width: 56 }} />}
+        <div className={`bubble${m.good ? " bubble-good" : ""}`}>
+          {m.title && <span className="bubble-title">{m.title}</span>}
+          <MathText>{m.text}</MathText>
+          {m.frames && <Slides frames={m.frames} lang={lang} />}
+          {m.visual && <Visual v={m.visual} lang={lang} />}
+          {m.lines && (
+            <ul className="example-lines">
+              {m.lines.map((l, j) => (
+                <li key={j}>{l}</li>
+              ))}
+            </ul>
+          )}
+          {/* Mirodil beside the bubble, or the slides in it, already have a 🔊; a second one would only confuse. */}
+          {!face && !m.frames && (
+            <div style={{ marginTop: 8 }}>
+              <Listen text={[m.text, ...(m.lines ?? [])].join(". ")} lang={lang} hideIfUnavailable />
+            </div>
+          )}
+        </div>
+      </div>
+    );
+
+  if (solved) {
+    const after = msgs.slice(wonAt + 1);
+    return (
+      <div className="stack solved">
+        <Mirodil size={250} mood="cheer" live />
+        <h1>{t("rightTitle")}</h1>
+        <p className="solved-task">
+          <MathText>{lesson.task}</MathText> <b>{msgs[wonAt - 1]?.text}</b>
+        </p>
+        <p role="status">{msgs[wonAt]?.text}</p>
+        {won && (
+          <div className="won" role="status">
+            <span>
+              <Candy size={38} /> +{won.added} {t("candies")}
+            </span>
+            {won.stickers.length > 0 ? (
+              <span>
+                <StarArt size={36} /> +{won.stickers.length} {t("earnedSticker")}
+              </span>
+            ) : (
+              helpUsed === 0 && (
+                <span>
+                  <StarArt size={36} /> {t("noHints")}
+                </span>
+              )
+            )}
+          </div>
+        )}
+        {won && <p>{t("newRow")}</p>}
+
+        {/* Thinking about one's own thinking: how did you solve it, how did it feel (Singapore syllabus: metacognition). */}
+        {!feel && (
+          <div className="card stack reflect">
+            <b>{t(way ? "reflectFeel" : "reflectWay")}</b>
+            <div className="row">
+              {(way ? FEELS : WAYS).map(([k, label]) => (
+                <button
+                  key={k}
+                  className="btn btn-light btn-small"
+                  onClick={() => {
+                    const topic = lesson.topic;
+                    if (!way) {
+                      setWay(k as Way);
+                      recordWay(topic, k as Way);
+                      return;
+                    }
+                    setFeel(k as Feel);
+                    recordFeel(topic, k as Feel);
+                    const reply: Key = way === "guess" ? "afterGuess" : k === "hard" ? "afterHard" : k === "easy" ? "afterEasy" : "afterOk";
+                    say({ from: "mirodil", text: t(reply) });
+                  }}
+                >
+                  {t(label)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {after.length > 0 && (
+          <div className="chat" aria-live="polite">
+            {after.map((m, i) => message(m, i, i === after.length - 1))}
+          </div>
+        )}
+        {lesson.otherWay && !otherShown && (
+          <button
+            className="btn btn-light btn-wide"
+            onClick={() => {
+              setOtherShown(true);
+              // A candy for curiosity: looking for another way is part of the Singapore approach.
+              award(1);
+              say({ from: "mirodil", title: t("otherWayTitle"), text: lesson.otherWay! });
+            }}
+          >
+            {t("otherWayAsk")}
+          </button>
+        )}
+        {onNext && (
+          <button className="btn btn-primary btn-wide" onClick={leave}>
+            {nextLabel ?? t("another")}
+          </button>
+        )}
+        <div ref={end} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="lesson">
+      <div className="mirodil-row lesson-top">
+        <Mirodil size={150} mood={talk.length ? mood : "think"} />
+        <div className="bubble">{first.text}</div>
+        <button className="hint-btn" onClick={() => stepUp()} aria-label={t("helpMe")} title={t("helpMe")}>
+          <Tile icon="bulb" tone="amber" size={52} />
+        </button>
+      </div>
+
       <div className="task-card lesson-card">
         <div className="task-head">
-          <div className={`task-text${lesson.task.length > 40 ? " long" : lesson.task.length <= 16 ? " short" : ""}`}><MathText>{lesson.task}</MathText></div>
+          <div className={`task-text${lesson.task.length > 40 ? " long" : lesson.task.length <= 16 ? " short" : ""}`}>
+            <MathText>{lesson.task}</MathText>
+          </div>
           <Listen text={lesson.task} lang={lang} />
         </div>
         {lesson.figure && <Visual v={lesson.figure} lang={lang} />}
         {levelIndex > 0 && ownPicture && <Visual v={ownPicture} lang={lang} />}
 
         <div className={`chat${talk.length ? "" : " empty"}`} aria-live="polite">
-        {talk.map((m, i) =>
-          m.from === "kid" ? (
-            <div key={i} className="bubble bubble-kid">
-              {m.text}
-            </div>
-          ) : (
-            <div key={i} className="mirodil-row">
-              {hasFace(i) ? <Mirodil size={56} mood={mood} /> : <div style={{ width: 56 }} />}
-              <div className={`bubble${m.good ? " bubble-good" : ""}`}>
-                {m.title && <span className="bubble-title">{m.title}</span>}
-                <MathText>{m.text}</MathText>
-                {m.frames && <Slides frames={m.frames} lang={lang} />}
-                {m.visual && <Visual v={m.visual} lang={lang} />}
-                {m.lines && (
-                  <ul className="example-lines">
-                    {m.lines.map((l, j) => (
-                      <li key={j}>{l}</li>
-                    ))}
-                  </ul>
-                )}
-                {/* Mirodil beside the bubble, or the slides in it, already have a 🔊; a second one would only confuse. */}
-                {!hasFace(i) && !m.frames && (
-                  <div style={{ marginTop: 8 }}>
-                    <Listen text={[m.text, ...(m.lines ?? [])].join(". ")} lang={lang} hideIfUnavailable />
-                  </div>
-                )}
-              </div>
-            </div>
-          ),
-        )}
-          <div ref={bottom} />
+          {talk.map((m, i) => message(m, i, hasFace(i)))}
+          <div ref={talkEnd} />
         </div>
 
-        {options ? (
+        {options && (
           <div className="options" role="group" aria-label={t("tryChoose")}>
             {options.map((o) => (
               <button key={o.value} type="button" className={`option${picked === o.value ? " on" : ""}`} aria-pressed={picked === o.value} onClick={() => setPicked(o.value)}>
@@ -352,136 +475,67 @@ export default function Ladder({
               </button>
             ))}
           </div>
-        ) : solved && kind === "choice" ? (
-          <div className="options">
-            {(lesson.choices ?? []).map((label, value) => (
-              <button key={value} type="button" className={`option${value === lesson.answer ? " right" : ""}`} disabled>
-                {label}
-                {value === lesson.answer && <Icon name="check" size={22} />}
-              </button>
-            ))}
-          </div>
-        ) : solved ? null : (
+        )}
+      </div>
+
+      <div className="lesson-act">
+        {/* The answer stands with Mirodil and the keys, never under a long hint. */}
+        {!options && (
           <form
             id={form}
+            className="answer-box"
             onSubmit={(e) => {
               e.preventDefault();
               submit(input);
             }}
           >
+            <label htmlFor={`${form}-answer`}>{t("yourAnswer")}</label>
+            {/* With the number pad the phone's own keyboard stays closed. */}
             <input
-              className="answer-input"
-              inputMode="text"
+              id={`${form}-answer`}
+              ref={field}
+              className={`answer-input${numbers ? " by-pad" : ""}`}
+              inputMode={numbers && !keyboard ? "none" : "text"}
               autoComplete="off"
-              placeholder={t("answerPlaceholder")}
+              placeholder={keyboard ? t("writeHere") : numbers ? "?" : t("answerPlaceholder")}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              aria-label={t("answerPlaceholder")}
             />
           </form>
         )}
-      </div>
-
-      {!solved && (
-        <div className="stack">
-          <div className="action-row">
-            <button className="round-btn hint-btn" onClick={() => stepUp()} aria-label={t("helpMe")} title={t("helpMe")}>
-              <Icon name="bulb" size={28} />
-            </button>
-            {options ? (
-              <button
-                className="btn btn-primary"
-                disabled={picked === null}
-                onClick={() => {
-                  const o = options.find((x) => x.value === picked);
-                  if (o) answerNumber(o.value, o.label);
-                }}
-              >
-                {t("check")} <Icon name="arrow" />
-              </button>
-            ) : (
-              <button className="btn btn-primary" type="submit" form={form} disabled={!input.trim()}>
-                {t("check")} <Icon name="arrow" />
-              </button>
-            )}
-          </div>
-          <button className="link-btn dont-know" onClick={() => submit(t("dontKnow"))}>
-            {t("dontKnow")}
+        {options ? (
+          <button
+            className="btn btn-primary btn-wide"
+            disabled={picked === null}
+            onClick={() => {
+              const o = options.find((x) => x.value === picked);
+              if (o) answerNumber(o.value, o.label);
+            }}
+          >
+            {t("check")} <Icon name="arrow" />
           </button>
-          {game && (ups >= 2 || paused) && (
-            <button className="btn btn-pink btn-wide" onClick={() => onGame!(game)}>
-              {t("stuckGame")}
-            </button>
-          )}
-          {paused && onNext && (
-            <button className="btn btn-pink btn-wide" onClick={leave}>
-              {nextLabel ?? t("skip")}
-            </button>
-          )}
-        </div>
-      )}
-
-      {won && (
-        <div className="won" role="status">
-          <span>
-            <Candy size={34} /> +{won.added} {t("candies")}
-          </span>
-          {won.stickers.length > 0 && (
-            <span>
-              <StarArt size={30} /> +{won.stickers.length} {t("earnedSticker")}
-            </span>
-          )}
-        </div>
-      )}
-
-      {/* Thinking about one's own thinking: how did you solve it, how did it feel (Singapore syllabus: metacognition). */}
-      {solved && !feel && (
-        <div className="card stack reflect">
-          <b>{t(way ? "reflectFeel" : "reflectWay")}</b>
-          <div className="row">
-            {(way ? FEELS : WAYS).map(([k, label]) => (
-              <button
-                key={k}
-                className="btn btn-light btn-small"
-                onClick={() => {
-                  const topic = lesson.topic;
-                  if (!way) {
-                    setWay(k as Way);
-                    recordWay(topic, k as Way);
-                    return;
-                  }
-                  setFeel(k as Feel);
-                  recordFeel(topic, k as Feel);
-                  const reply: Key = way === "guess" ? "afterGuess" : k === "hard" ? "afterHard" : k === "easy" ? "afterEasy" : "afterOk";
-                  say({ from: "mirodil", text: t(reply) });
-                }}
-              >
-                {t(label)}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {solved && lesson.otherWay && !otherShown && (
-        <button
-          className="btn btn-light btn-wide"
-          onClick={() => {
-            setOtherShown(true);
-            // A candy for curiosity: looking for another way is part of the Singapore approach.
-            award(1);
-            say({ from: "mirodil", title: t("otherWayTitle"), text: lesson.otherWay! });
-          }}
-        >
-          {t("otherWayAsk")}
+        ) : numbers && !keyboard ? (
+          <NumberPad lang={lang} form={form} value={input} onChange={setInput} decimals={decimals} />
+        ) : (
+          <button className="btn btn-primary btn-wide" type="submit" form={form} disabled={!input.trim()}>
+            {t("check")} <Icon name="arrow" />
+          </button>
+        )}
+        <button className="link-btn dont-know" onClick={() => submit(t("dontKnow"))}>
+          {t("dontKnow")}
         </button>
-      )}
-
-      {solved && onNext && (
-        <button className="btn btn-primary btn-wide" onClick={leave}>
-          {nextLabel ?? t("another")} →
-        </button>
-      )}
+        {game && (ups >= 2 || paused) && (
+          <button className="btn btn-pink btn-wide" onClick={() => onGame!(game)}>
+            {t("stuckGame")}
+          </button>
+        )}
+        {paused && onNext && (
+          <button className="btn btn-pink btn-wide" onClick={leave}>
+            {nextLabel ?? t("skip")}
+          </button>
+        )}
+        <div ref={end} />
+      </div>
     </div>
   );
 }

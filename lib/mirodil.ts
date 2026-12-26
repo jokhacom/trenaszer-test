@@ -1,32 +1,23 @@
-// Which picture of Mirodil to show, and how big. The pictures are made by
-// scripts/mirodil/make.py, the movements are in lib/mirodil-motion.ts.
+// Which picture of Mirodil, or of the hero of a subject, to show. The pictures are stills of the clay hero of
+// the landing page (public/landing/mirodil-hero.js, public/heroes/live.js), in two sizes.
 
-import { CANVAS } from "./mirodil-clips";
+import type { Guide } from "./heroes";
 
 export type Mood = "happy" | "wave" | "think" | "cheer" | "praise";
 
-/** Beside a task Mirodil is smaller than this and stays still, so nothing distracts the child. */
-const BIG = 72;
-export const isBig = (size: number) => size >= BIG;
+/** "think": Mirodil knows the answer and keeps his mouth shut with both hands. */
+const POSE: Record<Mood, string> = { happy: "stand", wave: "wave", think: "hush", cheer: "cheer", praise: "show" };
 
-/** Height to width of the head-and-shoulders picture. */
-export const FACE_RATIO = 184 / 172;
+/** Up to this width the small picture is sharp also on a phone with a dense screen. */
+const SMALL = 90;
 
-/** Head and shoulders have three moods: the hands of the other two would not fit. */
-export function stillFor(mood: Mood, whole: boolean): string {
-  if (whole) return `/mirodil/full-${mood}.webp`;
-  return `/mirodil/face-${mood === "think" || mood === "cheer" ? mood : "happy"}.webp`;
+export function pictureOf(mood: Mood, size: number, guide: Guide | null = null): string {
+  const small = size <= SMALL ? "-s" : "";
+  if (!guide) return `/heroes/mirodil-${POSE[mood]}${small}.webp`;
+  // The first picture of the scene that he plays (public/heroes/live.js).
+  if (mood === "wave") return `/heroes/${guide}.webp`;
+  return `/heroes/${guide}-${mood === "think" ? "think" : POSE[mood]}${small}.webp`;
 }
 
-/**
- * The room a whole Mirodil takes in the page, and where his picture lies in it.
- * The picture is larger than the room: raised arms go over its edges.
- */
-export function figureBox(size: number) {
-  const height = Math.round(size * 1.5);
-  const k = height / CANVAS.tall;
-  return {
-    height,
-    canvas: { left: size / 2 - CANVAS.middle * k, top: height - CANVAS.ground * k, width: CANVAS.w * k, height: CANVAS.h * k },
-  };
-}
+/** Height to width: every pose stands in the same box, so that a new mood moves nothing on the page. */
+export const RATIO = 1.18;

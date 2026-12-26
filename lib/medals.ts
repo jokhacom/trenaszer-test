@@ -20,7 +20,7 @@ export function medals(): MedalInfo[] {
   const topics = Object.values(loadProgress()).filter((s) => (s?.selfSolved ?? 0) >= TOPIC_GOAL).length;
   const list: MedalInfo[] = [
     { id: "first", icon: "star", tone: "amber", title: "medalFirst", have: solved, need: 1 },
-    { id: "story", icon: "book", tone: "blue", title: "medalStory", have: loadReading().stories, need: 1 },
+    { id: "story", icon: "book", tone: "teal", title: "medalStory", have: loadReading().stories, need: 1 },
     { id: "ten", icon: "check", tone: "violet", title: "medalTen", have: solved, need: 10 },
     { id: "topic", icon: "math", tone: "pink", title: "medalTopic", have: topics, need: 1 },
     { id: "photo", icon: "photo", tone: "green", title: "medalPhoto", have: loadPhotoStat().selfSolved, need: 3 },

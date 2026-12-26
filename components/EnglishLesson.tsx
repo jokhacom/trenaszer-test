@@ -37,7 +37,7 @@ export default function EnglishLesson({ lang, grade }: { lang: Lang; grade: Grad
   return (
     <div className="stack">
       <div className="mirodil-row">
-        <Mirodil size={72} />
+        <Mirodil size={110} mood="wave" live />
         <div className="bubble">{tr(lang, "englishPick")}</div>
       </div>
       <div className="stack">

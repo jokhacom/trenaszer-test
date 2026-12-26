@@ -73,8 +73,12 @@
     gR: { o: [56.5, 58], h: [119.5, 158], w: 198.5, H: 234 },
   };
 
+  // id: a canvas or its id. Inside the app (public/heroes/live.js) a scene can also have:
+  // once: it plays one time after play() and rests; ready, done, slow: calls back to the app.
   function scene(id, def) {
-    const cv = document.getElementById(id),
+    const cv = typeof id === "string" ? document.getElementById(id) : id,
+      off = new AbortController(),
+      { signal } = off,
       gl = cv.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: true, stencil: true });
     // no WebGL 2 on this device: a still picture stands in
     if (!gl) {
@@ -556,7 +560,8 @@ void main(){vec4 c=texture(tex,uv);if(cut>0.&&c.a<cut)discard;c*=fd;o=(col.a<0.?
     const L = def.L,
       box = def.view;
     def.setup(C, S);
-    let view = null;
+    let view = null,
+      playing = !def.once;
     const step = (dt) => {
       const t0 = S.t;
       S.t += dt;
@@ -564,6 +569,11 @@ void main(){vec4 c=texture(tex,uv);if(cut>0.&&c.a<cut)discard;c*=fd;o=(col.a<0.?
       if (S.t >= L) {
         S.t -= L;
         def.wrap?.(C, S);
+        if (def.once) {
+          S.t = 0;
+          playing = false;
+          def.done?.();
+        }
       }
       const t = S.t;
       def.step(C, S, t, dt, (e) => t0 < e && (t >= e || t < t0));
@@ -613,11 +623,11 @@ void main(){vec4 c=texture(tex,uv);if(cut>0.&&c.a<cut)discard;c*=fd;o=(col.a<0.?
         A = (p && def.pick?.(S, p)) || S.A;
       if (A.y === 0 && A.tap < 0) A.tap = 0;
     };
-    addEventListener("pointermove", (e) => (S.look = toWorld(e)));
+    addEventListener("pointermove", (e) => (S.look = toWorld(e)), { signal });
     addEventListener("pointerup", (e) => {
       if (e.pointerType !== "mouse") setTimeout(() => (S.look = null), 900);
-    });
-    document.addEventListener("pointerleave", () => (S.look = null));
+    }, { signal });
+    document.addEventListener("pointerleave", () => (S.look = null), { signal });
     const zone = cv.parentElement?.querySelector(":scope>.stage") ? cv.parentElement : cv;
     zone.addEventListener("pointerdown", (e) => (S.look = toWorld(e)));
     zone.addEventListener("click", (e) => e.target.closest("a,button,input,.cards") || hop(e));
@@ -627,7 +637,7 @@ void main(){vec4 c=texture(tex,uv);if(cut>0.&&c.a<cut)discard;c*=fd;o=(col.a<0.?
         hop();
       }
     });
-    const api = ((window.HEROES ??= {})[id] = {
+    const api = ((window.HEROES ??= {})[cv.id] = {
       S,
       L,
       C,
@@ -636,6 +646,15 @@ void main(){vec4 c=texture(tex,uv);if(cut>0.&&c.a<cut)discard;c*=fd;o=(col.a<0.?
         render();
       },
       hop,
+      play() {
+        playing = true;
+      },
+      // the screen is closed: give the graphics memory back
+      stop() {
+        off.abort();
+        delete window.HEROES[cv.id];
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      },
     });
     const soft = (n, k) => {
       const s = T[n].src,
@@ -657,6 +676,7 @@ void main(){vec4 c=texture(tex,uv);if(cut>0.&&c.a<cut)discard;c*=fd;o=(col.a<0.?
         T[n].src = i;
       }),
     ).then(() => {
+      if (signal.aborted) return;
       names.filter((n) => /^arm_/.test(n)).forEach((n) => soft(n));
       const q = document.createElement("canvas");
       q.width = q.height = 128;
@@ -675,16 +695,31 @@ void main(){vec4 c=texture(tex,uv);if(cut>0.&&c.a<cut)discard;c*=fd;o=(col.a<0.?
       }
       let last = 0,
         rest = 0,
-        on = true;
-      new IntersectionObserver(([e]) => {
+        on = true,
+        late = 0;
+      const seen = new IntersectionObserver(([e]) => {
         on = e.isIntersecting;
         last = 0;
-      }).observe(cv);
+      });
+      seen.observe(cv);
+      signal.addEventListener("abort", () => seen.disconnect());
+      if (def.once) {
+        render();
+        new ResizeObserver(() => signal.aborted || playing || render()).observe(cv);
+      }
+      def.ready?.();
       requestAnimationFrame(function go(now) {
-        if (on) {
+        if (signal.aborted) return;
+        if (!playing) last = 0;
+        if (on && playing) {
+          // a phone that cannot keep up: under 20 pictures a second for a while
+          if (def.slow && last) {
+            late = now - last > 50 ? late + 1 : max(0, late - 1);
+            if (late > 40) return def.slow();
+          }
           rest += last ? min(0.05, (now - last) / 1000) : 0;
           last = now;
-          while (rest >= DT) {
+          while (rest >= DT && playing) {
             step(DT);
             rest -= DT;
           }
@@ -693,6 +728,7 @@ void main(){vec4 c=texture(tex,uv);if(cut>0.&&c.a<cut)discard;c*=fd;o=(col.a<0.?
         requestAnimationFrame(go);
       });
     });
+    return api;
   }
   window.Clay = { wide, density, thump, scene, K, E, clamp, mix, spring, place, G, sin, cos, PI, abs, min, max, hypot, atan2 };
 })();

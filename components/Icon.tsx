@@ -46,6 +46,7 @@ const PATHS = {
   down: <path d="M6 9l6 6 6-6" />,
   arrow: <path d="M4 12h15M13 6l6 6-6 6" />,
   check: <path d="M5 12.500l4.5 4.500L19 7.5" />,
+  erase: <path d="M9 5h12v14H9l-6-7zM12.500 9.500l5 5M17.500 9.500l-5 5" />,
   sound: <path d="M4 9.500v5h3.500L12 19V5L7.5 9.500zM15.5 9a4.5 4.5 0 010 6M18.2 6.500a8 8 0 010 11" />,
   mic: (
     <>
@@ -95,7 +96,7 @@ export type IconName = keyof typeof PATHS;
 /** The line icons of the app, all of one weight. */
 export default function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
   return (
-    <svg className="icon" viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg className="icon" viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       {PATHS[name]}
     </svg>
   );

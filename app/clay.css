@@ -1,0 +1,1773 @@
+/* The look of the app: white pages, clay tiles and the heroes of the "City of discoveries".
+   globals.css holds the common parts (cards, pictures of tasks, the camera, textbooks). */
+
+/* ---------- Common parts ---------- */
+.app b,
+.app h1,
+.app h2,
+.app h3 {
+  font-weight: 900;
+}
+
+.app h2 {
+  font-size: 21px;
+}
+
+.btn {
+  border-radius: 22px;
+  font-weight: 900;
+}
+
+.btn-primary,
+.btn-violet {
+  background: var(--accent);
+  box-shadow: var(--lip);
+}
+
+.btn-camera {
+  background: #2e8b45;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.28), 0 6px 0 #1f6632;
+}
+
+.btn-light,
+.btn-outline {
+  border: none;
+  background: var(--card);
+  color: var(--accent);
+  font-weight: 800;
+  box-shadow: var(--lip-light);
+}
+
+.btn:active {
+  transform: translateY(3px);
+}
+
+.pill,
+.round-btn,
+.vm-toggle {
+  border: none;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 #e3d9f8, 0 0 0 1px #efe9fb;
+}
+
+.pill {
+  gap: 7px;
+  min-height: 46px;
+  padding: 0 14px;
+  font-weight: 900;
+}
+
+.pill.wide-only {
+  display: none;
+}
+
+.head-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.head-line > span {
+  flex: none;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.top-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.top-title h1 {
+  font-size: 25px;
+}
+
+.top-title p {
+  display: none;
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 17px;
+}
+
+/* Clay tiles: a picture of the material, an icon or a number over it. */
+.tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: center / 100% 100% no-repeat;
+  color: #fff;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.tile .icon {
+  filter: drop-shadow(0 1.5px 0 rgba(40, 20, 80, 0.28));
+}
+
+.tone-violet {
+  background-image: url("/heroes/tile-violet.webp");
+}
+.tone-blue {
+  background-image: url("/heroes/tile-blue.webp");
+}
+.tone-green {
+  background-image: url("/heroes/tile-green.webp");
+}
+.tone-amber {
+  background-image: url("/heroes/tile-amber.webp");
+}
+.tone-pink {
+  background-image: url("/heroes/tile-pink.webp");
+}
+.tone-teal {
+  background-image: url("/heroes/tile-teal.webp");
+}
+.tone-orange {
+  background-image: url("/heroes/tile-orange.webp");
+}
+.tone-grey {
+  background-image: url("/heroes/tile-grey.webp");
+  color: #7d7199;
+}
+
+.wash-amber {
+  --bar: #f0a400;
+  background: var(--sun);
+}
+.wash-teal {
+  --bar: #14a394;
+  background: var(--mint);
+}
+.wash-blue {
+  --bar: #3e8ef0;
+  background: var(--sky);
+}
+.wash-orange {
+  --bar: #ee8a3c;
+  background: var(--peach);
+}
+.wash-violet {
+  --bar: var(--accent);
+  background: var(--lilac-pale);
+}
+
+.level-track {
+  height: 10px;
+  background: rgba(46, 26, 94, 0.12);
+}
+
+.level-track i {
+  background: var(--bar, #2e9e4f);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4);
+}
+
+.hero-pic {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.mirodil img {
+  display: block;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+
+/* A hero who moves (components/live.ts): the canvas lies over the still picture and shows more round it. */
+.live-hero {
+  position: absolute;
+  z-index: 1;
+  max-width: none;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.live-hero.on {
+  visibility: visible;
+}
+
+img.is-live {
+  opacity: 0;
+}
+
+.app .link-btn {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+/* ---------- The menus ---------- */
+.tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+  border-radius: 30px 30px 0 0;
+  background: var(--card);
+  box-shadow: 0 -6px 24px rgba(70, 40, 140, 0.1);
+}
+
+.tabs button {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 3px;
+  min-height: 58px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tabs button > .icon {
+  width: 50px;
+  height: 32px;
+  padding: 3px 0;
+  border-radius: 14px;
+}
+
+.tabs button.on {
+  color: var(--accent);
+  font-weight: 900;
+}
+
+.tabs button.on > .icon {
+  background: var(--lilac-pale);
+}
+
+.tabs .tab-photo {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.tab-photo .tile {
+  margin-top: -30px;
+}
+
+.side {
+  display: none;
+}
+
+.shell.with-nav {
+  padding-bottom: 130px;
+}
+
+/* ---------- Home ---------- */
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 26px;
+}
+
+.photo-card.mirodil-row {
+  position: relative;
+  display: block;
+  margin-top: 26px;
+  padding: 26px 20px 24px;
+  border-radius: 36px;
+  background: var(--lilac-pale);
+}
+
+.photo-card .mirodil {
+  position: absolute;
+  top: -36px;
+  right: 6px;
+  width: 168px;
+}
+
+.photo-card .mirodil img {
+  width: 100%;
+  height: auto;
+}
+
+.photo-card h1 {
+  max-width: calc(100% - 160px);
+  font-size: 34px;
+  line-height: 1.05;
+}
+
+.photo-card p {
+  max-width: calc(100% - 160px);
+  min-height: 82px;
+  margin: 8px 0 12px;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.photo-card .btn-primary {
+  position: relative;
+  width: 100%;
+  min-height: 62px;
+  font-size: 20px;
+}
+
+.photo-card-more {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.photo-card-more .btn {
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 8px;
+  gap: 8px;
+  border-radius: 20px;
+  font-size: min(16px, 4.1vw);
+}
+
+.goals,
+.home-subjects,
+.atlas-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.goals .card {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 18px 8px 14px;
+  border-radius: 28px;
+}
+
+.goals button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.goals button b {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.goals button .muted {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+}
+
+.goal-tile {
+  position: relative;
+}
+
+.goal-tile i {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #2e8b45;
+  color: #fff;
+}
+
+.atlas-card .head-line > span {
+  display: grid;
+  justify-items: end;
+}
+
+.atlas-card small {
+  font-size: 14px;
+}
+
+/* ---------- Subjects and their heroes ---------- */
+.subjects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding-top: 10px;
+}
+
+.subject {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 104px;
+  padding: 0 16px 0 12px;
+  border: none;
+  border-radius: 28px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.subject:not([class*="wash-"]) {
+  background: var(--card);
+  box-shadow: var(--shadow), 0 0 0 1px var(--line);
+}
+
+.subject .list-words {
+  gap: 4px;
+}
+
+.subject .list-words b {
+  font-size: 19px;
+}
+
+.subject-pic {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 104px;
+  height: 118px;
+  margin-top: -14px;
+}
+
+.subject-pic > img:not(.hero-pic) {
+  width: 58px;
+  transform: rotate(-8deg);
+}
+
+.subject:last-child:not(:first-child) .subject-pic:has(> img:not(.hero-pic)) {
+  height: 92px;
+}
+
+.subjects.small {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 14px;
+}
+
+.subjects.small .subject {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-height: 0;
+  padding: 0 14px 14px;
+}
+
+.subjects.small .subject-pic {
+  width: auto;
+  height: 104px;
+  margin-top: -10px;
+  align-items: flex-end;
+}
+
+.subjects.small .list-words {
+  align-content: space-between;
+}
+
+.subjects.small .list-words b {
+  font-size: 17px;
+}
+
+.games {
+  display: grid;
+  gap: 14px;
+}
+
+.games > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.games button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* ---------- The tower of maths ---------- */
+.tower {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.ten-minutes {
+  min-height: 86px;
+  margin-bottom: 18px;
+  padding-left: 14px;
+}
+
+.tower > .btn {
+  justify-self: center;
+  margin: 10px 0 6px;
+}
+
+.tower h3 {
+  margin: 14px 0 4px 98px;
+  color: var(--accent);
+  font-size: 16px;
+}
+
+.cube-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 68px;
+  padding: 0 4px 0 11px;
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: 16px;
+}
+
+.cube-row .list-words b {
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.cube-row.done .list-words b {
+  color: var(--ink);
+}
+
+.cube-row > .icon {
+  color: #2e8b45;
+}
+
+/* The learned cubes stand one on another. */
+.tower > div:has(> .done) {
+  margin-top: -7px;
+}
+
+.cube-next {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin: 0 3px;
+  border: 3px dashed #cdbdf0;
+  border-radius: 20px;
+  color: var(--muted);
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.tower-now {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 8px 0 2px;
+}
+
+.tower-now .hero-pic {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 124px;
+  margin: 0 0 -6px -17px;
+}
+
+.tower-now > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 14px 14px 20px;
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow: var(--shadow), 0 0 0 1px var(--line);
+}
+
+.tower-now .list-words span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.tower-now b {
+  font-size: 18px;
+}
+
+.tower-now .btn {
+  min-height: 50px;
+  font-size: 18px;
+}
+
+.small-note {
+  margin: 14px 0 0;
+  font-size: 15px;
+}
+
+/* ---------- A task ---------- */
+/* One cube of the tower for each step. */
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 12px;
+  font-size: 17px;
+}
+
+.steps > span {
+  display: flex;
+  flex: 0 1 auto;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.steps i {
+  flex: 0 1 28px;
+  width: 28px;
+  aspect-ratio: 1;
+  background: url("/heroes/tile-grey.webp") center / 100% 100% no-repeat;
+}
+
+.steps i.on {
+  background-image: url("/heroes/tile-green.webp");
+}
+
+.steps i.now {
+  background-image: url("/heroes/tile-violet.webp");
+}
+
+.lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+/* Mirodil stands behind the card and knows the answer. */
+.lesson-top.mirodil-row {
+  align-items: flex-start;
+  height: 118px;
+  padding: 0 0 0 4px;
+}
+
+/* Behind the card on a phone: the heroes of the subjects are shorter than Mirodil, so they stand higher. */
+@media (max-width: 899px) {
+  .lesson-top .guide img {
+    object-position: 50% 0;
+  }
+}
+
+.lesson-top .bubble,
+.solved .bubble {
+  border: none;
+  background: var(--lilac-pale);
+  box-shadow: none;
+}
+
+.lesson-top .bubble {
+  margin-top: 14px;
+  padding: 13px 16px;
+  border-radius: 22px 22px 22px 6px;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.lesson-top .bubble::before,
+.solved .bubble::before {
+  display: none;
+}
+
+.lesson-top .mirodil-talk::after {
+  right: -34px;
+  bottom: 62px;
+}
+
+.hint-btn {
+  flex: none;
+  margin-top: 14px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.lesson-card {
+  z-index: 1;
+  gap: 16px;
+  border-radius: 30px;
+  box-shadow: 0 10px 30px rgba(70, 40, 140, 0.14);
+}
+
+.answer-input {
+  border: 3px solid #d9ccf6;
+  background: #f6f2ff;
+}
+
+.answer-input:focus {
+  border-color: var(--accent);
+}
+
+.answer-input.by-pad {
+  display: block;
+  border-color: var(--accent);
+  color: var(--accent);
+  font-size: 32px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.answer-box {
+  display: grid;
+  gap: 8px;
+}
+
+.answer-box label {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.answer-input.by-pad::placeholder {
+  color: var(--accent);
+  opacity: 1;
+}
+
+/* A computer: the words "write here" are longer than a number. */
+@media (hover: hover) and (pointer: fine) {
+  .answer-input.by-pad::placeholder {
+    color: var(--muted);
+    font-size: 24px;
+    font-weight: 700;
+  }
+}
+
+.lesson-act {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px 10px;
+}
+
+.pad button {
+  display: grid;
+  place-items: center;
+  min-height: clamp(46px, 6.6vh, 56px);
+  padding: 0;
+  border: none;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 5px 0 #dcd0f5, 0 0 0 1px #eae2fa;
+  font-size: 27px;
+  font-weight: 900;
+  touch-action: manipulation;
+}
+
+.pad button:active {
+  transform: translateY(3px);
+}
+
+.pad button:disabled:not(.pad-check) {
+  color: #b3a9cd;
+}
+
+.pad .pad-check {
+  background: #2e8b45;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.3), 0 5px 0 #1f6632;
+  color: #fff;
+}
+
+.pad .pad-check:disabled {
+  opacity: 0.45;
+}
+
+.pad .wide {
+  grid-column: 1 / -1;
+}
+
+.app .screen > .solved,
+.solved {
+  justify-items: center;
+  padding: 22px 16px 26px;
+  border-radius: 36px;
+  background: var(--lilac-pale);
+  text-align: center;
+}
+
+.solved h1 {
+  font-size: 44px;
+  line-height: 1.1;
+}
+
+.solved > p {
+  max-width: 560px;
+  margin: 0;
+  font-size: 17px;
+}
+
+.solved > .solved-task {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.solved-task b {
+  padding: 2px 12px;
+  border-radius: 12px;
+  background: #2e8b45;
+  color: #fff;
+}
+
+.solved .chat,
+.solved .card,
+.solved .btn-wide {
+  width: 100%;
+  max-width: 560px;
+}
+
+.solved .card {
+  border: none;
+  box-shadow: none;
+}
+
+.solved .reflect .row {
+  justify-content: center;
+}
+
+.solved .chat {
+  text-align: left;
+}
+
+.solved .bubble {
+  background: var(--card);
+}
+
+.won {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 440px;
+}
+
+.won span {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 12px;
+  border-radius: 24px;
+  background: var(--card);
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+/* ---------- The photo page ---------- */
+.photo-ground {
+  position: fixed;
+  inset: 0;
+  background: #f1eaff;
+}
+
+.photo-page .top-chips {
+  display: none;
+}
+
+.photo-pic {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.photo-pic h2 {
+  font-size: 22px;
+}
+
+.photo-scene {
+  position: relative;
+  display: block;
+  width: 350px;
+  max-width: 100%;
+  height: 270px;
+}
+
+.photo-scene img {
+  position: absolute;
+  bottom: 0;
+  left: -4px;
+  width: 226px;
+}
+
+.photo-scene img:nth-child(2) {
+  right: 2px;
+  bottom: 40px;
+  left: auto;
+  width: 154px;
+  transform: scaleX(-1) rotate(8deg);
+}
+
+.photo-scene img:nth-child(3) {
+  top: 14px;
+  right: 60px;
+  bottom: auto;
+  left: auto;
+  width: 44px;
+  transform: rotate(10deg);
+}
+
+.my-task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 0;
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.my-task .two-lines {
+  flex: 1;
+}
+
+.my-task + .my-task {
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- Rewards and the profile ---------- */
+.album {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.album-top {
+  position: relative;
+  margin-top: 34px;
+  padding: 20px 20px 22px;
+  border-radius: 34px;
+}
+
+.album-top .hero-pic {
+  position: absolute;
+  top: -44px;
+  right: 14px;
+  width: 120px;
+}
+
+.album-top h2 {
+  font-size: 30px;
+}
+
+.album-top p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 20px;
+  font-weight: 800;
+}
+
+.album-top p:last-child {
+  margin: 12px 0 0;
+  font-size: 16px;
+}
+
+.album-top .level-track {
+  height: 16px;
+}
+
+.segments {
+  display: flex;
+  padding: 5px;
+  border-radius: 23px;
+  background: #f3eefd;
+}
+
+.segments button {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 18px;
+  background: none;
+  font-size: 16px;
+  font-weight: 800;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.segments button.on {
+  background: var(--accent);
+  color: #fff;
+}
+
+.badges {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 10px;
+}
+
+.badges > div {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.profile-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 10px;
+  padding: 16px 18px;
+  border-radius: 32px;
+}
+
+.profile-top .face {
+  width: 116px;
+  height: 116px;
+  margin-top: -26px;
+  background: none;
+  font-size: 74px;
+}
+
+.profile-top h2 {
+  font-size: 25px;
+}
+
+.face {
+  padding: 5px;
+}
+
+.hero-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.hero-row button {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 7px;
+  border: none;
+  border-radius: 22px;
+  background: var(--sun);
+}
+
+.hero-row button:nth-child(2) {
+  background: var(--mint);
+}
+.hero-row button:nth-child(3) {
+  background: var(--sky);
+}
+.hero-row button:nth-child(4) {
+  background: var(--peach);
+}
+.hero-row button:nth-child(5) {
+  background: #ffe0de;
+}
+
+.hero-row button.on {
+  box-shadow: 0 0 0 4px var(--accent);
+}
+
+.pick .big .hero-pic {
+  width: 62px;
+  height: 62px;
+  margin: 0 auto;
+}
+
+/* ---------- Motion: Mirodil waves once on the home screen and jumps once for a right answer ---------- */
+.photo-card .mirodil img {
+  transform-origin: 50% 100%;
+  animation: greet 1.3s ease-in-out 0.3s;
+}
+
+.solved > .mirodil img {
+  transform-origin: 50% 100%;
+  animation: jump 0.9s ease-out;
+}
+
+@keyframes greet {
+  25%,
+  70% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes jump {
+  15% {
+    transform: scale(1.06, 0.9);
+  }
+  45% {
+    transform: translateY(-22px) scale(0.97, 1.04);
+  }
+  75% {
+    transform: scale(1.04, 0.95);
+  }
+}
+
+[data-motion="lite"] .mirodil img {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mirodil img {
+    animation: none !important;
+  }
+
+  .pad button,
+  .segments button {
+    transition: none;
+  }
+}
+
+/* ---------- A tablet on its side, a computer: a side menu in place of the bar at the bottom ---------- */
+@media (min-width: 900px) {
+  .tabs,
+  .tab-back {
+    display: none;
+  }
+
+  .pill.wide-only {
+    display: inline-flex;
+  }
+
+  .side {
+    position: fixed;
+    top: 16px;
+    bottom: 16px;
+    left: 16px;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 216px;
+    padding: 24px 12px;
+    overflow-y: auto;
+    border-radius: 36px;
+    background: #47218f url("/brand/ornament.svg") 100% 100% / 190px no-repeat;
+    color: #fff;
+  }
+
+  .side .brand {
+    justify-content: center;
+    margin: 0 0 16px;
+  }
+
+  .side .brand img {
+    height: 98px;
+  }
+
+  .side button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 54px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 20px;
+    background: none;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: left;
+    transition: background-color 0.18s ease;
+  }
+
+  .side button:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .side button.on {
+    background: #fff;
+    color: var(--accent);
+    font-weight: 900;
+  }
+
+  .side button:focus-visible {
+    outline: 3px solid var(--sand);
+  }
+
+  /* The page keeps to 1144 px beside the menu. */
+  .shell.beside {
+    --side: max(32px, calc((100vw - 232px - 1144px) / 2));
+    margin-left: 232px;
+    padding: 22px var(--side) 40px;
+  }
+
+  body:has(.shell.beside) .vm-toggle {
+    top: 22px;
+    right: max(32px, calc((100vw - 232px - 1144px) / 2));
+  }
+
+  .beside .top-title h1 {
+    font-size: 34px;
+  }
+
+  .beside .top-title p {
+    display: block;
+  }
+
+  .shell.beside[data-screen="home"] {
+    padding-bottom: 16px;
+  }
+
+  .home {
+    --hello: 280px;
+    --card: 124px;
+    grid-template-columns: minmax(0, 1fr) 352px;
+    gap: 26px 22px;
+  }
+
+  .photo-card.mirodil-row {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    height: var(--hello);
+    margin-top: 10px;
+    padding: 0 36px;
+    border-radius: 40px;
+  }
+
+  .photo-card .mirodil {
+    top: auto;
+    right: 4%;
+    bottom: 8px;
+    width: calc(var(--hello) * 0.92);
+  }
+
+  .photo-card h1 {
+    font-size: 46px;
+  }
+
+  .photo-card p {
+    max-width: 440px;
+    min-height: 0;
+    margin: 6px 0 20px;
+    font-size: 22px;
+  }
+
+  .photo-card .btn-primary,
+  .photo-card-more {
+    width: min(390px, 55%);
+  }
+
+  .photo-card-more .btn {
+    font-size: 16px;
+  }
+
+  .goals {
+    align-content: space-between;
+    margin-top: 10px;
+    padding: 24px 20px 26px;
+    border-radius: 40px;
+    background: var(--card);
+    box-shadow: var(--shadow), 0 0 0 1px var(--line);
+  }
+
+  .goals .card {
+    padding: 0 0 18px;
+    border: none;
+    background: none;
+    box-shadow: none;
+  }
+
+  .goals .tile {
+    width: 76px !important;
+    height: 76px !important;
+  }
+
+  .home-subjects,
+  .atlas-card {
+    grid-column: 1 / -1;
+  }
+
+  .home-subjects {
+    gap: 22px;
+  }
+
+  .subjects.small {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: none;
+    gap: 16px;
+  }
+
+  .subjects.small .subject {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    height: var(--card);
+    padding: 0 16px 0 8px;
+  }
+
+  .subjects.small .subject-pic {
+    width: 104px;
+    height: calc(var(--card) + 10px);
+    margin-top: -20px;
+  }
+
+  .subjects.small .list-words b {
+    font-size: 18px;
+  }
+
+  .atlas-card {
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: center;
+    gap: 28px;
+  }
+
+  .atlas-card .head-line {
+    display: grid;
+    gap: 4px;
+  }
+
+  .atlas-card .head-line > span {
+    justify-items: start;
+  }
+
+  .lessons {
+    display: grid;
+    grid-template-columns: 372px minmax(0, 1fr);
+    align-items: start;
+    gap: 26px;
+  }
+
+  .tower {
+    padding: 26px 32px 28px;
+    border-radius: 40px;
+    background: var(--card);
+    box-shadow: var(--shadow), 0 0 0 1px var(--line);
+  }
+
+  .shell.beside > .screen > .tower {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .tower-now b {
+    font-size: 23px;
+  }
+
+  .tower-now > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px 24px 24px;
+    background: var(--lilac-pale);
+    box-shadow: none;
+  }
+
+  .tower-now .btn {
+    min-width: 160px;
+    min-height: 60px;
+  }
+
+  .cube-row .list-words b {
+    font-size: 18px;
+  }
+
+  /* The task on the left, Mirodil and the keys on the right, always in sight. */
+  .shell.beside:not(.with-nav) > .screen > .stack:has(.lesson) {
+    max-width: none;
+  }
+
+  .lesson {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 0 40px;
+  }
+
+  .lesson-card {
+    grid-area: 1 / 1 / 3 / 2;
+    gap: 28px;
+    margin-top: 18px;
+    padding: 32px 36px;
+    border-radius: 40px;
+  }
+
+  .lesson-card .task-text.long {
+    font-size: 28px;
+  }
+
+  .answer-input.by-pad {
+    min-height: 80px;
+    border-radius: 26px;
+    font-size: 40px;
+  }
+
+  .lesson-top.mirodil-row {
+    grid-column: 2;
+    height: 196px;
+    padding: 0;
+  }
+
+  .lesson-act {
+    position: sticky;
+    top: 20px;
+    grid-column: 2;
+  }
+
+  .lesson .pad button {
+    min-height: 66px;
+  }
+
+  .app .screen > .solved,
+  .stack .solved {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  .album {
+    grid-template-columns: 380px minmax(0, 1fr);
+    align-items: start;
+    gap: 26px;
+  }
+
+  .album > .stack {
+    margin-top: 34px;
+  }
+
+  .badges {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+
+  .results > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .photo-page .top-title p {
+    display: block;
+  }
+
+  .photo-pic {
+    flex: none;
+  }
+
+  .round-btn.profile-btn {
+    padding: 4px;
+  }
+}
+
+/* The whole home screen fits in one window of a small notebook too. */
+@media (min-width: 900px) and (max-height: 770px) {
+  .home {
+    --hello: 220px;
+    --card: 100px;
+    row-gap: 14px;
+  }
+
+  .shell.beside[data-screen="home"] {
+    padding-top: 14px;
+    padding-bottom: 12px;
+  }
+
+  body:has(.shell.beside[data-screen="home"]) .vm-toggle {
+    top: 14px;
+  }
+
+  [data-screen="home"] .topbar {
+    margin-bottom: 4px;
+  }
+
+  .photo-card h1 {
+    font-size: 36px;
+  }
+
+  .photo-card p {
+    margin: 2px 0 12px;
+    font-size: 19px;
+  }
+
+  .photo-card .btn-primary {
+    min-height: 54px;
+  }
+
+  .photo-card-more {
+    margin-top: 14px;
+  }
+
+  .photo-card-more .btn {
+    min-height: 44px;
+  }
+
+  .goals {
+    padding: 16px 20px;
+  }
+
+  .goals .card {
+    padding-bottom: 0;
+  }
+
+  .goals .tile {
+    width: 64px !important;
+    height: 64px !important;
+  }
+
+  .home-subjects {
+    gap: 14px;
+  }
+
+  .side {
+    padding-block: 16px;
+  }
+
+  .side .brand {
+    margin-bottom: 8px;
+  }
+
+  .side button {
+    min-height: 48px;
+  }
+}
+
+/* A narrow computer window */
+@media (min-width: 900px) and (max-width: 1239px) {
+  .home {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .photo-card.mirodil-row {
+    padding: 0 24px;
+  }
+
+  .photo-card .mirodil {
+    right: 0;
+    width: calc(var(--hello) * 0.8);
+  }
+
+  .photo-card-more .btn {
+    font-size: 14px;
+  }
+
+  .goals {
+    padding-inline: 14px;
+  }
+
+  .subjects.small {
+    gap: 10px;
+  }
+
+  .subjects.small .subject {
+    gap: 6px;
+    padding: 0 10px 0 6px;
+    font-size: 14px;
+  }
+
+  .subjects.small .subject-pic {
+    width: 76px;
+  }
+
+  .subjects.small .list-words b {
+    font-size: 15px;
+  }
+
+  .lessons {
+    grid-template-columns: 330px minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .tower {
+    padding: 20px;
+  }
+
+  .lesson {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    column-gap: 24px;
+  }
+}
+
+/* A tablet on its side: the tower has its own screen, the subjects stand two in a row. */
+@media (min-width: 900px) and (max-width: 1119px) {
+  .home {
+    --hello: 254px;
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+
+  .photo-card .mirodil {
+    right: -4px;
+    width: 170px;
+  }
+
+  .photo-card p {
+    max-width: calc(100% - 150px);
+    line-height: 1.2;
+  }
+
+  .photo-card .btn-primary,
+  .photo-card-more {
+    width: calc(100% - 140px);
+  }
+
+  .photo-card .btn-primary {
+    padding: 0 10px;
+    font-size: 18px;
+  }
+
+  .photo-card-more {
+    gap: 6px;
+  }
+
+  .photo-card-more .btn {
+    padding: 0 4px;
+    gap: 4px;
+    font-size: 13px;
+  }
+
+  .subjects.small {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 20px;
+  }
+
+  .subjects.small .subject-pic {
+    width: 100px;
+  }
+
+  .subjects.small .list-words b {
+    font-size: 18px;
+  }
+
+  .lessons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lessons > .wide-only {
+    display: none;
+  }
+
+  .lessons .subjects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+  }
+
+  .album {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+
+  .lesson {
+    grid-template-columns: minmax(0, 1fr) 270px;
+    column-gap: 20px;
+  }
+
+  .lesson-card {
+    padding: 22px 20px;
+  }
+
+  .chat .bubble {
+    min-width: 0;
+    padding: 14px;
+  }
+
+  .beside .top-title p {
+    display: none;
+  }
+}
+
+/* A small phone and a narrow column beside the task: long words need the room. */
+@media (max-width: 379px), (min-width: 900px) and (max-width: 1239px) {
+  .lesson-top.mirodil-row {
+    gap: 8px;
+  }
+
+  .lesson-top .mirodil {
+    width: 120px;
+  }
+
+  .lesson-top .mirodil img {
+    width: 100%;
+    height: auto;
+  }
+
+  .lesson-top .bubble {
+    padding: 11px 12px;
+    font-size: 15px;
+  }
+
+  .lesson-top.mirodil-row {
+    height: 104px;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1239px) {
+  .lesson-top.mirodil-row {
+    height: 160px;
+  }
+}
+
+/* A short phone: the task, the answer and all the keys in one window. */
+@media (max-width: 899px) and (max-height: 700px) {
+  .lesson {
+    gap: 12px;
+  }
+
+  .lesson-top.mirodil-row {
+    height: 104px;
+  }
+
+  .lesson-act {
+    gap: 10px;
+  }
+
+  .answer-box label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .answer-input.by-pad {
+    min-height: 54px;
+    font-size: 28px;
+  }
+
+  .pad {
+    row-gap: 10px;
+  }
+}
