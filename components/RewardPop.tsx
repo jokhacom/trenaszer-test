@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { useBackSteps } from "@/lib/back";
 import { tr, type Key } from "@/lib/i18n";
 import type { Profile } from "@/lib/progress";
+import { hasRocket } from "@/lib/rewards";
 import { playDone } from "@/lib/sound";
-import { collection, favourite, LOOKS, onAward, RAYS, STICKERS, wake, waiting, type Look, type StickerId, type StickerState } from "@/lib/stickers";
+import { collection, favourite, LOOKS, onAward, RAYS, STICKERS, wake, waiting, wakeNow, type Look, type StickerId, type StickerState } from "@/lib/stickers";
 import Sticker from "./Sticker";
 import { addPlayer, fullMotion, loadStickers } from "./stickers";
 
@@ -43,6 +44,8 @@ export default function RewardPop({ profile, hello, onHello, onFavourite, onAlbu
       // First the praise for the task, then the sticker.
       if (a.opened.length) later.current = setTimeout(show, 1300);
     });
+    // Whoever has earned the rocket gets the living one at once.
+    if (hasRocket() && waiting().some(([id, look]) => id === "raketa" && look === 1)) wakeNow("raketa", 1);
     return () => {
       off();
       if (later.current) clearTimeout(later.current);
@@ -53,6 +56,9 @@ export default function RewardPop({ profile, hello, onHello, onFavourite, onAlbu
   // The old rewards have become stickers: the brightest one is woken once more, for the child to see it.
   const best = hello && !open ? favourite(profile) : null;
   const shown: [StickerId, Look] | null = open ?? (best ? [best.id, best.look] : null);
+
+  // The rocket earned with the old rewards.
+  const gift = !woken && shown?.[0] === "raketa" && shown[1] === 1 && hasRocket();
 
   function touch() {
     if (!shown || woken) return;
@@ -90,7 +96,7 @@ export default function RewardPop({ profile, hello, onHello, onFavourite, onAlbu
           key={shown.join()}
           id={shown[0]}
           look={shown[1]}
-          title={tr(lang, open ? TITLES[shown[1] as 1][woken ? 1 : 0] : woken ? "helloStickersDone" : "helloStickers")}
+          title={tr(lang, gift ? "rocketBack" : open ? TITLES[shown[1] as 1][woken ? 1 : 0] : woken ? "helloStickersDone" : "helloStickers")}
           text={
             !woken
               ? tr(lang, open ? "wakeTouch" : "helloStickersMore").replace("{n}", String(hello))

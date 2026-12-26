@@ -1,4 +1,4 @@
-// The living stickers: one collection of twelve, made of the heroes. Each has
+// The living stickers: one collection of thirteen, made of the heroes. Each has
 // four looks — still white as porcelain, alive, pearl, gold — and each look is
 // reached with the child's own work, by a count that is seen from the start.
 //
@@ -8,9 +8,10 @@
 // missed day. All counts only grow, so a sticker never goes back.
 
 import { weaveRow } from "./atlas";
-import { countToday } from "./daily";
+import { broadDays, countToday } from "./daily";
 import { earned, medals } from "./medals";
 import { englishBooks, loadPhotoStat, loadProgress, loadReading, practiceDays, saveSynced, tasksSolved, TOPIC_GOAL, worldTopics, type Profile } from "./progress";
+import { hasRocket } from "./rewards";
 import type { Lang } from "./types";
 
 type Words = Record<Lang, string>;
@@ -24,7 +25,7 @@ export const LOOKS: Words[] = [
   { uz: "Oltin", ru: "Золото", en: "Gold" },
 ];
 
-export type StickerId = "sam" | "jongler" | "kitob" | "hello" | "nesday" | "yulduz" | "foto" | "onlik" | "globus" | "jim" | "zor" | "gilam";
+export type StickerId = "sam" | "jongler" | "kitob" | "hello" | "nesday" | "yulduz" | "foto" | "onlik" | "globus" | "jim" | "zor" | "raketa" | "gilam";
 
 interface Info {
   name: Words;
@@ -117,6 +118,13 @@ export const STICKERS: Record<StickerId, Info> = {
     proud: { uz: ["10 daqiqa", "va tayyor!"], ru: ["10 минут,", "и готово!"], en: ["10 minutes", "and done!"] },
     line: { uz: "10 daqiqalik darslar: {n}", ru: "Уроков на 10 минут: {n}", en: "10-minute lessons: {n}" },
   },
+  raketa: {
+    name: { uz: "Raketa", ru: "Ракета", en: "Rocket" },
+    deed: { uz: "Bir kunda ikki xil fandan shug‘ullan", ru: "Занимайся двумя предметами в один день", en: "Study two subjects in one day" },
+    at: [1, 7, 20],
+    proud: { uz: ["Yulduzlarga", "uchyapman!"], ru: ["Я лечу", "к звёздам!"], en: ["I fly", "to the stars!"] },
+    line: { uz: "Parvozlar: {n}", ru: "Полётов: {n}", en: "Flights: {n}" },
+  },
   gilam: {
     name: { uz: "Uchar gilam", ru: "Ковёр-самолёт", en: "Flying carpet" },
     deed: { uz: "Boshqa stikerlarni jonlantir", ru: "Оживляй другие стикеры", en: "Bring other stickers to life" },
@@ -133,7 +141,7 @@ export const DEEDS_KEY = "mirodil:deeds";
 export const STICKERS_KEY = "mirodil:stickers";
 
 /** Counts that no other part of the app keeps. */
-export type Deed = "alone" | "fought" | "own" | "games" | "sessions" | "english" | "world";
+export type Deed = "alone" | "fought" | "own" | "games" | "sessions" | "english" | "world" | "broad";
 
 function read<T extends object>(key: string): T | null {
   try {
@@ -169,6 +177,8 @@ export function counts(): Counts {
     globus: Math.max(Object.keys(worldTopics()).length, num(d.world)),
     jim: num(d.alone),
     zor: num(d.sessions),
+    // Days with two subjects, and one flight for the rocket of the old rewards.
+    raketa: Math.max(num(d.broad), broadDays()) + Number(hasRocket()),
     gilam: 0,
   };
   c.gilam = STICKER_IDS.filter((id) => id !== "gilam" && lookFor(id, c[id]) > 0).length;

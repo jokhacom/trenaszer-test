@@ -57,7 +57,6 @@ const S = {
   noHints: { uz: "Yordamsiz", ru: "Без подсказок", en: "No hints" },
   newRow: { uz: "Atlasingda yangi qator", ru: "В твоём атласе новый ряд", en: "A new row in your atlas" },
   erase: { uz: "O‘chirish", ru: "Стереть", en: "Erase" },
-  yourHero: { uz: "Sening qahramoning", ru: "Твой герой", en: "Your hero" },
   hi: { uz: "Salom!", ru: "Привет!", en: "Hello!" },
   hiMore: { uz: "Masalani ko‘rsat. Birga yechamiz!", ru: "Покажи задачу. Решим вместе!", en: "Show me a problem. We'll solve it together!" },
   goalsTitle: { uz: "Bugun", ru: "Сегодня", en: "Today" },
@@ -448,6 +447,7 @@ const S = {
 
   // The living stickers ({n} is filled in by the app)
   howEarn: { uz: "Har bir stiker sening mehnating bilan jonlanadi. U hech qachon olib qo‘yilmaydi.", ru: "Каждый стикер оживает от твоей работы. Его никогда не заберут.", en: "Your own work brings each sticker to life. It is never taken away." },
+  rocketBack: { uz: "Raketang stiker bo‘ldi!", ru: "Твоя ракета стала стикером!", en: "Your rocket is a sticker now!" },
   wakeAlive: { uz: "Stiker jonlanishga tayyor!", ru: "Стикер готов ожить!", en: "The sticker is ready to wake!" },
   wakeAliveDone: { uz: "U jonlandi!", ru: "Он живой!", en: "It is alive!" },
   wakePearl: { uz: "Stiker sadaf bo‘ladi!", ru: "Стикер станет перламутровым!", en: "The sticker will turn to pearl!" },

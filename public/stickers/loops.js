@@ -1,4 +1,4 @@
-// The living stickers: twelve loops of two seconds. The parts are those of the landing page and the app
+// The living stickers: thirteen loops of two seconds. The parts are those of the landing page and the app
 // (public/landing/clay.js, mirodil-hero.js, public/heroes/live.js); components/stickers.ts loads all of it.
 // Every pose is a pure function of the phase, so a loop has no seam.
 (() => {
@@ -301,6 +301,49 @@
           C.pic("glasses", e[0], e[1] + 6 * bump(p, 0.5, 0.06), -A.lean - 0.05, 0.98);
         },
       },
+      raketa: {
+        H: 880,
+        pics: [...M, "rocket", "flame", "star"],
+        draw(C, A, p) {
+          // He flies up and to the right; the rocket sways round its middle.
+          const a = 0.42 + 0.035 * sin(TAU * p),
+            R = place(12 * sin(TAU * p + 1), 22 * sin(TAU * p), a),
+            at = (n, x, y, w, h, wave = 0) =>
+              C.draw(n, (u, v) => R(x + (u - 0.5) * w, y + (0.5 - v) * h + wave * (1 - u) ** 2 * sin(TAU * (3 * p + u * 0.8))), {
+                n: 12,
+                m: 4,
+              });
+          // stars pass by
+          for (const [x, y, k, s] of [
+            [760, -420, 0, 1.15],
+            [820, 430, 0.5, 1],
+          ]) {
+            const q = (p + k) % 1,
+              e = R(x - 900 * q, y);
+            C.pic("star", e[0], e[1], TAU * q, s * clamp(7 * min(q, 1 - q)) ** 2);
+          }
+          const f = 1 + 0.13 * sin(TAU * 6 * p) + 0.07 * sin(TAU * 4 * p + 1);
+          at("flame", -540 - 165 * f, 0, 380 * f, 270 * (1.04 - 0.1 * (f - 1)), 26);
+          const o = R(-60, 20);
+          C.g = { x: o[0], y: o[1], s: 0.84, r: a * 0.42, mid: 0 };
+          A.lean = 0.05 * sin(TAU * p + 2.2);
+          A.sq = 0.03 * sin(TAU * 2 * p + 1);
+          A.mouth = "open";
+          A.ex = 8;
+          A.ey = 6;
+          Clay.mirodil(C, A, {
+            L: [-128, 96 + 46 * sin(TAU * 2 * p), -14],
+            R: [112, 150 + 14 * sin(TAU * 2 * p + 1), 14],
+            joy: p > 0.18 && p < 0.72,
+            wide: 0.25,
+            brow: 0.7,
+            gleam: 0.7 + 0.3 * sin(TAU * p),
+          });
+          C.g = null;
+          // the rocket hides his feet: he sits in it
+          at("rocket", 0, 0, 1420, 760);
+        },
+      },
       gilam: {
         H: 880,
         view: [0, 1560, 1560, -330],
@@ -350,6 +393,7 @@
     hello: [64.1, 433.4, 508.4],
     yulduz: [189.6, 375.5, 556.0],
     zor: [70.5, 360.5, 471.0],
+    raketa: [-70, 230, 865],
     gilam: [21.9, 337.9, 770.2],
   };
   // One hidden canvas draws any sticker at any size, straight from the parts, so nothing is enlarged and nothing jumps.

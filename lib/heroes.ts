@@ -1,7 +1,6 @@
 // The heroes of the "City of discoveries": each subject has its own, and a
 // child can choose one as the picture of the profile.
 
-import { avatarsFor } from "./rewards";
 import type { Lang, Subject } from "./types";
 
 export type HeroId = "kubik" | "kitob" | "globusik" | "karavan" | "nolik" | "yulduz";
@@ -38,13 +37,8 @@ export const BOOK_GUIDES: Record<Subject, Guide> = { math: "kubik", language: "k
 /** The heroes a child can choose from the first day. Yulduz lives in the rewards. */
 export const AVATARS: HeroId[] = ["kubik", "kitob", "globusik", "karavan", "nolik"];
 
-/** Whether the child has a picture of their own: a hero, or an emoji earned with the old levels. */
-const isHero = (avatar: string): avatar is HeroId => Object.hasOwn(HERO_NAMES, avatar);
-const GIFTS = avatarsFor(Infinity);
-export const hasPicture = (avatar: string): boolean => isHero(avatar) || GIFTS.includes(avatar);
+/** Whether the child has chosen a hero. Older profiles keep an emoji, often set by the app itself. */
+export const hasHero = (avatar: string): avatar is HeroId => Object.hasOwn(HERO_NAMES, avatar);
 
-/**
- * The hero of a profile. Older profiles keep an emoji that the app often set by
- * itself: until the child chooses, Kubik stands there. Null for an earned emoji.
- */
-export const heroOf = (avatar: string): HeroId | null => (isHero(avatar) ? avatar : GIFTS.includes(avatar) ? null : AVATARS[0]);
+/** The hero of a profile: only heroes stand in the circle. Until the child chooses, it is Kubik. */
+export const heroOf = (avatar: string): HeroId => (hasHero(avatar) ? avatar : AVATARS[0]);

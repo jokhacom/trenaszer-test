@@ -17,6 +17,7 @@
     hello: ["#1fb7a8", 1],
     yulduz: ["#3a2a9c", 0],
     zor: ["#7a3ff2", 2],
+    raketa: ["#3b4fd0", 1],
     gilam: ["#2c2d9e", 0],
   };
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);

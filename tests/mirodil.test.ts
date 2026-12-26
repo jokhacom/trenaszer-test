@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { AVATARS, guideOf, hasPicture, heroOf, HERO_NAMES } from "../lib/heroes";
+import { AVATARS, guideOf, hasHero, heroOf, HERO_NAMES } from "../lib/heroes";
 import { pictureOf, type Mood } from "../lib/mirodil";
 
 const MOODS: Mood[] = ["happy", "wave", "think", "cheer", "praise"];
@@ -36,12 +36,9 @@ describe("heroes", () => {
   it("are told from the emoji of an older profile", () => {
     for (const id of AVATARS) expect(heroOf(id)).toBe(id);
     // An older profile, where nobody chose: Kubik stands there, and a touch leads to the choice.
-    for (const old of ["🦁", "", "toString"]) {
+    for (const old of ["🦁", "🚀", "", "toString"]) {
       expect(heroOf(old)).toBe("kubik");
-      expect(hasPicture(old)).toBe(false);
+      expect(hasHero(old)).toBe(false);
     }
-    // A picture earned with the old levels stays.
-    expect(heroOf("🐲")).toBeNull();
-    expect(hasPicture("🐲")).toBe(true);
   });
 });
