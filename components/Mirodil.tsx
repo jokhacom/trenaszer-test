@@ -56,10 +56,11 @@ export default function Mirodil({ size = 96, mood = "happy", live }: { size?: nu
 
   // Only Mirodil beside a bubble talks; the logo and lone pictures do not.
   useEffect(() => {
-    if (!ref.current?.closest(".mirodil-row")) return;
+    const row = ref.current?.closest(".mirodil-row");
+    if (!row) return;
     const l = pageLang();
     setLang(l);
-    return onVoicesReady(() => setVoice(canSpeak(l)));
+    return onVoicesReady(() => setVoice(canSpeak(l, rowText(row))));
   }, []);
 
   const talks = lang !== null && voice;
